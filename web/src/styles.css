@@ -128,7 +128,7 @@ a { color: var(--accent); }
 
 /* ---------- workspace ---------- */
 .workspace {
-  display: grid; grid-template-columns: minmax(330px, 400px) minmax(0, 1fr) minmax(300px, 360px);
+  display: grid; grid-template-columns: clamp(280px, 26vw, 400px) minmax(0, 1fr) clamp(270px, 24vw, 360px);
   gap: 0; min-height: 0;
 }
 .col { min-width: 0; min-height: 0; border-right: 1px solid var(--line); }
@@ -136,17 +136,19 @@ a { color: var(--accent); }
 .col-scroll { height: calc(100vh - 150px); overflow: auto; }
 
 /* Desktop: the board fills the viewport and each column scrolls on its own, so scope and tabs never leave the screen. */
-@media (min-width: 1181px) {
+@media (min-width: 1000px) {
   .app { display: flex; flex-direction: column; height: 100vh; min-height: 0; }
   .app > main { flex: 1; min-height: 0; overflow: auto; }
   .app > main > .workspace { height: 100%; }
   .workspace > .col { display: flex; flex-direction: column; overflow: hidden; }
   .workspace .col-scroll { flex: 1; height: auto; min-height: 0; }
-  .workspace .map-stage { flex: 1; min-height: 0; overflow: auto; }
+  .workspace .map-stage { flex: 1; min-height: 0; overflow: auto; container-type: size; }
+  /* The map takes the height its column really has, minus the toolbar, legend and caption around it. */
+  .workspace .map-frame { --map-h: calc(100cqh - 132px); }
   .topbar { position: static; }
   .footer { padding: 8px 20px; }
 }
-.col-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 14px 16px 8px; }
+.col-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; padding: 14px 16px 8px; }
 .col-head h2 { margin: 0; font: 600 18px/1.1 var(--f-proclaim); letter-spacing: 0.05em; text-transform: uppercase; }
 
 .map-stage { position: relative; padding: 12px 16px 16px; }
@@ -280,7 +282,11 @@ table.data tr.clickable:hover td { background: var(--surface-2); }
 .footer { padding: 18px 20px; border-top: 1px solid var(--line); font: 11px/1.6 var(--f-ledger); color: var(--muted); }
 
 /* ---------- responsive ---------- */
-@media (max-width: 1180px) {
+@media (min-width: 1000px) and (max-width: 1279px) {
+  .chip { padding: 4px 9px; min-height: 30px; }
+  .footer .foot-extra { display: none; }
+}
+@media (max-width: 999px) {
   .workspace { grid-template-columns: minmax(300px, 360px) minmax(0, 1fr); }
   .workspace > .col:nth-child(3) { grid-column: 1 / -1; border-top: 1px solid var(--line); }
   .col-scroll { height: auto; max-height: none; }

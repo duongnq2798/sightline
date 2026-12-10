@@ -1,0 +1,52 @@
+# Self-review against the judging criteria
+
+Written 2026-12-10, before submission, so the weak points are fixed rather than discovered by the judges.
+
+**How it was done.** A separate AI reviewer (a fresh Claude agent, not the one that wrote the code) acted as a skeptical judge. It read the docs and code, ran the tests and queried the running app for NRG on Lotus, G2 on Ascent and Cloud9 on Lotus. Every claim below was then checked against the code or the store before being accepted. The layout was checked at 1280, 1024 and 768 px with the same overflow and clipping checks at each width.
+
+## Scores as they stand (reviewer's, out of 10)
+
+| Criterion | Score | Main reason |
+|---|---|---|
+| Stage 1: theme and JetBrains tools | **Fails today** | No JetBrains tool has been used yet. The docs say so honestly. |
+| Technological implementation | 7 | Serious ingest and verification. The analysis modules have no tests, and several statistical issues reach the coach (below). |
+| Design | 6.5 | Coherent board, map and evidence; good confidence marks. Floor plans are hard to recognise, and locations read "38 m from site S2", not callouts. |
+| Potential impact | 6 | Answers the brief and has an own-data path. No recency or roster scope; all of Cloud9's VCT games are low-sample-rate. |
+| Quality of the idea | 7 | The league baseline (team-specific vs map-standard) is the differentiator, but its lift is computed unevenly (issue 2). |
+| Presentation | 6 | Clear, honest docs. No video or Devpost text yet; a few docs contradicted the code. |
+
+## Verified issues and what happens to them
+
+| # | Issue | Evidence | Status |
+|---|---|---|---|
+| 1 | JetBrains not used, so Stage 1 fails | `docs/JETBRAINS.md` | Next: install PyCharm and JetBrains Air, and do issues 2–8 there |
+| 2 | "Team-specific" lift is inflated. The team's rate counts every round in a DBSCAN cluster, while the league baseline counts only casts inside the 80th-percentile radius. | `setups.py` (team: cluster members; `_league_baseline`: radius) | Planned: one circle rule for both, then re-rank |
+| 3 | Razorvine, Nanoswarm and Barrier Mesh are thrown, but are classed as placeable devices "placed at the caster" | `catalog/abilities.py` | Planned: reclassify as thrown (throw spot plus aim) |
+| 4 | Site-preference confidence is tested against 0, not against chance (1 / number of sites). Plant timing is pooled across economies. The "all" bucket repeats the others. | `findings.py`, `attack.py` | Planned: compare with 1/k and the league share; time per economy; drop "all" |
+| 5 | The early-Operator finding does not state its denominator, "drops to 0%" comes from a missing cluster, and "they usually rotate off" is not observable | `findings.py` | Planned: state Operator rounds, measure by radius, remove the rotation claim |
+| 6 | The win-rate difference uses a Wald interval, which is meaningless with 1–5 rounds | `stats.two_proportion_diff` | Planned: Newcombe (Wilson-based) interval; hide below 10 rounds |
+| 7 | The Operator forwardness percentile compares a team median with individual samples, and the two use different sample sources | `operator.py` | Planned: rank against per-team medians from the same sources |
+| 8 | No tests for setups, attack, Operator or findings | `tests/` | Planned: small synthetic-store tests alongside fixes 2–7 |
+| 9 | No recency or roster scope; one finding can span a roster change | `/api/findings` has no `last_n` | Planned: last-N-games and date chips (the scope already supports `last_n`) |
+| 10 | Locations are not callouts ("38 m from site S2") | finding text | Planned: hand-checked site letters and a small callout table per map |
+| 11 | At 1024 px the evidence column dropped below the fold | layout check | **Fixed**: three columns from 1000 px, map sized to its real height |
+| 12 | A stale `index.html` survived a rebuild in the browser | layout check | **Fixed**: `index.html` is served with `Cache-Control: no-cache` |
+| 13 | Docs contradicted the code: a missing `scripts/check_no_data.py`, two "To verify" rows already done, a link to a missing `docs/METHODOLOGY.md`, low sample rate understated | docs | **Fixed** in this pass |
+| 14 | "Every number opens its rounds" overstates: evidence lists are capped at 40–60 rounds, and Operator-usage findings list none | `setups.py`, `findings.py` | Planned: list every round (paged), or state the cap |
+
+## Layout check
+
+| Width | Result |
+|---|---|
+| 1440 and 1280 | Three columns, no page scroll, nothing clipped or off-screen |
+| 1024 × 768 | Was two columns with the evidence below the fold. Now three columns (280 / 474 / 270 px), with no page scroll |
+| 768 | One column, map first, no horizontal overflow |
+| 375 | One column (checked earlier) |
+
+## What to lead with
+
+1. **The evidence chain:** a finding opens its counted rounds, and a round opens a replay of the recorded events.
+2. **Team-specific against map-standard,** once issue 2 is fixed. Several Cloud9 and G2 habits keep a large lift under the even rule, for example Xeppaa's Shear spot on Lotus: 60 of Cloud9's 79 attack rounds on Vyse, against 3.7% of other teams' rounds (checked in the store).
+3. **Data rigour:** a feed-only rebuild that matches the CSV build in every row, and store invariants that caught two real parser bugs.
+4. **No language model in the analysis path,** intervals on every rate, and the in-app "What it can't see".
+5. **A life after the hackathon:** teams can build from their own GRID files and self-scout their own team.

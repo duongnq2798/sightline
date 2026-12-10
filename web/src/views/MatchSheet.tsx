@@ -71,7 +71,7 @@ export function MatchSheet({ items, unpin, clear, built, source }: {
           </div>
         </section>
       ))}
-      <footer className="ledger muted" style={{ fontSize: 10, marginTop: 14 }}>
+      <footer className="ledger muted" style={{ fontSize: 11, marginTop: 14 }}>
         Source: {source === 'own' ? 'GRID VALORANT series files supplied by your team' : 'official GRID VALORANT data (Cloud9 × JetBrains hackathon release)'}{built ? ` · analysis built ${built.slice(0, 10)}` : ''} · Patterns are associations in past games, not predictions.
       </footer>
     </article>

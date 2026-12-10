@@ -217,4 +217,5 @@ if WEB_DIST.exists():
         f = (WEB_DIST / path).resolve()
         if path and f.is_file() and WEB_DIST in f.parents:
             return FileResponse(f)
-        return FileResponse(WEB_DIST / "index.html")
+        # index.html names the hashed asset files of the current build: never serve a stale copy after a rebuild.
+        return FileResponse(WEB_DIST / "index.html", headers={"Cache-Control": "no-cache"})

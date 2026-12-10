@@ -9,7 +9,7 @@ Deadline: **2027-01-12 11:00 PT / 2027-01-13 02:00 Vietnam time**. Drafts can be
 | 3 | `.idea` / `.junie` / `.air` committed (encouraged) | Commit `.idea` (no workspace secrets) and `.junie/guidelines.md` | ☐ |
 | 4 | Working project: a demo link if it is a website, otherwise a judge-accessible build | One-command local build against the official data repo (see COMPETITION_VERIFICATION, open point) | ☐ |
 | 5 | Text description: features, functionality, **which JetBrains tools and what each did** | Devpost text + `docs/JETBRAINS.md` | ☐ |
-| 6 | Methodology write-up: approach and how it solves the category problem | `docs/METHODOLOGY.md` | ☐ |
+| 6 | Methodology write-up: approach and how it solves the category problem | `docs/judging/ANALYTICAL_METHODOLOGY.md` and `docs/judging/DATA_METHODOLOGY.md` | ☐ |
 | 7 | Demo video under 3 minutes, public on YouTube, showing the product working; no third-party music or trademarks without permission | Screen recording + English narration or subtitles; no copyrighted music | ☐ |
 | 8 | Choose one category | Category 1 (VAL/GC) | ☐ |
 | 9 | English materials | All in English | ☐ |

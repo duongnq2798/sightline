@@ -16,7 +16,7 @@ are clearly synthetic and contain no GRID content.
 
 | Rule (Data License §3–4) | How we comply |
 |---|---|
-| Never commit or redistribute the data or derived extracts | The data repo lives *next to* the project (`STL_DATA_DIR`). All derived caches go to `.cache/` (git-ignored). `scripts/check_no_data.py` runs before each commit. |
+| Never commit or redistribute the data or derived extracts | The data repo lives *next to* the project (`STL_DATA_DIR`). All derived caches go to `.cache/` (git-ignored). `python -m sightline check` fails if any data file (`.zst`, `.jsonl`, `.sqlite`, …) is tracked by Git; it is run before each commit. |
 | Show results only to judges and organizers | Judges run the app locally against their own copy of the data repo. The demo video shows outputs. No public hosting of derived datasets. |
 | AI tools: enable training opt-out | Claude "Help improve Claude" is off (confirmed by the entrant on 2026-12-10). |
 | No commercial use, no use after the hackathon | Documented in the README. |
@@ -30,10 +30,10 @@ are clearly synthetic and contain no GRID content.
 | Ability cast **origin** (who, what, where, when in round) | Supplement `interpolated.position` + GRID round clock | Confirmed available |
 | Ability **landing** location | Not recorded by any feed | **Not available.** Estimated only for deployables (cast ≈ placement) and labelled as an estimate. Not reconstructed for thrown utility. |
 | Aim direction at cast | Supplement `view` | Confirmed available |
-| Operator possession per round | Player inventory in GRID state | To verify in the data profile (step 1) |
+| Operator possession per round | Player inventory at freeze-end + `player-pickedUp-item` | Confirmed; used for Operator rate and holders |
 | Operator holder positions during the round | Positions on GRID events (kills, damage, casts) + supplement frames at casts | Confirmed (sparse; samples only at events) |
 | Continuous player tracks (5 Hz) | Not shipped as a stream | Not available |
-| Economy (credits, buys) | GRID team and player money, purchase events | To verify |
+| Economy (credits, buys) | Team and player `loadoutValue` at freeze-end | Confirmed; used for economy buckets |
 | Patch per map | `meta/games.csv` `patch` | Confirmed available |
 
 ## Known caveats handled by the pipeline

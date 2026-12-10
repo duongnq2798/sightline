@@ -105,7 +105,7 @@ function Shell({ meta }: { meta: Meta }) {
       </main>
 
       <footer className="footer">
-        Runs on this machine · No trackers, no cookies · GRID data never leaves the local store · Patterns describe past games; correlation is labelled as correlation.
+        Runs on this machine · No trackers, no cookies · GRID data never leaves the local store<span className="foot-extra"> · Patterns describe past games; correlation is labelled as correlation.</span>
       </footer>
 
       {replay && (
