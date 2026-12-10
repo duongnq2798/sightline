@@ -35,10 +35,12 @@ Recorded because they show where AI output needs checking.
 4. **Wrong claim in the docs.** A first draft of the architecture doc said casts were joined to the supplement "by closest frame in time". The code joins by event ID. Caught by re-reading the code before publishing; corrected.
 5. **Wrong scale in the UI.** The Operator forwardness percentile is 0–100 from the API, but the first UI version treated it as 0–1. Caught on review of the API code; fixed.
 6. **Slow first version.** Findings first took 70–100 s per team and map. Profiling showed one baseline query running 148 times; caching the league arrays and adding indexes brought it to 3–8 s cold and about 50 ms cached.
+7. **Parser bugs that synthetic tests alone missed.** The first parser tests, built on hand-made feeds, all passed. Checking invariants on the real store afterwards ("one row per player per round", "ten players per round") found two bugs: a round replayed after a match restore was counted twice (16 rounds in 11 series), and benched roster entries (`participationStatus: inactive`) were counted as players (1,167 rounds). Both now have a failing-first test that reproduces the real event order, and the store was rebuilt.
 
 ## How results were verified
 
-- Unit tests for the statistics and analysis helpers (synthetic inputs only).
+- Unit tests for the statistics and analysis helpers, the feed parser and the store build (synthetic inputs only; `tests/feedkit.py` builds feeds in the GRID event format with invented IDs).
+- Invariant checks on the real store after each build (one row per player per round, ten players per round, no duplicate events).
 - Type-checked production build of the frontend on every change.
 - Every screen was opened in a real browser against the full store; findings were cross-checked by opening their rounds in the replay.
 - Numbers in the docs were read from the built store, not typed from memory.

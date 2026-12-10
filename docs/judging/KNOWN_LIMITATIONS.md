@@ -12,6 +12,7 @@ Written so a judge or coach knows exactly where to stop trusting the screen. The
 | VCT Americas 2025 games (265 of 2,081) carry a lower supplement sample rate (about 1 Hz) | Sparser positions for those games, including Cloud9's 2025 games | Flagged as `low_rate` in the store; included by default, excludable through the API (`exclude_low_rate`) |
 | 98 games were rolled back or invalid in the feed | They would double-count rounds | Excluded using `meta/games.csv` session validity |
 | 40 rounds in the build were incomplete (sides or winner missing) | Minor (0.1% of rounds) | Skipped and counted in `build_info.round_warnings` |
+| 16 rounds were replayed after a match restore | None once handled: only the replay is kept | Counted in `build_info.rounds_replayed`; a parser test reproduces the event order |
 | Team names are as the feed gives them (for example "MIBR (1)") | Cosmetic | Shown unchanged rather than guessed |
 
 ## In the method

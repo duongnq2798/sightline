@@ -138,6 +138,9 @@ def parse_series(
     game_id: str | None = None
     rnd: _Round | None = None
     agents: dict[str, str] = {}  # player_id -> agent for the current game
+    # (game_id, round_no) -> that round's output rows. A match restored to an earlier round replays it;
+    # the replay overwrites the abandoned attempt, so no round is counted twice.
+    closed: dict[tuple[str, int], tuple[tuple, list, list, list, list]] = {}
 
     def in_scope() -> bool:
         return game_id is not None and (session, game_id) in valid_games
@@ -174,35 +177,42 @@ def parse_series(
         def rel(ms: int) -> float:
             return round((ms - t0) / 1000.0, 3)
 
+        casts: list[tuple] = []
+        kills: list[tuple] = []
+        samples: list[tuple] = []
         for c in rnd.casts:
             ms = c.pop()
             c[3] = c[3] or agents.get(c[1]) or rnd.players.get(c[1], {}).get("agent")
             # -> (event_id, series, game, round, player, team, side, agent, ability, slot, t,
             #     x, y, z, view_x, view_y, view_z, quality, sample_dt_ms, precise)
-            rec.casts.append((c[0], series_id, game_id, rnd.no, c[1], c[2], c[4], c[3], c[5], c[6], rel(ms), *c[8:17]))
+            casts.append((c[0], series_id, game_id, rnd.no, c[1], c[2], c[4], c[3], c[5], c[6], rel(ms), *c[8:17]))
         for k in rnd.kills:
             ms = k.pop()
             t = rel(ms)
             if k[2] in rnd.players:
                 rnd.players[k[2]]["death_t"] = t
-            rec.kills.append((series_id, game_id, rnd.no, t, *k))
+            kills.append((series_id, game_id, rnd.no, t, *k))
         for sm in rnd.samples:
-            rec.samples.append((series_id, game_id, rnd.no, sm[0], sm[1], sm[2], rel(sm[3]), sm[4], sm[5], sm[6]))
+            samples.append((series_id, game_id, rnd.no, sm[0], sm[1], sm[2], rel(sm[3]), sm[4], sm[5], sm[6]))
         for pid, p in rnd.players.items():
             if p.get("op_pickup_ms") is not None:
                 p["op_pickup_t"] = rel(p["op_pickup_ms"])
         px, py, pt, planter = rnd.plant if rnd.plant else (None, None, None, None)
         if pt is not None:
             pt = rel(pt)
-        rec.rounds.append((
+        round_row = (
             series_id, game_id, rnd.no, att, dfn, rnd.winner, rnd.win_type,
             rnd.loadout.get(att), rnd.loadout.get(dfn), px, py, pt, planter,
-        ))
-        for pid, p in rnd.players.items():
-            rec.round_players.append((
-                series_id, game_id, rnd.no, pid, p["team"], p["side"], p["agent"], p["weapon"],
-                p["loadout"], p["spawn_x"], p["spawn_y"], p.get("death_t"), p.get("op_pickup_t"),
-            ))
+        )
+        players = [
+            (series_id, game_id, rnd.no, pid, p["team"], p["side"], p["agent"], p["weapon"],
+             p["loadout"], p["spawn_x"], p["spawn_y"], p.get("death_t"), p.get("op_pickup_t"))
+            for pid, p in rnd.players.items()
+        ]
+        key = (game_id, rnd.no)
+        if key in closed:
+            rec.warnings.append(f"{series_id}/{game_id} round {rnd.no}: replayed after a restore; kept the replay")
+        closed[key] = (round_row, players, casts, kills, samples)
         rnd = None
 
     for env in iter_jsonl_zst(feed_path):
@@ -250,6 +260,8 @@ def parse_series(
                         rnd.sides[tid] = team.get("side")
                         total = 0
                         for pl in team.get("players") or []:
+                            if pl.get("participationStatus") == "inactive":
+                                continue  # benched roster entry: no agent, no position, not playing
                             pid = pl.get("id")
                             agent = (pl.get("character") or {}).get("id")
                             if agent:
@@ -325,4 +337,10 @@ def parse_series(
                         rnd.win_type = team.get("winType") or rnd.win_type
                 close_round()
     close_round()
+    for round_row, players, casts, kills, samples in closed.values():
+        rec.rounds.append(round_row)
+        rec.round_players.extend(players)
+        rec.casts.extend(casts)
+        rec.kills.extend(kills)
+        rec.samples.extend(samples)
     return rec

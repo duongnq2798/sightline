@@ -9,9 +9,9 @@ Only one source: the official GRID VALORANT release for the hackathon, `cloud9es
 | Series | 857 (856 with a feed processed) |
 | Games | 2,081, of which 1,983 valid (98 rolled back or invalid) |
 | Rounds | 42,556 |
-| Ability casts | 1,403,909 (329,891 in the buy phase) |
-| Kills | 297,643 |
-| Recorded positions | 4,984,079 |
+| Ability casts | 1,403,552 (329,789 in the buy phase) |
+| Kills | 297,572 |
+| Recorded positions | 4,982,868 |
 | Teams / players | 160 / 820 |
 | Date range | January 2025 to September 2026 |
 | Competitions | VCT Americas 2025 (Kickoff, Stages 1–2), Masters Toronto, Game Changers NA / LATAM / EMEA 2025–2026 |
@@ -35,6 +35,9 @@ Cloud9 appears as team `79` (VCT Americas 2025) and `3429` (Cloud9 GC, Game Chan
 ## Quality checks
 
 - Rounds missing sides or a winner are skipped (40 of 42,596).
+- A round replayed after a match restore (16 rounds in 11 series) is kept once: the replay replaces the abandoned attempt, including its casts, kills and positions.
+- Benched roster entries (`participationStatus: inactive`, no agent, no position) are not counted as players; every stored round has exactly ten.
+- `python -m sightline check` verifies these invariants on the built store.
 - 99.6% of casts have a matching supplement record with 3D position and aim (`precise = 1`).
 - VCT Americas 2025 games are flagged `low_rate` (supplement at about 1 Hz).
 - Floor plans for all 12 maps were inspected visually after outlier removal.

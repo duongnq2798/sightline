@@ -3,7 +3,7 @@
     python -m sightline build    # build the local analysis store from the official GRID data repo
     python -m sightline serve    # start the app at http://127.0.0.1:8765
     python -m sightline warm     # precompute map floor plans and Cloud9-relevant findings (optional, makes the first clicks instant)
-    python -m sightline check    # verify setup (data repo found, store built, no data staged in git)
+    python -m sightline check    # verify setup (data repo found, store built and consistent, no data staged in git)
 """
 from __future__ import annotations
 
@@ -40,6 +40,16 @@ def main(argv: list[str] | None = None) -> None:
         ok = True
         print(f"data dir : {config.DATA_DIR} {'OK' if (config.DATA_DIR / 'val' / 'series.csv').exists() else 'MISSING'}")
         print(f"store    : {config.DB_PATH} {'OK' if config.DB_PATH.exists() else 'not built (run: python -m sightline build)'}")
+        if config.DB_PATH.exists():
+            import sqlite3
+
+            from sightline.ingest.integrity import check_store
+
+            db = sqlite3.connect(f"file:{config.DB_PATH}?mode=ro", uri=True)
+            for name, bad in check_store(db):
+                print(f"  {'OK  ' if bad == 0 else 'FAIL'} {name}{'' if bad == 0 else f' ({bad} violations)'}")
+                ok = ok and bad == 0
+            db.close()
         try:
             staged = subprocess.run(["git", "ls-files"], capture_output=True, text=True, cwd=config.PROJECT_ROOT).stdout.splitlines()
             bad = [f for f in staged if f.endswith((".zst", ".jsonl", ".sqlite", ".parquet", ".duckdb")) or "stl-hackathon-2026-grid-starter" in f]

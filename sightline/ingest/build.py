@@ -128,7 +128,8 @@ def build(limit: int | None = None, workers: int | None = None, only: set[str] |
 
     started = time.time()
     errors: list[str] = []
-    warnings = 0
+    incomplete = 0
+    replayed = 0
     done = 0
     with ProcessPoolExecutor(max_workers=workers) as pool:
         futs = [pool.submit(_work, j) for j in jobs]
@@ -143,7 +144,8 @@ def build(limit: int | None = None, workers: int | None = None, only: set[str] |
             db.executemany("INSERT INTO casts VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", rec.casts)
             db.executemany("INSERT INTO kills VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)", rec.kills)
             db.executemany("INSERT INTO samples VALUES (?,?,?,?,?,?,?,?,?,?)", rec.samples)
-            warnings += len(rec.warnings)
+            incomplete += sum(": incomplete" in w for w in rec.warnings)
+            replayed += sum(": replayed" in w for w in rec.warnings)
             if done % 25 == 0 or done == len(jobs):
                 db.commit()
                 print(f"  {done}/{len(jobs)} series  ({time.time() - started:.0f}s)", flush=True)
@@ -153,7 +155,8 @@ def build(limit: int | None = None, workers: int | None = None, only: set[str] |
         ("built_at", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())),
         ("series_processed", str(done - len(errors))),
         ("errors", "\n".join(errors)),
-        ("round_warnings", str(warnings)),
+        ("round_warnings", str(incomplete)),
+        ("rounds_replayed", str(replayed)),
         ("data_dir", str(data)),
     ])
     db.commit()
@@ -163,7 +166,8 @@ def build(limit: int | None = None, workers: int | None = None, only: set[str] |
     tmp.rename(config.DB_PATH)
     enrich(config.DB_PATH)
     print(f"Built {config.DB_PATH} from {done - len(errors)} series in {time.time() - started:.0f}s "
-          f"({len(errors)} errors, {warnings} incomplete rounds skipped)")
+          f"({len(errors)} errors, {incomplete} incomplete rounds skipped, "
+          f"{replayed} rounds replayed after a restore, earlier attempt dropped)")
     for e in errors[:20]:
         print("  error", e, file=sys.stderr)
     return config.DB_PATH
