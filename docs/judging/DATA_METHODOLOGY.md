@@ -1,0 +1,44 @@
+# Data methodology
+
+## Source
+
+Only one source: the official GRID VALORANT release for the hackathon, `cloud9esports/stl-hackathon-2026-grid-starter` (folders `val`, `val-ability-supplements`, `meta`). No scraped data, no third-party stats sites, no synthetic data.
+
+| | Count |
+|---|---|
+| Series | 857 (856 with a feed processed) |
+| Games | 2,081, of which 1,983 valid (98 rolled back or invalid) |
+| Rounds | 42,556 |
+| Ability casts | 1,403,909 (329,891 in the buy phase) |
+| Kills | 297,643 |
+| Recorded positions | 4,984,079 |
+| Teams / players | 160 / 820 |
+| Date range | January 2025 to September 2026 |
+| Competitions | VCT Americas 2025 (Kickoff, Stages 1–2), Masters Toronto, Game Changers NA / LATAM / EMEA 2025–2026 |
+
+Cloud9 appears as team `79` (VCT Americas 2025) and `3429` (Cloud9 GC, Game Changers NA 2026).
+
+## What is derived, and how
+
+| Derived value | From | Rule |
+|---|---|---|
+| Round time t | `round-ended-freezetime` event | seconds after it; buy-phase events are negative |
+| Side per round | `seriesState` teams in the freeze-end snapshot | attacker/defender per team |
+| Primary weapon, loadout value | full-state snapshot when freeze time ends | highest-ranked weapon in the inventory; GRID's `loadoutValue`, summed per team |
+| Economy bucket | team loadout value | pistol: rounds 1 and 13; eco < 6,000; half < 18,000; full otherwise |
+| Caster position and aim | ability supplement | joined by event ID; falls back to the event's 2D position (no aim) when missing |
+| Spawn positions | player positions in the freeze-end snapshot | median per map and side (so: the side's starting area as barriers drop) |
+| Plant sites | plant positions | DBSCAN, numbered S1…Sn |
+| Floor plan | all recorded positions on the map | 2D histogram, outlier regions removed, blurred occupancy; no game artwork |
+| Utility class | ability ID | hand-written catalogue (`sightline/catalog/abilities.py`); unknown IDs fall back to "other" |
+
+## Quality checks
+
+- Rounds missing sides or a winner are skipped (40 of 42,596).
+- 99.6% of casts have a matching supplement record with 3D position and aim (`precise = 1`).
+- VCT Americas 2025 games are flagged `low_rate` (supplement at about 1 Hz).
+- Floor plans for all 12 maps were inspected visually after outlier removal.
+
+## License compliance
+
+See [DATA_STRATEGY](../strategy/DATA_STRATEGY.md). In short: the data and everything derived from it stay on the machine that built them; the repository holds code only; results are shown to judges, not published.

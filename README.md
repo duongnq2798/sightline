@@ -1,0 +1,87 @@
+# Sightline
+
+**VALORANT opponent scouting built on official GRID match data.** Pick an opponent and a map, and Sightline lists what that team repeats: the utility they place from the same spot round after round, where their Operator fights and when, and which site they hit on each kind of buy. Every number opens the rounds it was counted from, and every round opens as a replay of the recorded events.
+
+Built for the Cloud9 × JetBrains *Sky's The Limit* Hackathon 2026, Category 1 (VALORANT).
+
+> Built from 856 official GRID series · 42,556 rounds · every number opens its rounds
+
+## What a coach gets
+
+| View | Question it answers | How it's computed |
+|---|---|---|
+| **Tendencies** | "What does this team do every time, and how do we punish it?" | Ranked findings. Each one is a templated sentence filled with counted rounds, a Wilson 95% interval, the league rate in comparable rounds, and a suggested counter. |
+| **Utility** | "Where does their Viper wall from, and does it matter?" | DBSCAN on every cast position for an ability (per team, map, side), with timing, aim consistency (mean resultant length), and round-win difference with and without the setup. |
+| **Operator** | "Who holds the OP, on which buys, how far forward, and when do they fight?" | Operator rounds by economy, holders, positions clustered per time window, forwardness percentile against every other team on the same map and side. |
+| **Attack** | "Which site do they hit on pistol, eco, full buy?" | Plant sites from clusters of every spike plant on the map, site share by economy, entropy-based predictability, plant timing. |
+| **Match sheet** | "What do I hand the players?" | Pinned findings as a printable one-page brief, each with its map, the call, and the evidence line. |
+| **Round replay** | "Show me." | Every cast, kill, plant and recorded position in one round, on a scrubber. |
+
+Scouting Cloud9 itself switches to **self-scout** mode: the same findings, phrased as habits an opponent could read and what to vary.
+
+## Trust model
+
+- **No invented data.** Every statement is a fixed template filled with counts from the GRID feed. There is no language model in the analysis path.
+- **Uncertainty is always shown.** Rates carry Wilson 95% intervals and a confidence glyph (● high, ◐ medium, ○ low). Patterns from fewer than 6 rounds are never ranked.
+- **Habit vs. map standard.** Each utility finding is compared to what other teams do in comparable rounds. Habits the whole league shares are labelled *Map-standard* and ranked down; habits that are 2× the league or more are labelled *Team-specific*.
+- **Correlation is labelled as correlation.** Win-rate differences come with their interval and a note.
+- **Limits are one click away.** "What it can't see →" in the top line lists them; see also [KNOWN_LIMITATIONS](docs/judging/KNOWN_LIMITATIONS.md).
+
+## Run it locally
+
+The GRID data license does not allow redistributing the data or anything derived from it, so the data is not in this repository and the app is not hosted publicly. You build the analysis store on your own machine from the official data repository.
+
+**Requirements:** Python 3.14+ (uses the standard-library `compression.zstd`), Node 20+, Git, about 4 GB of free disk.
+
+```bash
+# 1. Get the official data next to this repository (sparse checkout keeps it to ~2 GB)
+git clone --filter=blob:none --sparse https://github.com/cloud9esports/stl-hackathon-2026-grid-starter.git
+cd stl-hackathon-2026-grid-starter && git sparse-checkout set val val-ability-supplements meta && cd ..
+
+# 2. Install
+cd cloud9-hackathon
+python -m venv .venv && .venv/Scripts/activate      # macOS/Linux: source .venv/bin/activate
+pip install -e ".[dev]"
+cd web && npm ci && npm run build && cd ..
+
+# 3. Build the analysis store (about 15 minutes on 8 cores, about 1.4 GB in .cache/)
+python -m sightline build
+python -m sightline warm     # optional: precomputes floor plans and Cloud9-relevant findings (~2 min)
+
+# 4. Open http://127.0.0.1:8765
+python -m sightline serve
+```
+
+If the data repository lives somewhere else, set `STL_DATA_DIR` to its path. `python -m sightline check` verifies the setup and that no data file is tracked by Git.
+
+For frontend work, run `npm run dev` in `web/` while `python -m sightline serve` runs; Vite proxies `/api` to it.
+
+## How it works
+
+```
+GRID feed (.jsonl.zst) + ability supplement + meta CSVs
+        │  sightline/ingest: stream-parse each series in parallel, keep only valid (non-rolled-back) games,
+        │  time-align events to round start, resolve buy-phase casts, attach caster position and aim
+        ▼
+SQLite analysis store (.cache/sightline.sqlite, git-ignored): rounds, casts, kills, positions, loadouts
+        │  sightline/analysis: scope → clustering (DBSCAN) → rates with Wilson CIs → league baselines → findings
+        ▼
+FastAPI (sightline/api) with a versioned result cache  ──►  React + TypeScript app (web/)
+```
+
+More detail: [TECHNICAL_ARCHITECTURE](docs/judging/TECHNICAL_ARCHITECTURE.md), [ANALYTICAL_METHODOLOGY](docs/judging/ANALYTICAL_METHODOLOGY.md), [DATA_METHODOLOGY](docs/judging/DATA_METHODOLOGY.md).
+
+## Tests
+
+```bash
+python -m pytest          # statistics, analysis helpers (synthetic inputs only, no GRID data needed)
+cd web && npm run build   # type-checks the whole frontend
+```
+
+## Data and license
+
+- Source code: MIT ([LICENSE](LICENSE)).
+- Data: official GRID VALORANT data from the hackathon release, used under its license (no redistribution, no public hosting of derived data, hackathon use only). Credits and the compliance table are in [DATA_STRATEGY](docs/strategy/DATA_STRATEGY.md).
+- Maps are drawn from recorded player positions. No Riot Games artwork is used.
+
+Sightline is an independent hackathon project. It is not endorsed by Riot Games, GRID, Cloud9 or JetBrains.

@@ -1,0 +1,218 @@
+"""HTTP API and static web app.
+
+    python -m sightline serve      # http://127.0.0.1:8765
+"""
+from __future__ import annotations
+
+from collections import Counter, defaultdict
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+
+from sightline import __version__, config
+from sightline.analysis import attack, findings, maps, operator, setups, store
+from sightline.analysis.scope import Scope
+from sightline.api.cache import cached
+from sightline.catalog import abilities as cat
+
+app = FastAPI(title="Sightline API", version=__version__)
+
+WEB_DIST = config.PROJECT_ROOT / "web" / "dist"
+
+
+def _need_store():
+    if not store.db_path().exists():
+        raise HTTPException(503, "Analysis store not built yet. Run: python -m sightline build")
+
+
+@app.get("/api/health")
+def health():
+    ok = store.db_path().exists()
+    return {"ok": ok, "version": __version__, "data_dir": str(config.DATA_DIR), "store": str(store.db_path())}
+
+
+@app.get("/api/meta")
+def meta():
+    _need_store()
+
+    def compute():
+        info = {r["key"]: r["value"] for r in store.rows("SELECT key, value FROM build_info")}
+        map_rows = store.rows("""SELECT map, COUNT(*) games FROM games WHERE valid = 1 GROUP BY map ORDER BY games DESC""")
+        teams = store.rows("""
+            SELECT t.team_id, t.name, t.series_count, t.events,
+                   (SELECT MAX(g.started_at) FROM games g WHERE g.team1_id = t.team_id OR g.team2_id = t.team_id) last_played,
+                   (SELECT COUNT(*) FROM games g WHERE (g.team1_id = t.team_id OR g.team2_id = t.team_id) AND g.valid = 1) games
+            FROM teams t ORDER BY last_played DESC""")
+        for t in teams:
+            t["is_cloud9"] = t["team_id"] in config.CLOUD9_TEAMS
+            t["circuit"] = "Game Changers" if "Game Changers" in (t["events"] or "") else ("VCT" if t["events"] else "Other")
+        dates = store.one("SELECT MIN(started_at) first, MAX(started_at) last FROM games")
+        c9 = list(config.CLOUD9_TEAMS)
+        ph = ",".join("?" * len(c9))
+        opponents = store.rows(f"""
+            SELECT CASE WHEN team1_id IN ({ph}) THEN team2_id ELSE team1_id END team_id,
+                   CASE WHEN team1_id IN ({ph}) THEN team1_id ELSE team2_id END vs, COUNT(*) games, MAX(started_at) last
+            FROM games WHERE valid = 1 AND (team1_id IN ({ph}) OR team2_id IN ({ph}))
+            GROUP BY 1, 2 ORDER BY games DESC, last DESC""", tuple(c9) * 4)
+        return {
+            "build": {"built_at": info.get("built_at"), "series": int(info.get("series_processed") or 0)},
+            "maps": map_rows,
+            "teams": teams,
+            "cloud9": [{"team_id": k, "name": v} for k, v in config.CLOUD9_TEAMS.items()],
+            "cloud9_opponents": opponents,
+            "date_range": dates,
+            "totals": {t: store.scalar(f"SELECT COUNT(*) FROM {t}") for t in ("games", "rounds", "casts", "kills")},
+            "utility_classes": cat.UTILITY_CLASSES,
+        }
+    return cached("meta", {}, compute)
+
+
+@app.get("/api/teams/{team_id}")
+def team_overview(team_id: str):
+    _need_store()
+
+    def compute():
+        t = store.one("SELECT * FROM teams WHERE team_id = ?", (team_id,))
+        if not t:
+            raise HTTPException(404, "Unknown team")
+        games = store.rows("""
+            SELECT g.*, s.event, s.stage FROM games g JOIN series s ON s.series_id = g.series_id
+            WHERE (g.team1_id = ? OR g.team2_id = ?) AND g.valid = 1 ORDER BY g.started_at DESC""", (team_id, team_id))
+        by_map: dict[str, dict] = defaultdict(lambda: {"games": 0, "wins": 0, "last": None})
+        for g in games:
+            m = by_map[g["map"]]
+            m["games"] += 1
+            m["wins"] += 1 if g["winner_team_id"] == team_id else 0
+            m["last"] = max(m["last"] or "", g["started_at"] or "")
+        roster = store.rows("""
+            SELECT rp.player_id, p.name, rp.agent, COUNT(DISTINCT rp.game_id) games
+            FROM round_players rp LEFT JOIN players p ON p.player_id = rp.player_id
+            WHERE rp.team_id = ? GROUP BY rp.player_id, rp.agent ORDER BY games DESC""", (team_id,))
+        players: dict[str, dict] = {}
+        for r in roster:
+            p = players.setdefault(r["player_id"], {"player_id": r["player_id"], "name": r["name"], "games": 0, "agents": []})
+            p["agents"].append({"agent": r["agent"], "games": r["games"]})
+            p["games"] = max(p["games"], r["games"])
+        recent = [{"game_id": g["game_id"], "date": (g["started_at"] or "")[:10], "map": g["map"], "event": g["event"],
+                   "opponent": g["team2_name"] if g["team1_id"] == team_id else g["team1_name"],
+                   "won": g["winner_team_id"] == team_id,
+                   "score": f"{g['team1_score'] if 'team1_score' in g else ''}"} for g in games[:20]]
+        return {
+            "team": {**t, "is_cloud9": team_id in config.CLOUD9_TEAMS},
+            "maps": sorted([{"map": k, **v} for k, v in by_map.items()], key=lambda m: -m["games"]),
+            "players": sorted(players.values(), key=lambda p: -p["games"])[:12],
+            "recent": recent,
+            "games": len(games),
+        }
+    return cached("team", {"team": team_id}, compute)
+
+
+@app.get("/api/map/{map_name}")
+def map_geometry(map_name: str):
+    _need_store()
+
+    def compute():
+        try:
+            r = maps.raster(map_name)
+        except LookupError as e:
+            raise HTTPException(404, str(e))
+        return {**r, "spawns": maps.spawns(map_name), "sites": maps.sites(map_name)}
+    return cached("map", {"map": map_name}, compute)
+
+
+def _scope(team: str, map_name: str, side: str | None, since: str | None, last_n: int | None, exclude_low_rate: bool) -> Scope:
+    if side not in (None, "", "attacker", "defender"):
+        raise HTTPException(400, "side must be attacker or defender")
+    return Scope(team_id=team, map=map_name, side=side or None, since=since or None,
+                 last_n_games=last_n or None, include_low_rate=not exclude_low_rate)
+
+
+@app.get("/api/findings")
+def get_findings(team: str, map: str, since: str | None = None, self_scout: bool = False):
+    _need_store()
+    return cached("findings", {"t": team, "m": map, "s": since, "self": self_scout},
+                  lambda: {"findings": findings.findings(team, map, since=since, self_scout=self_scout)})
+
+
+@app.get("/api/setups")
+def get_setups(team: str, map: str, side: str | None = None, classes: str = "placeable", since: str | None = None,
+               last_n: int | None = None, exclude_low_rate: bool = False, min_rounds: int = Query(3, ge=2, le=20)):
+    _need_store()
+    cls = tuple(sorted(c for c in classes.split(",") if c in cat.UTILITY_CLASSES))
+    if not cls:
+        raise HTTPException(400, "no valid utility class")
+    sc = _scope(team, map, side, since, last_n, exclude_low_rate)
+    return cached("setups", {**sc.__dict__, "c": cls, "mr": min_rounds},
+                  lambda: setups.detect_setups(sc, classes=cls, min_rounds=min_rounds))
+
+
+@app.get("/api/operator")
+def get_operator(team: str, map: str, side: str | None = None, since: str | None = None, last_n: int | None = None,
+                 exclude_low_rate: bool = False):
+    _need_store()
+    sc = _scope(team, map, side, since, last_n, exclude_low_rate)
+    return cached("operator", sc.__dict__, lambda: operator.profile(sc))
+
+
+@app.get("/api/attack")
+def get_attack(team: str, map: str, since: str | None = None, last_n: int | None = None):
+    _need_store()
+    sc = _scope(team, map, None, since, last_n, False)
+    return cached("attack", sc.__dict__, lambda: attack.attack_patterns(sc))
+
+
+@app.get("/api/round/{game_id}/{round_no}")
+def round_replay(game_id: str, round_no: int):
+    """Everything recorded in one round, so any piece of evidence can be inspected at the source."""
+    _need_store()
+    r = store.one("SELECT * FROM rounds WHERE game_id = ? AND round_no = ?", (game_id, round_no))
+    if not r:
+        raise HTTPException(404, "Unknown round")
+    g = store.one("SELECT g.*, s.event, s.stage FROM games g JOIN series s ON s.series_id = g.series_id WHERE g.game_id = ?", (game_id,))
+    names = {p["player_id"]: p["name"] for p in store.rows(
+        "SELECT p.player_id, p.name FROM players p WHERE p.player_id IN (SELECT player_id FROM round_players WHERE game_id = ? AND round_no = ?)",
+        (game_id, round_no))}
+    players = store.rows("SELECT * FROM round_players WHERE game_id = ? AND round_no = ?", (game_id, round_no))
+    for p in players:
+        p["name"] = names.get(p["player_id"], p["player_id"])
+    casts = store.rows("""SELECT player_id, team_id, side, agent, ability, t, x, y, view_x, view_y, quality, precise
+                          FROM casts WHERE game_id = ? AND round_no = ? ORDER BY t""", (game_id, round_no))
+    for c in casts:
+        c["ability_name"] = cat.display_name(c["ability"])
+        c["class"] = cat.classify(c["ability"])
+        c["player"] = names.get(c["player_id"], c["player_id"])
+    kills = store.rows("SELECT * FROM kills WHERE game_id = ? AND round_no = ? ORDER BY t", (game_id, round_no))
+    for k in kills:
+        k["killer"] = names.get(k["killer_id"], k["killer_id"])
+        k["victim"] = names.get(k["victim_id"], k["victim_id"])
+    samples = store.rows("SELECT player_id, team_id, side, t, x, y, src FROM samples WHERE game_id = ? AND round_no = ? ORDER BY t",
+                         (game_id, round_no))
+    team_names = {g["team1_id"]: g["team1_name"], g["team2_id"]: g["team2_name"]}
+    return {"game": {**g, "date": (g["started_at"] or "")[:10]}, "round": {**r, "att_name": team_names.get(r["att_team"]),
+            "def_name": team_names.get(r["def_team"]), "winner_name": team_names.get(r["winner"])},
+            "players": players, "casts": casts, "kills": kills, "samples": samples}
+
+
+@app.get("/api/catalog/abilities")
+def ability_catalog():
+    used = store.rows("SELECT ability, agent, COUNT(*) n FROM casts GROUP BY ability, agent ORDER BY n DESC")
+    seen: dict[str, dict] = {}
+    for u in used:
+        a = seen.setdefault(u["ability"], {"ability": u["ability"], "name": cat.display_name(u["ability"]),
+                                           "class": cat.classify(u["ability"]), "agents": Counter()})
+        a["agents"][u["agent"]] += u["n"]
+    return [{**a, "agents": dict(a["agents"])} for a in seen.values()]
+
+
+# ---- static web app (built by `npm run build` in web/) ----
+if WEB_DIST.exists():
+    app.mount("/assets", StaticFiles(directory=WEB_DIST / "assets"), name="assets")
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def spa(path: str):
+        f = (WEB_DIST / path).resolve()
+        if path and f.is_file() and WEB_DIST in f.parents:
+            return FileResponse(f)
+        return FileResponse(WEB_DIST / "index.html")

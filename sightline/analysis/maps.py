@@ -1,0 +1,161 @@
+"""Data-derived map geometry.
+
+No Riot artwork is used. A map's floor plan is reconstructed from where players were recorded standing
+across every professional game on that map (event positions, kills, casts and round-start snapshots).
+Spawns and bomb sites are derived in the same way:
+
+* spawns: median round-start position of attackers and of defenders
+* bomb sites: DBSCAN clusters of plant locations, ordered by how often each site is planted
+"""
+from __future__ import annotations
+
+import base64
+import functools
+import math
+
+import numpy as np
+from sklearn.cluster import DBSCAN
+
+from sightline.analysis import store
+
+GRID_MAX = 320  # cells along the longer axis
+
+
+def _points(map_name: str) -> np.ndarray:
+    sql = """
+      SELECT x, y FROM samples WHERE map = ?
+      UNION ALL
+      SELECT x, y FROM casts WHERE map = ?
+    """
+    cur = store.connect().execute(sql, (map_name, map_name))
+    arr = np.array(cur.fetchall(), dtype=np.float64)
+    return arr.reshape(-1, 2)
+
+
+def _blur(a: np.ndarray, passes: int = 2) -> np.ndarray:
+    out = a
+    for _ in range(passes):
+        p = np.pad(out, 1, mode="edge")
+        out = (p[:-2, :-2] + p[:-2, 1:-1] + p[:-2, 2:] + p[1:-1, :-2] + p[1:-1, 1:-1] + p[1:-1, 2:]
+               + p[2:, :-2] + p[2:, 1:-1] + p[2:, 2:]) / 9.0
+    return out
+
+
+def _main_area(pts: np.ndarray, bins: int = 96, keep_share: float = 0.02) -> np.ndarray:
+    """Drop positions in small disconnected regions (spectator or out-of-map positions) so they cannot stretch the frame."""
+    from scipy import ndimage
+
+    lo, hi = np.percentile(pts, 0.05, axis=0), np.percentile(pts, 99.95, axis=0)
+    pts = pts[np.all((pts >= lo) & (pts <= hi), axis=1)]
+    span = np.maximum(hi - lo, 1.0)
+    ix = np.minimum(((pts - lo) / span * bins).astype(int), bins - 1)
+    hist = np.zeros((bins, bins), dtype=np.int64)
+    np.add.at(hist, (ix[:, 0], ix[:, 1]), 1)
+    occ = ndimage.binary_dilation(hist >= max(3, 1e-4 * len(pts)), iterations=1)
+    labels, n = ndimage.label(occ)
+    if n <= 1:
+        return pts
+    counts = ndimage.sum(hist, labels, index=np.arange(1, n + 1))
+    keep = np.zeros(n + 1, dtype=bool)
+    keep[1:] = counts >= keep_share * len(pts)
+    mask = keep[labels[ix[:, 0], ix[:, 1]]]
+    return pts[mask] if mask.sum() > 0.5 * len(pts) else pts
+
+
+@functools.lru_cache(maxsize=32)
+def raster(map_name: str) -> dict:
+    pts = _points(map_name)
+    if len(pts) < 500:
+        raise LookupError(f"Not enough position data to draw {map_name!r} ({len(pts)} points)")
+    pts = _main_area(pts)
+    lo = np.percentile(pts, 0.05, axis=0)
+    hi = np.percentile(pts, 99.95, axis=0)
+    span = hi - lo
+    lo, hi = lo - span * 0.04, hi + span * 0.04
+    span = hi - lo
+    cell = float(max(span) / GRID_MAX)
+    w, h = int(math.ceil(span[0] / cell)), int(math.ceil(span[1] / cell))
+    # Row 0 = max y, so the image is drawn with +y pointing up.
+    hist, _, _ = np.histogram2d(pts[:, 1], pts[:, 0], bins=[h, w], range=[[lo[1], lo[1] + h * cell], [lo[0], lo[0] + w * cell]])
+    hist = hist[::-1, :]
+    occ = _blur((hist > 0).astype(np.float64), passes=2)
+    dens = np.log1p(_blur(hist, passes=1))
+    dens = dens / (np.percentile(dens[dens > 0], 99) if np.any(dens > 0) else 1.0)
+    # Walkable floor = cells that are occupied or surrounded by occupied cells.
+    floor = np.clip(occ * 1.6, 0, 1)
+    img = np.clip(0.55 * floor + 0.45 * np.clip(dens, 0, 1) * (floor > 0.2), 0, 1)
+    u8 = (img * 255).astype(np.uint8)
+    return {
+        "map": map_name,
+        "width": w,
+        "height": h,
+        "cell_cm": cell,
+        "origin": {"x": float(lo[0]), "y": float(lo[1] + h * cell)},  # world coords of the top-left corner
+        "points": int(len(pts)),
+        "cells_b64": base64.b64encode(u8.tobytes()).decode("ascii"),
+    }
+
+
+@functools.lru_cache(maxsize=32)
+def spawns(map_name: str) -> dict:
+    out = {}
+    for side in ("attacker", "defender"):
+        r = store.rows("""
+            SELECT spawn_x x, spawn_y y FROM round_players
+            WHERE map = ? AND side = ? AND spawn_x IS NOT NULL""", (map_name, side))
+        if r:
+            a = np.array([[q["x"], q["y"]] for q in r])
+            med = np.median(a, axis=0)
+            out[side] = {"x": float(med[0]), "y": float(med[1]), "n": len(r)}
+    return out
+
+
+@functools.lru_cache(maxsize=32)
+def sites(map_name: str) -> list[dict]:
+    r = store.rows("""
+        SELECT plant_x x, plant_y y FROM rounds WHERE map = ? AND plant_x IS NOT NULL""", (map_name,))
+    if len(r) < 10:
+        return []
+    a = np.array([[q["x"], q["y"]] for q in r])
+    labels = DBSCAN(eps=900, min_samples=max(5, len(a) // 50)).fit_predict(a)
+    found = []
+    for lab in sorted(set(labels) - {-1}):
+        m = a[labels == lab]
+        if len(m) < max(5, len(a) * 0.04):
+            continue
+        c = np.median(m, axis=0)
+        radius = float(np.percentile(np.linalg.norm(m - c, axis=1), 90))
+        found.append({"x": float(c[0]), "y": float(c[1]), "plants": int(len(m)), "radius": radius})
+    found.sort(key=lambda s: -s["plants"])
+    # Neutral IDs: the data does not say which site is "A". Coaches can rename sites in the UI.
+    for i, s in enumerate(found):
+        s["id"] = f"S{i + 1}"
+    return found
+
+
+def nearest_site(map_name: str, x: float, y: float) -> tuple[str | None, float]:
+    best, bd = None, float("inf")
+    for s in sites(map_name):
+        d = math.hypot(s["x"] - x, s["y"] - y)
+        if d < bd:
+            best, bd = s["id"], d
+    return best, bd
+
+
+def forwardness(map_name: str, side: str, x: float, y: float) -> float | None:
+    """0 = at own spawn, 1 = at the enemy spawn, measured along the spawn-to-spawn axis."""
+    sp = spawns(map_name)
+    if "attacker" not in sp or "defender" not in sp:
+        return None
+    own, enemy = (sp["defender"], sp["attacker"]) if side == "defender" else (sp["attacker"], sp["defender"])
+    ax, ay = enemy["x"] - own["x"], enemy["y"] - own["y"]
+    L2 = ax * ax + ay * ay
+    if L2 == 0:
+        return None
+    return ((x - own["x"]) * ax + (y - own["y"]) * ay) / L2
+
+
+def clear_caches() -> None:
+    raster.cache_clear()
+    spawns.cache_clear()
+    sites.cache_clear()

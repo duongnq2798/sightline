@@ -1,0 +1,106 @@
+"""Small, dependency-light statistics used across the engine. Every rate the product shows goes through
+``rate()``, so that each number carries its sample size and a confidence interval."""
+from __future__ import annotations
+
+import math
+from dataclasses import asdict, dataclass
+
+Z95 = 1.959963984540054
+
+
+@dataclass(frozen=True)
+class Rate:
+    k: int  # rounds where the pattern occurred
+    n: int  # rounds it could have occurred in
+    p: float  # point estimate k / n
+    lo: float  # Wilson 95% lower bound
+    hi: float  # Wilson 95% upper bound
+    confidence: str  # "high" | "medium" | "low" | "insufficient"
+
+    def as_dict(self) -> dict:
+        return asdict(self)
+
+
+def wilson(k: int, n: int, z: float = Z95) -> tuple[float, float]:
+    """Wilson score interval: well behaved for the small samples typical of scouting (n ~ 10-40 rounds)."""
+    if n <= 0:
+        return 0.0, 1.0
+    p = k / n
+    denom = 1 + z * z / n
+    centre = (p + z * z / (2 * n)) / denom
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / denom
+    return max(0.0, centre - half), min(1.0, centre + half)
+
+
+def confidence_label(k: int, n: int) -> str:
+    """How much a coach should lean on a tendency.
+
+    * insufficient: fewer than 6 opportunities, so it is shown but never presented as a tendency
+    * high: the lower bound of the 95% interval is at least 50% ("more often than not", even pessimistically)
+    * medium: the lower bound is at least 25%
+    * low: anything else
+    """
+    if n < 6:
+        return "insufficient"
+    lo, _ = wilson(k, n)
+    if lo >= 0.5:
+        return "high"
+    if lo >= 0.25:
+        return "medium"
+    return "low"
+
+
+def rate(k: int, n: int) -> Rate:
+    lo, hi = wilson(k, n)
+    return Rate(k=k, n=n, p=(k / n if n else 0.0), lo=lo, hi=hi, confidence=confidence_label(k, n))
+
+
+def shannon_entropy(counts: list[int]) -> float:
+    total = sum(counts)
+    if total <= 0:
+        return 0.0
+    h = 0.0
+    for c in counts:
+        if c > 0:
+            q = c / total
+            h -= q * math.log2(q)
+    return h
+
+
+def predictability(counts: list[int]) -> float:
+    """1 - normalized entropy. 1.0 means always the same choice; 0.0 means perfectly uniform over the options."""
+    k = sum(1 for c in counts if c > 0)
+    opts = len(counts)
+    if opts <= 1 or sum(counts) == 0:
+        return 1.0 if k == 1 else 0.0
+    return 1.0 - shannon_entropy(counts) / math.log2(opts)
+
+
+def mean_direction(vectors: list[tuple[float, float]]) -> tuple[float, float, float]:
+    """Mean 2D aim direction and resultant length R (0 means scattered, 1 means always the same direction)."""
+    sx = sy = 0.0
+    m = 0
+    for vx, vy in vectors:
+        norm = math.hypot(vx, vy)
+        if norm > 1e-9:
+            sx += vx / norm
+            sy += vy / norm
+            m += 1
+    if m == 0:
+        return 0.0, 0.0, 0.0
+    r = math.hypot(sx, sy) / m
+    nx, ny = (sx / (r * m), sy / (r * m)) if r > 1e-9 else (0.0, 0.0)
+    return nx, ny, r
+
+
+def two_proportion_diff(k1: int, n1: int, k2: int, n2: int) -> dict:
+    """Difference in win rate with and without a pattern, with a normal-approximation 95% interval.
+
+    This is reported as an association, never as a causal effect."""
+    if n1 == 0 or n2 == 0:
+        return {"diff": None, "lo": None, "hi": None, "n_with": n1, "n_without": n2}
+    p1, p2 = k1 / n1, k2 / n2
+    se = math.sqrt(p1 * (1 - p1) / n1 + p2 * (1 - p2) / n2)
+    d = p1 - p2
+    return {"diff": d, "lo": d - Z95 * se, "hi": d + Z95 * se, "n_with": n1, "n_without": n2,
+            "win_with": p1, "win_without": p2}

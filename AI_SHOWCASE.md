@@ -1,0 +1,44 @@
+# How AI was used to build Sightline
+
+This is a factual log of how AI coding tools took part in building this project, what was checked by hand, and what the AI got wrong. It is kept up to date as work continues.
+
+## Tools
+
+| Tool | Used for | Status |
+|---|---|---|
+| Claude Code (Claude Opus model) in the Claude desktop app | Research of the rules and the data, data pipeline, analytics, API, frontend, docs, browser testing | Used from the start |
+| JetBrains IDE with JetBrains Air (agents inside the IDE) | Planned for the remaining work; see [docs/JETBRAINS.md](docs/JETBRAINS.md) | Not yet used as of 2026-12-10 |
+
+Claude's "Help improve Claude" setting (use of chats for model training) was turned off (confirmed on 2026-12-10), as the data license requires for AI tools.
+
+## The product contains no language model
+
+Sightline's findings are counted, not generated. Every sentence is a fixed template filled with numbers from the analysis store. This was a deliberate choice: a coach must be able to trust that "71 of 74 rounds" really is 71 of 74.
+
+## What the AI did, and what was decided by the human
+
+| Step | AI contribution | Human decision or check |
+|---|---|---|
+| Rules and eligibility | Read the Devpost pages, rules and data license; wrote the verification docs | Registered for the hackathon; confirmed the training opt-out |
+| Category | Scored the three categories against the data actually available | Chose Category 1 (VALORANT) |
+| Data exploration | Profiled the feed: event types, which fields carry positions, the supplement's sample rates | Approved "data before AI": build the analytics engine first |
+| Pipeline and analytics | Wrote the streaming parser, store, clustering, statistics and findings | Set the trust rules: no invented data, intervals on every rate, limits shown in the UI |
+| Frontend | Wrote the React app and the design system; drove a real browser to test it at 1440 px and 375 px | Delegated design choices within the brief ("whatever gives the best chance to win") |
+
+## Mistakes the AI made and caught by verification
+
+Recorded because they show where AI output needs checking.
+
+1. **Floor plans skewed by stray positions.** The first map rasters included a small cluster of out-of-map positions, which squeezed Haven into one corner of the frame. Caught by looking at the rendered screen; fixed by removing small disconnected regions before framing (`maps._main_area`), then checking all 12 maps on one contact sheet. A unit test now covers it.
+2. **Ranking favoured habits the whole league shares.** The first ranking put a Viper wall that 91% of teams also run at the top of the board. Fixed by scoring with the interval's lower bound times a distinctiveness factor from the league lift (`findings._distinctiveness`), with a test.
+3. **Awkward generated English.** Templates produced "around the buy phase" and "during the start of the round", and one counter used "he" for a player. Fixed by making time phrases carry their own preposition and by using "they"; a test pins the phrases.
+4. **Wrong claim in the docs.** A first draft of the architecture doc said casts were joined to the supplement "by closest frame in time". The code joins by event ID. Caught by re-reading the code before publishing; corrected.
+5. **Wrong scale in the UI.** The Operator forwardness percentile is 0–100 from the API, but the first UI version treated it as 0–1. Caught on review of the API code; fixed.
+6. **Slow first version.** Findings first took 70–100 s per team and map. Profiling showed one baseline query running 148 times; caching the league arrays and adding indexes brought it to 3–8 s cold and about 50 ms cached.
+
+## How results were verified
+
+- Unit tests for the statistics and analysis helpers (synthetic inputs only).
+- Type-checked production build of the frontend on every change.
+- Every screen was opened in a real browser against the full store; findings were cross-checked by opening their rounds in the replay.
+- Numbers in the docs were read from the built store, not typed from memory.

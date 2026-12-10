@@ -1,0 +1,28 @@
+import type { Rate, Side } from './api'
+
+export const pct = (p: number | null | undefined) => (p === null || p === undefined ? '–' : `${Math.round(p * 100)}%`)
+export const sideShort = (s: Side | null | undefined) => (s === 'attacker' ? 'ATK' : s === 'defender' ? 'DEF' : '–')
+export const sideLabel = (s: Side | null | undefined) => (s === 'attacker' ? 'Attack' : s === 'defender' ? 'Defense' : 'Both sides')
+export const title = (s: string | null | undefined) => (s ? s.replace(/(^|[\s-/])\w/g, (m) => m.toUpperCase()) : '–')
+
+export function clock(t: number | null | undefined): string {
+  if (t === null || t === undefined) return '–'
+  if (t < 0) return `buy −${Math.abs(Math.round(t))}s`
+  const s = Math.round(t)
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+}
+
+export const ci = (r: Rate) => `${pct(r.lo)}–${pct(r.hi)}`
+export const frac = (r: Rate) => `${r.k}/${r.n}`
+export const metres = (cm: number | null | undefined) => (cm === null || cm === undefined ? '–' : `${Math.round(cm / 100)} m`)
+
+export const CONF_LABEL: Record<string, string> = {
+  high: 'High confidence', medium: 'Medium confidence', low: 'Low confidence', insufficient: 'Too few rounds',
+}
+
+/** A time range in the round: "buy −15s to −6s", "0:04–0:12", or "buy −3s to 0:05". */
+export function clockRange(a: number | null | undefined, b: number | null | undefined): string {
+  if (a === null || a === undefined || b === null || b === undefined) return '–'
+  if (a < 0 && b < 0) return `buy −${Math.abs(Math.round(a))}s to −${Math.abs(Math.round(b))}s`
+  return `${clock(a)} to ${clock(b)}`
+}

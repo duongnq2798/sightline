@@ -1,0 +1,126 @@
+import type { Finding, MapGeom, RoundRef } from '../api'
+import { clock, metres, pct, title } from '../format'
+import { ConfGlyph, Lift, PinIcon, RateBar, SideTag, sideColor } from './bits'
+import { Sightline, type Project } from './MapView'
+
+const KIND_LABEL: Record<Finding['kind'], string> = {
+  utility_setup: 'Utility', operator_usage: 'Operator', operator_position: 'Operator', attack_site: 'Attack',
+}
+
+export function FindingCard({ f, active, pinned, onSelect, onPin }: {
+  f: Finding; active: boolean; pinned: boolean; onSelect: () => void; onPin: () => void
+}) {
+  return (
+    <div style={{ position: 'relative' }}>
+      <button className="finding" aria-current={active} onClick={onSelect}>
+        <span className="kicker">
+          <SideTag side={f.side} />
+          <span>{KIND_LABEL[f.kind]}{f.class && f.kind === 'utility_setup' ? ` · ${f.class}` : ''}</span>
+        </span>
+        <h3>{f.title}</h3>
+        <p>{f.statement}</p>
+        <span className="meta-row">
+          <RateBar r={f.rate} baseline={f.baseline} />
+        </span>
+        <span className="meta-row">
+          <ConfGlyph c={f.rate.confidence} />
+          <Lift lift={f.lift} baseline={f.baseline} />
+        </span>
+      </button>
+      <button className="pin" aria-pressed={pinned} onClick={onPin} aria-label={pinned ? `Remove “${f.title}” from the match sheet` : `Pin “${f.title}” to the match sheet`} title={pinned ? 'Pinned to the match sheet' : 'Pin to the match sheet'}>
+        <PinIcon filled={pinned} />
+      </button>
+    </div>
+  )
+}
+
+/** Draws a finding's evidence on the map. Everything drawn comes from the finding's own data. */
+export function FindingLayer({ f, p, cell, geom }: { f: Finding; p: Project; cell: number; geom: MapGeom }) {
+  const L = f.layer
+  if (L.type === 'setup') {
+    const s = L.setup
+    const color = sideColor(s.side)
+    const [cx, cy] = p(s.x, s.y)
+    return (
+      <g>
+        {s.points.map((pt, i) => {
+          const [x, y] = p(pt.x, pt.y)
+          return <circle key={i} cx={x} cy={y} r={1.6} fill={color} opacity={0.55} />
+        })}
+        <circle cx={cx} cy={cy} r={Math.max(s.radius / cell, 3)} fill="none" stroke={color} strokeWidth={2}
+          strokeDasharray={f.rate.confidence === 'high' ? undefined : '5 4'} vectorEffect="non-scaling-stroke" />
+        {s.aim.consistency > 0.3 && (
+          <Sightline x={cx} y={cy} dx={s.aim.x} dy={s.aim.y} length={(s.position_is_device ? 600 : 1600) / cell} color="var(--accent)"
+            confidence={s.aim.consistency > 0.85 ? 'high' : s.aim.consistency > 0.6 ? 'medium' : 'low'} width={2.5} />
+        )}
+        <circle cx={cx} cy={cy} r={3.2} fill="var(--ink)" stroke="var(--surface)" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+      </g>
+    )
+  }
+  if (L.type === 'operator_cluster') {
+    const c = L.cluster
+    const [cx, cy] = p(c.x, c.y)
+    return (
+      <g>
+        <circle cx={cx} cy={cy} r={Math.max(c.radius / cell, 4)} fill="rgba(124,184,255,.10)" stroke="var(--accent)" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+        <circle cx={cx} cy={cy} r={3.2} fill="var(--ink)" />
+      </g>
+    )
+  }
+  if (L.type === 'plants') {
+    const s = geom.sites.find((q) => q.id === L.site)
+    if (!s) return null
+    const [cx, cy] = p(s.x, s.y)
+    return <circle cx={cx} cy={cy} r={Math.max(s.radius / cell, 6)} fill="rgba(217,130,43,.16)" stroke="var(--atk)" strokeWidth={2.5} vectorEffect="non-scaling-stroke" />
+  }
+  return null
+}
+
+export function EvidencePanel({ f, onRound, selfScout }: { f: Finding; onRound: (r: RoundRef) => void; selfScout: boolean }) {
+  const s = f.layer.type === 'setup' ? f.layer.setup : null
+  return (
+    <div>
+      <div className="panel">
+        <h4>Finding</h4>
+        <p className="statement">{f.statement}</p>
+        {f.context && <p className="muted" style={{ fontSize: 13, margin: '8px 0 0' }}>{f.context}</p>}
+        {!selfScout && f.counter && (
+          <div className="counter"><b>Suggested counter</b>{f.counter}<div className="ledger muted" style={{ fontSize: 11, marginTop: 6 }}>Rule-based suggestion. Validate in scrims.</div></div>
+        )}
+        {selfScout && f.self_scout_note && <div className="counter"><b>Self-scout</b>{f.self_scout_note}</div>}
+      </div>
+      <div className="panel">
+        <h4>Evidence</h4>
+        <dl className="kv">
+          <dt>Observed</dt><dd>{f.rate.k} of {f.rate.n} rounds</dd>
+          <dt>Rate</dt><dd>{pct(f.rate.p)} (95% CI {pct(f.rate.lo)}–{pct(f.rate.hi)})</dd>
+          <dt>Confidence</dt><dd><ConfGlyph c={f.rate.confidence} /></dd>
+          {f.baseline && f.baseline.n > 0 && <><dt>League</dt><dd>{pct(f.baseline.p)} ({f.baseline.k}/{f.baseline.n})</dd></>}
+          {s && <><dt>Ability</dt><dd>{s.ability_name} · {title(f.agent)}</dd></>}
+          {s && <><dt>Aim spread</dt><dd>R = {s.aim.consistency.toFixed(2)} {s.aim.consistency > 0.9 ? '(fixed lineup)' : ''}</dd></>}
+          {s && <><dt>Spot</dt><dd>{s.position_is_device ? 'device position (placed at caster)' : 'throw spot; landing not in data'}</dd></>}
+          {s && s.points.length > 0 && <><dt>Typical time</dt><dd>{clock([...s.points].map((q) => q.t ?? 0).sort((a, b) => a - b)[Math.floor(s.points.length / 2)])}</dd></>}
+          {f.player && <><dt>Player</dt><dd>{f.player}</dd></>}
+        </dl>
+      </div>
+      <div className="panel">
+        <h4>Rounds behind this finding ({f.evidence.length}{f.evidence.length >= 40 ? '+' : ''}). Open one to replay it.</h4>
+        {f.evidence.length === 0 ? <p className="muted" style={{ margin: 0, fontSize: 13 }}>This finding is an aggregate; see the Operator tab for its rounds.</p> : (
+          <ul className="rounds">
+            {f.evidence.map((r) => (
+              <li key={`${r.game_id}:${r.round_no}`}>
+                <button onClick={() => onRound(r)}>
+                  <span>{r.date}</span>
+                  <span>vs {r.opponent} · R{r.round_no}</span>
+                  <span className={r.won ? 'won' : 'lost'}>{r.won ? 'WON' : 'LOST'}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  )
+}
+
+export function distanceLabel(cm: number | null) { return metres(cm) }

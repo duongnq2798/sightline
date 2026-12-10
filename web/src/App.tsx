@@ -1,0 +1,212 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { api, type Finding, type Meta, type RoundRef, type Team } from './api'
+import { ErrorBox, Skeleton, Wordmark } from './components/bits'
+import { RoundReplay } from './components/RoundReplay'
+import { useAsync, useLocalStorage } from './hooks'
+import { Attack } from './views/Attack'
+import { MatchSheet, type PinnedItem } from './views/MatchSheet'
+import { Operator } from './views/Operator'
+import { Tendencies } from './views/Tendencies'
+import { Utility } from './views/Utility'
+
+type Tab = 'tendencies' | 'utility' | 'operator' | 'attack' | 'sheet'
+const TABS: [Tab, string][] = [['tendencies', 'Tendencies'], ['utility', 'Utility'], ['operator', 'Operator'], ['attack', 'Attack'], ['sheet', 'Match sheet']]
+
+export default function App() {
+  const meta = useAsync(() => api.meta(), [])
+  if (meta.error) return <div className="app"><div style={{ padding: 24 }}><ErrorBox error={meta.error} onRetry={meta.reload} /></div></div>
+  if (!meta.data) return (
+    <div className="app" aria-busy="true">
+      <div className="proofline"><span>Loading the analysis store…</span></div>
+      <div className="topbar"><span className="wordmark"><Wordmark /><span className="name">Sightline</span></span></div>
+      <div style={{ padding: 16 }}><Skeleton h={480} /></div>
+    </div>
+  )
+  return <Shell meta={meta.data} />
+}
+
+/** Open on the team Cloud9 has met most often: the scouting job this product exists for. */
+function defaultTeam(m: Meta): string {
+  return m.cloud9_opponents[0]?.team_id ?? m.teams.filter((t) => !t.is_cloud9).sort((a, b) => b.games - a.games)[0]?.team_id ?? m.teams[0].team_id
+}
+
+function Shell({ meta }: { meta: Meta }) {
+  const [teamId, setTeamId] = useLocalStorage<string>('sl.team', defaultTeam(meta))
+  const team = meta.teams.find((t) => t.team_id === teamId) ?? meta.teams[0]
+  const overview = useAsync(() => api.team(team.team_id), [team.team_id])
+  const [mapPref, setMapPref] = useLocalStorage<Record<string, string>>('sl.map', {})
+  const teamMaps = overview.data?.maps ?? []
+  const map = (mapPref[team.team_id] && teamMaps.some((m) => m.map === mapPref[team.team_id])) ? mapPref[team.team_id] : teamMaps[0]?.map ?? null
+  const [tab, setTab] = useLocalStorage<Tab>('sl.tab', 'tendencies')
+  const [pins, setPins] = useLocalStorage<PinnedItem[]>('sl.pins', [])
+  const [replay, setReplay] = useState<{ r: RoundRef; player?: string | null } | null>(null)
+  const [limits, setLimits] = useState(false)
+  const selfScout = team.is_cloud9
+
+  const geom = useAsync(() => (map ? api.map(map) : new Promise<never>(() => {})), [map])
+  const findings = useAsync(() => (map ? api.findings(team.team_id, map, selfScout) : new Promise<never>(() => {})), [team.team_id, map, selfScout])
+
+  const togglePin = (f: Finding) => {
+    if (pins.some((p) => p.finding.id === f.id)) setPins(pins.filter((p) => p.finding.id !== f.id))
+    else if (map) setPins([...pins, { finding: f, team: team.team_id, teamName: team.name, map, selfScout, pinnedAt: new Date().toISOString() }])
+  }
+  const t = meta.totals
+
+  return (
+    <div className="app">
+      <div className="proofline" role="note">
+        <span className="wide">Built from {meta.build.series.toLocaleString()} official GRID series · {t.rounds.toLocaleString()} rounds · {meta.date_range.first.slice(0, 7)} to {meta.date_range.last.slice(0, 7)} · every number opens its rounds</span>
+        <span className="narrow">{meta.build.series} GRID series · {t.rounds.toLocaleString()} rounds</span>
+        <button onClick={() => setLimits(true)}>What it can't see →</button>
+      </div>
+
+      <header className="topbar">
+        <a className="wordmark" href="/" aria-label="Sightline home">
+          <Wordmark />
+          <span><span className="name">Sightline</span><br /><span className="tag">Opponent tendencies from official match data</span></span>
+        </a>
+        <div className="scope">
+          <span className="scope-label">{selfScout ? 'Self-scout' : 'Scouting'}</span>
+          <TeamPicker teams={meta.teams} opponents={meta.cloud9_opponents} value={team} onChange={(id) => setTeamId(id)} />
+          <span className="scope-label" style={{ marginLeft: 6 }}>Map</span>
+          <div className="chips" role="group" aria-label="Map">
+            {overview.loading && <Skeleton h={32} style={{ width: 260, borderRadius: 999 }} />}
+            {teamMaps.map((m) => (
+              <button key={m.map} className="chip map" aria-pressed={m.map === map} onClick={() => setMapPref({ ...mapPref, [team.team_id]: m.map })}>
+                {m.map} <span className="n">{m.games}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </header>
+
+      <nav className="tabs" role="tablist" aria-label="Views">
+        {TABS.map(([k, l]) => (
+          <button key={k} role="tab" className="tab" aria-selected={tab === k} onClick={() => setTab(k)}>
+            {l}{k === 'sheet' && pins.length > 0 && <span className="count">{pins.length}</span>}
+            {k === 'tendencies' && findings.data && <span className="count">{findings.data.findings.length}</span>}
+          </button>
+        ))}
+      </nav>
+
+      <main>
+        {overview.error ? <div style={{ padding: 16 }}><ErrorBox error={overview.error} onRetry={overview.reload} /></div> : !map && !overview.loading ? (
+          <div className="empty">This team has no valid games in the data.</div>
+        ) : map && (
+          <>
+            {tab === 'tendencies' && <Tendencies findings={findings} geom={geom} pinned={pins.map((p) => p.finding.id)} togglePin={togglePin}
+              onRound={(r, player) => setReplay({ r, player })} selfScout={selfScout} teamName={team.name} mapName={map} />}
+            {tab === 'utility' && <Utility team={team.team_id} map={map} geom={geom} onRound={(r, player) => setReplay({ r, player })} />}
+            {tab === 'operator' && <Operator team={team.team_id} map={map} geom={geom} onRound={(r, player) => setReplay({ r, player })} />}
+            {tab === 'attack' && <Attack team={team.team_id} map={map} geom={geom} onRound={(r) => setReplay({ r })} />}
+          </>
+        )}
+        {tab === 'sheet' && <MatchSheet items={pins} unpin={(id) => setPins(pins.filter((p) => p.finding.id !== id))} clear={() => setPins([])} built={meta.build.built_at} />}
+      </main>
+
+      <footer className="footer">
+        Runs on this machine · No trackers, no cookies · GRID data never leaves the local store · Patterns describe past games; correlation is labelled as correlation.
+      </footer>
+
+      {replay && (
+        <RoundReplay gameId={replay.r.game_id} roundNo={replay.r.round_no} geom={geom.data} focusPlayer={replay.player} onClose={() => setReplay(null)} />
+      )}
+      {limits && <Limits meta={meta} onClose={() => setLimits(false)} />}
+    </div>
+  )
+}
+
+function TeamPicker({ teams, opponents, value, onChange }: { teams: Team[]; opponents: Meta['cloud9_opponents']; value: Team; onChange: (id: string) => void }) {
+  const [open, setOpen] = useState(false)
+  const [q, setQ] = useState('')
+  const ref = useRef<HTMLDivElement>(null)
+  const input = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    if (!open) return
+    input.current?.focus()
+    const close = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false) }
+    document.addEventListener('mousedown', close)
+    return () => document.removeEventListener('mousedown', close)
+  }, [open])
+  const groups = useMemo(() => {
+    const ql = q.trim().toLowerCase()
+    const list = teams.filter((t) => !ql || t.name.toLowerCase().includes(ql))
+    const c9 = list.filter((t) => t.is_cloud9)
+    const oppIds = [...new Set(opponents.map((o) => o.team_id))]
+    const opp = oppIds.map((id) => list.find((t) => t.team_id === id)).filter((t): t is Team => !!t && !t.is_cloud9)
+    const by: Record<string, Team[]> = {}
+    for (const t of list.filter((t) => !t.is_cloud9 && !oppIds.includes(t.team_id))) (by[t.circuit] ??= []).push(t)
+    for (const k of Object.keys(by)) by[k].sort((a, b) => b.games - a.games)
+    return [['Cloud9 (self-scout)', c9] as [string, Team[]], ['Cloud9 opponents', opp] as [string, Team[]], ...Object.entries(by).sort((a, b) => b[1].length - a[1].length)].filter(([, v]) => v.length)
+  }, [teams, q, opponents])
+  const pick = (id: string) => { onChange(id); setOpen(false); setQ('') }
+  return (
+    <div className="picker" ref={ref} onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false) }}>
+      <button className="picker-btn" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(!open)}>
+        {value.is_cloud9 && <span className="c9-dot" aria-hidden="true" />}
+        <span className="team-name">{value.name}</span>
+        <span className="ledger muted" style={{ fontSize: 11 }}>{value.games} games</span>
+        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>
+      </button>
+      {open && (
+        <div className="picker-pop">
+          <label className="sr-only" htmlFor="team-q">Find a team</label>
+          <input id="team-q" ref={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Find a team (${teams.length})`} autoComplete="off" />
+          <div role="listbox" aria-label="Teams">
+            {groups.map(([g, list]) => (
+              <div key={g}>
+                <div className="picker-group">{g}</div>
+                {list.map((t) => (
+                  <button key={t.team_id} role="option" aria-selected={t.team_id === value.team_id} className="picker-item" onClick={() => pick(t.team_id)}>
+                    <span>{t.is_cloud9 && <span className="c9-dot" aria-hidden="true" />}{t.name}</span>
+                    <span className="ledger muted" style={{ fontSize: 11 }}>{t.games} games · {t.last_played?.slice(0, 10) ?? '–'}</span>
+                  </button>
+                ))}
+              </div>
+            ))}
+            {groups.length === 0 && <p className="muted" style={{ padding: 8, margin: 0 }}>No team matches “{q}”.</p>}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function Limits({ meta, onClose }: { meta: Meta; onClose: () => void }) {
+  const btn = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    btn.current?.focus()
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [onClose])
+  const t = meta.totals
+  return (
+    <div className="modal-back" onClick={onClose}>
+      <div className="modal" role="dialog" aria-modal="true" aria-labelledby="lim-h" style={{ width: 'min(720px, 100%)' }} onClick={(e) => e.stopPropagation()}>
+        <div className="modal-head">
+          <h2 id="lim-h">What Sightline can and cannot see</h2>
+          <button ref={btn} className="icon-btn" onClick={onClose} aria-label="Close">✕</button>
+        </div>
+        <div style={{ padding: '6px 20px 20px', lineHeight: 1.6 }}>
+          <h3 className="proclaim" style={{ fontSize: 16, margin: '14px 0 4px' }}>The source</h3>
+          <p style={{ margin: 0 }}>
+            Official GRID VALORANT data released for this hackathon: {meta.build.series} series, {t.games.toLocaleString()} games, {t.rounds.toLocaleString()} rounds,
+            {' '}{t.casts.toLocaleString()} ability casts and {t.kills.toLocaleString()} kills, {meta.date_range.first.slice(0, 10)} to {meta.date_range.last.slice(0, 10)}.
+            Games the feed rolled back are excluded. Nothing is invented, interpolated or generated by a language model: every statement is a template filled by counted rounds.
+          </p>
+          <h3 className="proclaim" style={{ fontSize: 16, margin: '14px 0 4px' }}>Where it stops</h3>
+          <ul style={{ margin: 0, paddingLeft: 18 }}>
+            <li>Positions exist only when something happens (damage, kill, ability, pickup, plant). There is no continuous movement path.</li>
+            <li>Ability landing spots are not in the data. Thrown utility shows where it was thrown from and the aim direction; placeable devices are set at the caster.</li>
+            <li>Sites are numbered from spike-plant clusters (S1, S2…). The data does not name them A, B or C.</li>
+            <li>VCT Americas 2025 games carry a lower position sample rate, so their positions are sparser.</li>
+            <li>Every rate shows its 95% Wilson interval. Patterns from fewer than 6 rounds are marked “too few rounds” and never ranked.</li>
+            <li>Win-rate differences are associations. Buying an Operator or running a setup also tracks economy and opponent.</li>
+            <li>Tendencies describe past games. Teams change; the date range and game count sit next to every finding.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  )
+}

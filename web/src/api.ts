@@ -1,0 +1,137 @@
+// Typed client for the Sightline API. Shapes mirror sightline/api/app.py and sightline/analysis/*.
+
+export type Side = 'attacker' | 'defender'
+export type Confidence = 'high' | 'medium' | 'low' | 'insufficient'
+
+export interface Rate { k: number; n: number; p: number; lo: number; hi: number; confidence: Confidence }
+
+export interface RoundRef {
+  game_id: string; round_no: number; date: string | null; opponent: string | null
+  event: string | null; won: boolean | null; side: Side | null
+}
+
+export interface Team {
+  team_id: string; name: string; series_count: number; events: string; last_played: string | null
+  games: number; is_cloud9: boolean; circuit: string
+}
+
+export interface Meta {
+  build: { built_at: string; series: number }
+  maps: { map: string; games: number }[]
+  teams: Team[]
+  cloud9: { team_id: string; name: string }[]
+  cloud9_opponents: { team_id: string; vs: string; games: number; last: string }[]
+  date_range: { first: string; last: string }
+  totals: Record<'games' | 'rounds' | 'casts' | 'kills', number>
+  utility_classes: Record<string, string>
+}
+
+export interface TeamOverview {
+  team: Team & { other_names: string }
+  maps: { map: string; games: number; wins: number; last: string }[]
+  players: { player_id: string; name: string; games: number; agents: { agent: string; games: number }[] }[]
+  recent: { game_id: string; date: string; map: string; event: string; opponent: string; won: boolean }[]
+  games: number
+}
+
+export interface Site { id: string; x: number; y: number; plants: number; radius: number }
+export interface MapGeom {
+  map: string; width: number; height: number; cell_cm: number; origin: { x: number; y: number }
+  points: number; cells_b64: string
+  spawns: Partial<Record<Side, { x: number; y: number; n: number }>>
+  sites: Site[]
+}
+
+export interface SetupPoint { x: number; y: number; t: number | null; vx: number | null; vy: number | null; game_id: string; round_no: number }
+export interface Setup {
+  id: string; ability: string; ability_name: string; class: string; position_is_device: boolean
+  agent: string | null; side: Side; x: number; y: number; radius: number; casts: number
+  rate_side: Rate; rate_agent: Rate | null; games_with: number; games_total: number
+  timing: { median: number | null; p25: number | null; p75: number | null; buy_phase_share: number | null }
+  aim: { x: number; y: number; consistency: number }
+  players: { name: string; casts: number }[]
+  near_site: string | null; site_distance_cm: number | null
+  outcome: { diff: number | null; lo: number | null; hi: number | null; n_with: number; n_without: number; win_with?: number; win_without?: number }
+  points: SetupPoint[]; evidence: RoundRef[]
+  baseline?: Rate; lift?: number | null
+}
+export interface SetupsResult { games: number; sides: Partial<Record<Side, { rounds: number; setups: Setup[] }>> }
+
+export interface OpCluster {
+  x: number; y: number; radius: number; samples: number; rate: Rate; forwardness: number | null
+  near_site: string | null; site_distance_cm: number | null; players: { name: string; samples: number }[]; evidence: RoundRef[]
+}
+export interface OpSide {
+  rounds: number; op_rounds: number; op_rate: Rate
+  by_economy: Record<'pistol' | 'eco' | 'half' | 'full', Rate>
+  holders: { player_id: string; name: string; rounds: number; share: number; agents: Record<string, number> }[]
+  possession_shifts: (RoundRef & { player: string; t: number })[]
+  time_buckets: { label: string; from: number; to: number; samples: number; rounds: number; clusters: OpCluster[] }[]
+  aggression: { median: number; league_median: number; percentile: number; samples: number; league_samples: number } | null
+  engagement_histogram: { t: number; samples: number }[]
+  kills: number; opening_kills: number; opening_kill_rate: Rate | null
+  opening_kill_points: (RoundRef & { x: number; y: number; vx: number; vy: number; t: number })[]
+  deaths_with_op: (RoundRef & { x: number; y: number; t: number; opening: boolean })[]
+  points: { x: number; y: number; t: number; player: string; src: string }[]
+  round_win: { with_op: Rate | null; without_op: Rate | null }
+}
+export interface OperatorResult { games: number; sides: Partial<Record<Side, OpSide>> }
+
+export interface AttackResult {
+  rounds: number; sites: Site[]
+  by_economy: Record<string, { rounds: number; planted: number; sites: Record<string, Rate>; no_plant: number; predictability: number | null }>
+  plant_timing: Record<string, { median: number; p25: number; p75: number; n: number }>
+  site_win: Record<string, Rate>
+  evidence: Record<string, RoundRef[]>
+}
+
+export type Layer =
+  | { type: 'setup'; setup: Pick<Setup, 'id' | 'x' | 'y' | 'radius' | 'aim' | 'ability' | 'ability_name' | 'class' | 'points' | 'side' | 'position_is_device'> }
+  | { type: 'operator'; side: Side }
+  | { type: 'operator_cluster'; side: Side; bucket: number; cluster: OpCluster }
+  | { type: 'plants'; site: string }
+
+export interface Finding {
+  id: string; kind: 'utility_setup' | 'operator_usage' | 'operator_position' | 'attack_site'; class: string; side: Side
+  title: string; statement: string; context: string | null; counter: string | null; self_scout_note: string | null
+  rate: Rate; baseline?: Rate | null; lift?: number | null; score: number; layer: Layer
+  evidence: RoundRef[]; player: string | null; agent?: string | null
+}
+
+export interface RoundReplay {
+  game: { game_id: string; map: string; date: string; event: string; team1_name: string; team2_name: string }
+  round: { round_no: number; att_team: string; def_team: string; att_name: string; def_name: string; winner: string; winner_name: string; win_type: string; plant_x: number | null; plant_y: number | null; plant_t: number | null }
+  players: { player_id: string; name: string; team_id: string; side: Side; agent: string; weapon: string | null; death_t: number | null }[]
+  casts: { player_id: string; player: string; side: Side; agent: string; ability: string; ability_name: string; class: string; t: number; x: number; y: number; view_x: number | null; view_y: number | null; precise: number }[]
+  kills: { t: number; killer: string; victim: string; killer_team: string; weapon: string | null; killer_x: number | null; killer_y: number | null; victim_x: number | null; victim_y: number | null; opening: number }[]
+  samples: { player_id: string; side: Side; t: number; x: number; y: number; src: string }[]
+}
+
+async function get<T>(path: string): Promise<T> {
+  const r = await fetch(path)
+  if (!r.ok) {
+    let detail = ''
+    try { detail = (await r.json()).detail } catch { /* not JSON */ }
+    throw new ApiError(r.status, detail || r.statusText)
+  }
+  return r.json() as Promise<T>
+}
+
+export class ApiError extends Error {
+  status: number
+  constructor(status: number, message: string) { super(message); this.status = status }
+}
+
+const q = (o: Record<string, string | number | boolean | undefined | null>) =>
+  Object.entries(o).filter(([, v]) => v !== undefined && v !== null && v !== '').map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join('&')
+
+export const api = {
+  meta: () => get<Meta>('/api/meta'),
+  team: (id: string) => get<TeamOverview>(`/api/teams/${id}`),
+  map: (m: string) => get<MapGeom>(`/api/map/${encodeURIComponent(m)}`),
+  findings: (team: string, map: string, selfScout: boolean) => get<{ findings: Finding[] }>(`/api/findings?${q({ team, map, self_scout: selfScout })}`),
+  setups: (team: string, map: string, classes: string[], side?: Side) => get<SetupsResult>(`/api/setups?${q({ team, map, classes: classes.join(','), side })}`),
+  operator: (team: string, map: string) => get<OperatorResult>(`/api/operator?${q({ team, map })}`),
+  attack: (team: string, map: string) => get<AttackResult>(`/api/attack?${q({ team, map })}`),
+  round: (game: string, no: number) => get<RoundReplay>(`/api/round/${game}/${no}`),
+}

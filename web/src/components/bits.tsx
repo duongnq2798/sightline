@@ -1,0 +1,93 @@
+import type { ReactNode } from 'react'
+import type { Confidence, Rate, Side } from '../api'
+import { CONF_LABEL, ci, frac, pct, sideShort } from '../format'
+
+export const sideColor = (s: Side | null | undefined) => (s === 'attacker' ? 'var(--atk)' : 'var(--def)')
+
+export function SideTag({ side }: { side: Side }) {
+  return <span className={`side-tag ${side}`}>{sideShort(side)}</span>
+}
+
+/** Confidence is shape + label, never colour alone: ● high, ◐ medium, ○ low, ◌ too few rounds. */
+export function ConfGlyph({ c, withLabel = true }: { c: Confidence; withLabel?: boolean }) {
+  const r = 5
+  return (
+    <span className="conf" title={CONF_LABEL[c]}>
+      <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+        {c === 'high' && <circle cx="6" cy="6" r={r} fill="var(--ink)" />}
+        {c === 'medium' && (<><circle cx="6" cy="6" r={r} fill="none" stroke="var(--ink)" strokeWidth="1.4" /><path d="M6 1 A5 5 0 0 1 6 11 Z" fill="var(--ink)" /></>)}
+        {c === 'low' && <circle cx="6" cy="6" r={r} fill="none" stroke="var(--ink)" strokeWidth="1.4" />}
+        {c === 'insufficient' && <circle cx="6" cy="6" r={r} fill="none" stroke="var(--muted)" strokeWidth="1.4" strokeDasharray="2 2" />}
+      </svg>
+      {withLabel && CONF_LABEL[c]}
+    </span>
+  )
+}
+
+/** A rate with its Wilson 95% interval and, optionally, the league baseline as a grey tick. */
+export function RateBar({ r, baseline, label }: { r: Rate; baseline?: Rate | null; label?: string }) {
+  return (
+    <div className="rate" aria-label={`${label ?? 'Rate'} ${pct(r.p)}, ${frac(r)} rounds, 95% interval ${ci(r)}`}>
+      <span className="big ledger">{pct(r.p)}</span>
+      <div className="bar" aria-hidden="true">
+        <div className="ci" style={{ left: `${r.lo * 100}%`, width: `${(r.hi - r.lo) * 100}%` }} />
+        {baseline && baseline.n > 0 && <div className="base" style={{ left: `${baseline.p * 100}%` }} title={`League ${pct(baseline.p)}`} />}
+        <div className="pt" style={{ left: `${r.p * 100}%` }} />
+      </div>
+      <span className="sub">
+        {frac(r)} rounds · 95% CI {ci(r)}{baseline && baseline.n > 0 ? ` · league ${pct(baseline.p)}` : ''}
+      </span>
+    </div>
+  )
+}
+
+export function Lift({ lift, baseline }: { lift?: number | null; baseline?: Rate | null }) {
+  if (!baseline || baseline.n < 20 || lift === null || lift === undefined) return null
+  if (lift >= 2) return <span className="lift specific" title="Much more often than other teams in comparable rounds">Team-specific · {lift.toFixed(1)}× league</span>
+  if (lift < 1.25) return <span className="lift" title="Other teams do this about as often">Map-standard</span>
+  return <span className="lift">{lift.toFixed(1)}× league</span>
+}
+
+export function Skeleton({ h = 80, style }: { h?: number; style?: React.CSSProperties }) {
+  return <div className="skeleton" aria-hidden="true" style={{ height: h, ...style }} />
+}
+
+export function Empty({ title, children }: { title: string; children?: ReactNode }) {
+  return (
+    <div className="empty">
+      <h3>{title}</h3>
+      <div>{children}</div>
+    </div>
+  )
+}
+
+export function ErrorBox({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
+  const msg = error instanceof Error ? error.message : String(error)
+  const notBuilt = /not built|store/i.test(msg)
+  return (
+    <div className="error-box" role="alert">
+      <h3>{notBuilt ? 'The analysis store is not built' : 'Could not load this view'}</h3>
+      <p className="ledger" style={{ margin: '0 0 10px', fontSize: 12 }}>{msg}</p>
+      {notBuilt && <p style={{ margin: '0 0 10px' }}>Run <code className="ledger">python -m sightline build</code> once, then reload.</p>}
+      {onRetry && <button className="btn" onClick={onRetry}>Retry</button>}
+    </div>
+  )
+}
+
+export function PinIcon({ filled }: { filled: boolean }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+      <path d="M12 17v5M9 3h6l-1 6 4 4H6l4-4-1-6z" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+export function Wordmark() {
+  return (
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+      <circle cx="7" cy="23" r="3.2" fill="var(--ink)" />
+      <line x1="7" y1="23" x2="25" y2="5" stroke="var(--accent)" strokeWidth="2.2" strokeLinecap="round" />
+      <polyline points="18,5 25,5 25,12" fill="none" stroke="var(--accent)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}

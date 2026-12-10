@@ -1,0 +1,31 @@
+# Known limitations
+
+Written so a judge or coach knows exactly where to stop trusting the screen. The same list appears in the app under "What it can't see →".
+
+## In the data
+
+| Limitation | Effect | How Sightline handles it |
+|---|---|---|
+| Positions exist only at events (damage, kill, ability, pickup, plant, freeze-time snapshots) | No continuous movement path; quiet lurks are invisible | Called "engagement positions" everywhere; replay dims positions older than 4 s |
+| Ability landing points are not in the feed | A smoke's landing spot cannot be drawn | Thrown utility shows the throw spot plus the aim ray (labelled so); placeable devices are set at the caster, so their spot is close to the device |
+| Sites are not named in the feed | Cannot say "A site" with certainty | Sites are numbered S1…Sn from plant clusters and stated as such on every map |
+| VCT Americas 2025 games (265 of 2,081) carry a lower supplement sample rate (about 1 Hz) | Sparser positions for those games, including Cloud9's 2025 games | Flagged as `low_rate` in the store; included by default, excludable through the API (`exclude_low_rate`) |
+| 98 games were rolled back or invalid in the feed | They would double-count rounds | Excluded using `meta/games.csv` session validity |
+| 40 rounds in the build were incomplete (sides or winner missing) | Minor (0.1% of rounds) | Skipped and counted in `build_info.round_warnings` |
+| Team names are as the feed gives them (for example "MIBR (1)") | Cosmetic | Shown unchanged rather than guessed |
+
+## In the method
+
+- **Sample sizes are small per team and map.** A team may have 3–11 games on a map. Intervals are wide and shown; patterns under 6 rounds are never ranked.
+- **Associations, not causes.** Win-rate differences with and without a setup or an Operator reflect economy, opponent and map comfort as much as the setup.
+- **Teams change.** Rosters, patches and agent pools move. Every finding lists its rounds with dates; the date range is in the top line.
+- **League baseline covers this dataset only:** VCT Americas, Masters and Game Changers series in the hackathon release, not every VALORANT match.
+- **DBSCAN radii are fixed per class** (3.2 m placeable, 2.6 m thrown, 4.5 m Operator, 9 m plant sites). They were chosen against the data, not tuned per map.
+- **Counters are rule-based templates**, one per utility class. They are a starting point for the coaching staff, labelled as such.
+
+## In the product
+
+- Runs locally only. The data license forbids public hosting of derived data, so there is no public URL; judges run it from the README.
+- The first analysis of a team and map takes about 3–8 s; `python -m sightline warm` precomputes the Cloud9-relevant ones.
+- Desktop-first. The layout works down to 375 px, but the board is designed for a coach at a desk with a second screen.
+- No authentication: it binds to 127.0.0.1 by default.

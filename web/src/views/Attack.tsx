@@ -1,0 +1,118 @@
+import { useState } from 'react'
+import { api, type MapGeom, type RoundRef } from '../api'
+import { Empty, ErrorBox, Skeleton } from '../components/bits'
+import { MapView } from '../components/MapView'
+import { clock, pct, title } from '../format'
+import { useAsync, type Async } from '../hooks'
+import { HBar } from './Operator'
+
+const ECON_LABEL: Record<string, string> = { all: 'All rounds', pistol: 'Pistol', eco: 'Eco', half: 'Half buy', full: 'Full buy' }
+
+export function Attack({ team, map, geom, onRound }: {
+  team: string; map: string; geom: Async<MapGeom>; onRound: (r: RoundRef) => void
+}) {
+  const res = useAsync(() => api.attack(team, map), [team, map])
+  const [econ, setEcon] = useState('all')
+  const [site, setSite] = useState<string | null>(null)
+  const a = res.data
+  const econKeys = a ? Object.keys(a.by_economy).sort((x, y) => Object.keys(ECON_LABEL).indexOf(x) - Object.keys(ECON_LABEL).indexOf(y)) : []
+  const cur = a?.by_economy[econ] ?? (econKeys.length ? a!.by_economy[econKeys[0]] : undefined)
+
+  return (
+    <div className="workspace">
+      <section className="col" aria-labelledby="at-h">
+        <div className="col-head"><h2 id="at-h">Where they hit</h2><span className="ledger muted" style={{ fontSize: 11 }}>{a?.rounds ?? '–'} attack rounds</span></div>
+        <div className="chips" style={{ padding: '0 16px 10px' }} role="group" aria-label="Economy">
+          {econKeys.map((k) => <button key={k} className="chip" aria-pressed={econ === k} onClick={() => setEcon(k)}>{ECON_LABEL[k] ?? title(k)} <span className="n">{a!.by_economy[k].rounds}</span></button>)}
+        </div>
+        <div className="col-scroll" style={{ padding: '0 12px 16px', display: 'grid', gap: 12, alignContent: 'start' }}>
+          {res.loading && [0, 1].map((i) => <Skeleton key={i} h={140} />)}
+          {!!res.error && <ErrorBox error={res.error} onRetry={res.reload} />}
+          {a && a.rounds === 0 && <Empty title="No attack rounds">This team has no recorded attack rounds on {map}.</Empty>}
+          {cur && (
+            <>
+              <div className="card">
+                <h4>Plant site · {ECON_LABEL[econ] ?? econ}</h4>
+                {a!.sites.map((s) => <HBar key={s.id} label={`Site ${s.id}`} r={cur.sites[s.id]} color="var(--atk)" />)}
+                <p className="muted" style={{ margin: '8px 0 0', fontSize: 12 }}>
+                  Share of their plants by site. {cur.planted} of {cur.rounds} rounds planted; {cur.no_plant} without a plant.
+                </p>
+              </div>
+              <div className="card">
+                <h4>Predictability</h4>
+                {cur.predictability === null ? <p className="muted" style={{ margin: 0 }}>No plants in these rounds.</p> : (
+                  <>
+                    <div className="gauge" role="img" aria-label={`Site choice predictability ${pct(cur.predictability)}`}>
+                      <div className="mark" style={{ left: `calc(${cur.predictability * 100}% - 1.5px)` }} />
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', font: '11px var(--f-ledger)', color: 'var(--muted)' }}><span>Spread evenly</span><span>Always the same site</span></div>
+                    <p style={{ margin: '10px 0 0', fontSize: 13 }}>{pct(cur.predictability)} predictable: one minus the normalised entropy of their plant-site choice.</p>
+                  </>
+                )}
+              </div>
+              <div className="card">
+                <h4>Round win by outcome</h4>
+                {a!.sites.map((s) => <HBar key={s.id} label={`Site ${s.id}`} r={a!.site_win[s.id]} />)}
+                <HBar label="No plant" r={a!.site_win.no_plant} />
+              </div>
+              <div className="card">
+                <h4>Plant timing</h4>
+                <table className="data">
+                  <thead><tr><th>Site</th><th style={{ textAlign: 'right' }}>Median</th><th style={{ textAlign: 'right' }}>Middle half</th><th style={{ textAlign: 'right' }}>Plants</th></tr></thead>
+                  <tbody>
+                    {a!.sites.filter((s) => a!.plant_timing[s.id]).map((s) => {
+                      const t = a!.plant_timing[s.id]
+                      return <tr key={s.id} className="clickable" aria-selected={site === s.id} onClick={() => setSite(s.id)}><td>{s.id}</td><td className="num">{clock(t.median)}</td><td className="num">{clock(t.p25)}–{clock(t.p75)}</td><td className="num">{t.n}</td></tr>
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+        </div>
+      </section>
+
+      <section className="col" aria-label="Map">
+        <div className="map-stage">
+          <div className="map-toolbar"><span className="ledger muted" style={{ fontSize: 11 }}>PLANT SHARE BY SITE · {(ECON_LABEL[econ] ?? econ).toUpperCase()} · CLICK A SITE</span></div>
+          <div className="map-frame" style={geom.data ? ({ aspectRatio: `${geom.data.width} / ${geom.data.height}`, '--ar': geom.data.width / geom.data.height } as React.CSSProperties) : undefined}>
+            {geom.data ? (
+              <MapView geom={geom.data} showSites={false} label={`Plant share by site on ${map}`}>
+                {(p, cell) => geom.data!.sites.map((s) => {
+                  const [x, y] = p(s.x, s.y)
+                  const r = cur?.sites[s.id]
+                  const share = r?.p ?? 0
+                  const rad = Math.max(s.radius / cell, 6)
+                  return (
+                    <g key={s.id} style={{ cursor: 'pointer' }} onClick={() => setSite(s.id)} role="button" aria-label={`Site ${s.id}: ${pct(share)} of plants`}>
+                      <circle cx={x} cy={y} r={rad} fill="var(--atk)" opacity={0.08 + share * 0.55} />
+                      <circle cx={x} cy={y} r={rad} fill="none" stroke={site === s.id ? 'var(--accent)' : 'var(--atk)'} strokeWidth={site === s.id ? 2.4 : 1.4} vectorEffect="non-scaling-stroke" />
+                      <text x={x} y={y - 1} textAnchor="middle" style={{ font: `600 ${Math.max(10, 520 / cell)}px var(--f-proclaim)` }} fill="var(--ink)">{s.id}</text>
+                      <text x={x} y={y + Math.max(9, 420 / cell)} textAnchor="middle" style={{ font: `${Math.max(8, 300 / cell)}px var(--f-ledger)` }} fill="var(--ink)">{pct(share)}</text>
+                    </g>
+                  )
+                })}
+              </MapView>
+            ) : geom.error ? <ErrorBox error={geom.error} /> : <Skeleton h={500} style={{ height: '100%' }} />}
+          </div>
+          <p className="map-caption">Sites are clusters of every spike plant recorded on this map. The data does not name them A/B/C, so they are numbered.</p>
+        </div>
+      </section>
+
+      <aside className="col" aria-label="Plant evidence">
+        <div className="col-scroll" style={{ padding: 12 }}>
+          {site && a ? (
+            <div className="panel">
+              <h4>Plants on {site} ({a.evidence[site]?.length ?? 0})</h4>
+              <ul className="rounds">
+                {(a.evidence[site] ?? []).map((e) => (
+                  <li key={`${e.game_id}:${e.round_no}`}><button onClick={() => onRound(e)}><span>{e.date}</span><span>vs {e.opponent} · R{e.round_no}</span><span className={e.won ? 'won' : 'lost'}>{e.won ? 'WON' : 'LOST'}</span></button></li>
+                ))}
+              </ul>
+            </div>
+          ) : <Empty title="Pick a site">Every round they planted there opens as a replay.</Empty>}
+        </div>
+      </aside>
+    </div>
+  )
+}

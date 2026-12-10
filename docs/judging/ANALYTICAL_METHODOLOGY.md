@@ -1,0 +1,72 @@
+# Analytical methodology
+
+Sightline answers one question per finding: *what does this team repeat, how sure are we, and is it theirs or just how the map is played?* Everything below is deterministic. The same store always gives the same findings, and every number traces back to rounds you can open.
+
+Code: `sightline/analysis/`. Statistics: `stats.py`. Tests: `tests/`.
+
+## 1. Scope
+
+A scope is one team, one map, optionally one side and a date window (`scope.py`). Only valid games count: games the GRID feed rolled back are excluded through `meta/games.csv` (`session_valid`). The denominator of every rate is a set of rounds in scope, never a count of events.
+
+## 2. Repeated utility setups (`setups.py`)
+
+1. Take every cast of one ability by the team on that map and side, with the caster's position at the cast.
+2. Cluster positions with DBSCAN: `eps` = 3.2 m for placeable devices (they sit at the caster), 2.6 m otherwise; `min_samples` = 3. A cluster must cover at least 3 distinct rounds.
+3. For each cluster, report:
+   - **centre** (median) and **radius** (80th percentile of distance to centre, at least 1.5 m);
+   - **rate per side-round** and **rate per agent-round** (rounds where that agent was fielded), each as a Wilson rate;
+   - **timing**: median, 25th and 75th percentile of cast time, and the share cast in the buy phase (t < 0);
+   - **aim**: mean view direction and its mean resultant length *R* (1 = identical aim every time, 0 = random). R separates a practised lineup from a loose habit;
+   - **casters**, **games with the setup** out of games in scope;
+   - **outcome association**: round win rate with the setup vs. rounds where the agent was fielded without it, as a difference with a normal-approximation 95% interval. This is labelled as correlation.
+4. **League baseline**: across *other* teams' rounds on the same map and side where the same agent was fielded, the share with the same ability cast inside the same circle. **Lift** = team rate / league rate.
+
+## 3. Operator profile (`operator.py`)
+
+- **Operator round**: a player's primary weapon at round start is the Operator, or they pick one up (the pickup time is recorded, so a mid-round possession change is shown separately).
+- **Economy bucket** from the team's total loadout value at round start: pistol (rounds 1 and 13), eco < 6,000, half < 18,000, full otherwise.
+- **Positions** of the Operator holder at recorded events, split by round time (0–20 s, 20–40 s, 40 s+), clustered with DBSCAN (`eps` = 4.5 m).
+- **Forwardness** of a position: its projection on the axis from the team's own spawn (0) to the enemy spawn (1). Spawns are the median spawn positions recorded on that map. The team's median forwardness is ranked against every other team's Operator positions on the same map and side (a percentile).
+
+## 4. Attack patterns (`attack.py`)
+
+- **Sites** are DBSCAN clusters (`eps` = 9 m) of every spike plant recorded on the map, numbered S1…Sn. The feed does not label sites, so Sightline does not guess A/B/C.
+- For each economy bucket: plant share by site (denominator: rounds with a plant), rounds without a plant, median and interquartile plant time, round win rate by site.
+- **Predictability** = 1 − H / log₂(k), where H is the Shannon entropy of site choice and k the number of sites. 0 = perfectly spread, 1 = always the same site.
+
+## 5. Uncertainty and confidence (`stats.py`)
+
+Every rate is reported as *k of n* with a **Wilson score 95% interval**, which stays honest at small n and near 0 or 1. The confidence label comes from the interval, not from the point estimate:
+
+| Label | Rule | Shown as |
+|---|---|---|
+| Too few rounds | n < 6 | dashed circle; never ranked as a finding |
+| Low | lower bound < 0.25 | ○ |
+| Medium | lower bound ≥ 0.25 | ◐ |
+| High | lower bound ≥ 0.5 | ● |
+
+## 6. From statistics to findings (`findings.py`)
+
+A finding is emitted only if it clears the evidence bar: at least 4 rounds and medium or high confidence. Its text is a fixed template filled with the numbers above; no language model writes or edits it. Counters are rule-based per utility class and are labelled "Rule-based suggestion. Validate in scrims."
+
+**Ranking** rewards what a scout can act on:
+
+```
+score = lower bound of the 95% interval × distinctiveness
+distinctiveness = 0.35  if lift < 1.25   (map-standard: the whole league does it)
+                  0.8   if lift < 2
+                  1.0 + 0.1·min(log₂ lift, 2)  if lift ≥ 2   (team-specific)
+                  0.7   if the league baseline has fewer than 20 rounds
+```
+
+Using the lower bound rather than the point estimate means a 5/5 pattern does not outrank a 50/60 one.
+
+## 7. Self-scout
+
+When the scoped team is Cloud9 (team IDs in `config.CLOUD9_TEAMS`), findings carry a self-scout note: what an opponent could read from the same numbers, and what to vary.
+
+## What this is not
+
+- Not a prediction model. It describes recorded past games.
+- Not causal. Outcome differences are associations; teams buy the Operator when they are already rich, and run setups on maps they are comfortable on.
+- Not a player rating. It does not score individuals.
