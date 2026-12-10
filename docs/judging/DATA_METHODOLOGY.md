@@ -45,3 +45,18 @@ Cloud9 appears as team `79` (VCT Americas 2025) and `3429` (Cloud9 GC, Game Chan
 ## License compliance
 
 See [DATA_STRATEGY](../strategy/DATA_STRATEGY.md). In short: the data and everything derived from it stay on the machine that built them; the repository holds code only; results are shown to judges, not published.
+
+## Feed-only build
+
+A team with its own GRID data has no `meta/*.csv` tables, so `python -m sightline build --feeds <folder>` reads the game list from the feeds themselves: the games of each feed session are those in the session's last full `seriesState` (see [OWN_DATA](../OWN_DATA.md)).
+
+To check this, the 857 hackathon feed files were built a second time with `--feeds` and no CSVs, and every table was compared with the CSV-based build (2026-12-10):
+
+| Table | Rows | Rows that differ |
+|---|---|---|
+| games: game number, map, patch, start time, winner, teams, session, valid flag | 2,081 | 0 |
+| teams (names) / players (names) | 160 / 820 | 0 / 0 |
+| rounds / round players | 42,556 / 425,560 | 0 / 0 |
+| ability casts / kills / recorded positions | 1,403,552 / 297,572 / 4,982,868 | 0 / 0 / 0 |
+
+Two descriptive series fields differ, and no analysis reads them. The feed has the series' actual start time, not its scheduled time. In the "A vs B" label, GRID's "(1)" name suffix sits on a different team in 258 series.

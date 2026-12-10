@@ -9,6 +9,8 @@ stl-hackathon-2026-grid-starter/            (official data, cloned by the judge,
 sightline/ingest      feed.py    stream-parse one series → typed records (rounds, casts, kills, positions, loadouts)
                       build.py   process pool over 857 series → temp SQLite → atomic rename
                       enrich.py  denormalise map onto hot tables + composite indexes + ANALYZE
+                      discover.py  read any folder of GRID files (.zip/.zst/.gz/.jsonl); rebuild the game list from the feed
+                      integrity.py store invariants, run by `python -m sightline check`
         │
         ▼
 .cache/sightline.sqlite   (git-ignored, read-only at serve time)

@@ -16,30 +16,12 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Iterator
-
-try:  # orjson is ~3x faster on these large envelopes; json is a correct fallback
-    import orjson as _json
-
-    _loads = _json.loads
-except ImportError:  # pragma: no cover
-    import json as _json
-
-    _loads = _json.loads
-
-try:
-    from compression import zstd as _zstd  # Python 3.14+
-except ImportError:  # pragma: no cover
-    import zstandard as _zstd  # type: ignore[no-redef]
+from typing import Any
 
 from sightline.catalog.weapons import primary_weapon
+from sightline.ingest.discover import SeriesCatalog, catalog_from_states, iter_jsonl
 
-
-def iter_jsonl_zst(path: Path) -> Iterator[dict[str, Any]]:
-    with _zstd.open(path, "rt", encoding="utf-8") as f:
-        for line in f:
-            if line.strip():
-                yield _loads(line)
+iter_jsonl_zst = iter_jsonl  # reads .jsonl, .jsonl.zst, .jsonl.gz and .zip alike
 
 
 def ts_ms(iso: str) -> int:
@@ -54,6 +36,7 @@ class SeriesRecords:
     kills: list[tuple] = field(default_factory=list)
     samples: list[tuple] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    catalog: SeriesCatalog | None = None  # filled when the game list is discovered from the feed
 
 
 @dataclass
@@ -126,11 +109,13 @@ def parse_series(
     feed_path: Path,
     supplement_path: Path | None,
     series_id: str,
-    valid_games: dict[tuple[int, str], int],
+    valid_games: dict[tuple[int, str], int] | None,
 ) -> SeriesRecords:
     """valid_games maps (session, game_id) -> game_number for games listed in meta/games.csv.
 
     Restricting to those games drops rolled-back attempts and empty fragments automatically.
+    With ``valid_games=None`` the list is discovered from the feed instead: every game is parsed, and at
+    the end only games present in their session's last full seriesState are kept (``rec.catalog``).
     """
     rec = SeriesRecords()
     sup = load_supplement(supplement_path) if supplement_path else {}
@@ -140,10 +125,16 @@ def parse_series(
     agents: dict[str, str] = {}  # player_id -> agent for the current game
     # (game_id, round_no) -> that round's output rows. A match restored to an earlier round replays it;
     # the replay overwrites the abandoned attempt, so no round is counted twice.
-    closed: dict[tuple[str, int], tuple[tuple, list, list, list, list]] = {}
+    closed: dict[tuple[int, str, int], tuple[tuple, list, list, list, list]] = {}
+    discover = valid_games is None
+    final_states: dict[int, dict] = {}  # session -> last full seriesState
+    pending_warnings: list[tuple[int, str, str]] = []  # reported only for games that are kept
+    tournament: str | None = None
 
     def in_scope() -> bool:
-        return game_id is not None and (session, game_id) in valid_games
+        if game_id is None:
+            return False
+        return discover or (session, game_id) in valid_games
 
     def add_sample(state: dict | None, ms: int, src: str):
         if rnd is None or not state:
@@ -169,7 +160,7 @@ def parse_series(
         att = next((tid for tid, s in rnd.sides.items() if s == "attacker"), None)
         dfn = next((tid for tid, s in rnd.sides.items() if s == "defender"), None)
         if att is None or dfn is None or rnd.winner is None:
-            rec.warnings.append(f"{series_id}/{game_id} round {rnd.no}: incomplete (sides or winner missing)")
+            pending_warnings.append((session, game_id, f"{series_id}/{game_id} round {rnd.no}: incomplete (sides or winner missing)"))
             rnd = None
             return
         t0 = rnd.t0
@@ -209,9 +200,9 @@ def parse_series(
              p["loadout"], p["spawn_x"], p["spawn_y"], p.get("death_t"), p.get("op_pickup_t"))
             for pid, p in rnd.players.items()
         ]
-        key = (game_id, rnd.no)
+        key = (session, game_id, rnd.no)
         if key in closed:
-            rec.warnings.append(f"{series_id}/{game_id} round {rnd.no}: replayed after a restore; kept the replay")
+            pending_warnings.append((session, game_id, f"{series_id}/{game_id} round {rnd.no}: replayed after a restore; kept the replay"))
         closed[key] = (round_row, players, casts, kills, samples)
         rnd = None
 
@@ -222,10 +213,16 @@ def parse_series(
             if etype == "grid-started-feed":
                 session += 1
                 game_id, rnd = None, None
-                continue
-            if session == 0:
+            elif session == 0:
                 session = 1
+            if e.get("includesFullState") and e.get("seriesState"):
+                final_states[session] = e["seriesState"]
+            if etype == "grid-started-feed":
+                continue
             actor, target = e.get("actor") or {}, e.get("target") or {}
+            if etype == "tournament-started-series":
+                tournament = (actor.get("state") or {}).get("name") or tournament
+                continue
 
             if etype == "series-started-game":
                 close_round()
@@ -337,7 +334,14 @@ def parse_series(
                         rnd.win_type = team.get("winType") or rnd.win_type
                 close_round()
     close_round()
-    for round_row, players, casts, kills, samples in closed.values():
+    keep: set[tuple[int, str]] | None = None
+    if discover:
+        rec.catalog = catalog_from_states(series_id, final_states, tournament)
+        keep = {(g["session"], g["game_id"]) for g in rec.catalog.games}
+    rec.warnings = [w for sess, gid, w in pending_warnings if keep is None or (sess, gid) in keep]
+    for (sess, gid, _), (round_row, players, casts, kills, samples) in closed.items():
+        if keep is not None and (sess, gid) not in keep:
+            continue  # a game that was rolled back, or a fragment the final state does not list
         rec.rounds.append(round_row)
         rec.round_players.extend(players)
         rec.casts.extend(casts)

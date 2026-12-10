@@ -30,11 +30,12 @@ def freeze_teams():
 def full_round(feed: Feed, game_id: str = "G1", no: int = 1, start: float = 100.0) -> Feed:
     """One complete round. Freeze time ends at ``start + 30`` so every round-relative t is ``wall - 30``."""
     s = start
+    ev = "" if game_id == "G1" else f"{game_id}:"  # event IDs are unique in GRID data, so keep them unique here
     feed.at(s + 2).emit(F.started_round(no))
-    feed.at(s + 10).emit(F.ability(f"buy-{no}", "d1", "T2", "defender", "nanoswarm", (500, 600)))
+    feed.at(s + 10).emit(F.ability(f"{ev}buy-{no}", "d1", "T2", "defender", "nanoswarm", (500, 600)))
     feed.at(s + 30).emit(F.freeze_end(game_id, freeze_teams()))
-    feed.at(s + 35).emit(F.ability(f"precise-{no}", "a2", "T1", "attacker", "recon-bolt", (1, 2)))
-    feed.at(s + 36).emit(F.ability(f"nopos-{no}", "a2", "T1", "attacker", "shock-bolt", None))
+    feed.at(s + 35).emit(F.ability(f"{ev}precise-{no}", "a2", "T1", "attacker", "recon-bolt", (1, 2)))
+    feed.at(s + 36).emit(F.ability(f"{ev}nopos-{no}", "a2", "T1", "attacker", "shock-bolt", None))
     feed.at(s + 40).emit(F.pickup(A1, (10, 10), "operator"))
     feed.at(s + 41).emit(F.pickup(A1, (11, 11), "operator"))
     feed.at(s + 45).emit(F.damage(A1, (20, 20), D1, (30, 30)))

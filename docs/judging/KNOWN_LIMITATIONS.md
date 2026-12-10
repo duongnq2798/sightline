@@ -10,9 +10,10 @@ Written so a judge or coach knows exactly where to stop trusting the screen. The
 | Ability landing points are not in the feed | A smoke's landing spot cannot be drawn | Thrown utility shows the throw spot plus the aim ray (labelled so); placeable devices are set at the caster, so their spot is close to the device |
 | Sites are not named in the feed | Cannot say "A site" with certainty | Sites are numbered S1…Sn from plant clusters and stated as such on every map |
 | VCT Americas 2025 games (265 of 2,081) carry a lower supplement sample rate (about 1 Hz) | Sparser positions for those games, including Cloud9's 2025 games | Flagged as `low_rate` in the store; included by default, excludable through the API (`exclude_low_rate`) |
-| 98 games were rolled back or invalid in the feed | They would double-count rounds | Excluded using `meta/games.csv` session validity |
+| 98 games were rolled back or invalid in the feed | They would double-count rounds | Excluded using `meta/games.csv` session validity, or, when building from your own files, the final `seriesState` (same result on all 2,081 games) |
 | 40 rounds in the build were incomplete (sides or winner missing) | Minor (0.1% of rounds) | Skipped and counted in `build_info.round_warnings` |
 | 16 rounds were replayed after a match restore | None once handled: only the replay is kept | Counted in `build_info.rounds_replayed`; a parser test reproduces the event order |
+| With your own GRID files there is no ability supplement | Casts keep GRID's 2D position at the cast event, with no height or aim direction; no aim lines are drawn | Marked `grid_only`; see [OWN_DATA](../OWN_DATA.md) |
 | Team names are as the feed gives them (for example "MIBR (1)") | Cosmetic | Shown unchanged rather than guessed |
 
 ## In the method

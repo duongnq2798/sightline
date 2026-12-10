@@ -56,10 +56,14 @@ If the data repository lives somewhere else, set `STL_DATA_DIR` to its path. `py
 
 For frontend work, run `npm run dev` in `web/` while `python -m sightline serve` runs; Vite proxies `/api` to it.
 
+### With your own GRID data
+
+The hackathon data may be used only for the hackathon. A team with its own GRID access can keep using Sightline: download your series files from GRID's File Download API into a folder and run `python -m sightline build --feeds <folder>`. Set `SIGHTLINE_HOME_TEAMS` to make Sightline self-scout your team instead of Cloud9. The game list, maps, teams and players are read from the feeds themselves. Step by step: [docs/OWN_DATA.md](docs/OWN_DATA.md).
+
 ## How it works
 
 ```
-GRID feed (.jsonl.zst) + ability supplement + meta CSVs
+GRID feed (.jsonl.zst/.zip/.gz) + optional ability supplement + meta CSVs (or the game list read from the feeds)
         │  sightline/ingest: stream-parse each series in parallel, keep only valid (non-rolled-back) games,
         │  time-align events to round start, resolve buy-phase casts, attach caster position and aim
         ▼
@@ -74,7 +78,7 @@ More detail: [TECHNICAL_ARCHITECTURE](docs/judging/TECHNICAL_ARCHITECTURE.md), [
 ## Tests
 
 ```bash
-python -m pytest          # statistics, analysis helpers (synthetic inputs only, no GRID data needed)
+python -m pytest          # parser, build, own-data import, statistics, analysis (synthetic feeds only, no GRID data needed)
 cd web && npm run build   # type-checks the whole frontend
 ```
 

@@ -16,7 +16,9 @@ export interface Team {
 }
 
 export interface Meta {
-  build: { built_at: string; series: number }
+  build: { built_at: string; series: number; source: 'starter' | 'own' }
+  /** The team being self-scouted (Cloud9 by default; set with SIGHTLINE_HOME_TEAMS). */
+  home: { label: string }
   maps: { map: string; games: number }[]
   teams: Team[]
   cloud9: { team_id: string; name: string }[]

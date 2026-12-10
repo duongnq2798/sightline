@@ -18,8 +18,8 @@ function MiniMap({ f, map }: { f: Finding; map: string }) {
 }
 
 /** The players' copy: plain words, one call per finding, printable on one or two pages. */
-export function MatchSheet({ items, unpin, clear, built }: {
-  items: PinnedItem[]; unpin: (id: string) => void; clear: () => void; built: string | null
+export function MatchSheet({ items, unpin, clear, built, source }: {
+  items: PinnedItem[]; unpin: (id: string) => void; clear: () => void; built: string | null; source: 'starter' | 'own'
 }) {
   if (items.length === 0) return (
     <div className="sheet">
@@ -72,7 +72,7 @@ export function MatchSheet({ items, unpin, clear, built }: {
         </section>
       ))}
       <footer className="ledger muted" style={{ fontSize: 10, marginTop: 14 }}>
-        Source: official GRID VALORANT data (Cloud9 × JetBrains hackathon release){built ? ` · analysis built ${built.slice(0, 10)}` : ''} · Patterns are associations in past games, not predictions.
+        Source: {source === 'own' ? 'GRID VALORANT series files supplied by your team' : 'official GRID VALORANT data (Cloud9 × JetBrains hackathon release)'}{built ? ` · analysis built ${built.slice(0, 10)}` : ''} · Patterns are associations in past games, not predictions.
       </footer>
     </article>
   )

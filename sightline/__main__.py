@@ -1,6 +1,7 @@
 """Command line entry point.
 
     python -m sightline build    # build the local analysis store from the official GRID data repo
+    python -m sightline build --feeds <folder>   # ...or from your own GRID series files
     python -m sightline serve    # start the app at http://127.0.0.1:8765
     python -m sightline warm     # precompute map floor plans and Cloud9-relevant findings (optional, makes the first clicks instant)
     python -m sightline check    # verify setup (data repo found, store built and consistent, no data staged in git)
@@ -10,6 +11,7 @@ from __future__ import annotations
 import argparse
 import subprocess
 import sys
+from pathlib import Path
 
 from sightline import config
 
@@ -20,6 +22,7 @@ def main(argv: list[str] | None = None) -> None:
     b = sub.add_parser("build", help="build the analysis store")
     b.add_argument("--limit", type=int)
     b.add_argument("--workers", type=int)
+    b.add_argument("--feeds", type=Path, help="a folder of your own GRID series files (.jsonl, .jsonl.zst, .jsonl.gz, .zip)")
     s = sub.add_parser("serve", help="run the web app")
     s.add_argument("--host", default="127.0.0.1")
     s.add_argument("--port", type=int, default=8765)
@@ -30,7 +33,7 @@ def main(argv: list[str] | None = None) -> None:
 
     if a.cmd == "build":
         from sightline.ingest.build import build
-        build(limit=a.limit, workers=a.workers)
+        build(limit=a.limit, workers=a.workers, feeds=a.feeds)
     elif a.cmd == "serve":
         import uvicorn
         uvicorn.run("sightline.api.app:app", host=a.host, port=a.port, log_level="info")

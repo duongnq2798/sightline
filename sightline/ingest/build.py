@@ -1,7 +1,8 @@
-"""Build the local analysis store from the official GRID data repository.
+"""Build the local analysis store from GRID VALORANT series files.
 
-    python -m sightline.ingest.build            # all VALORANT series
-    python -m sightline.ingest.build --limit 20 # quick partial build
+    python -m sightline.ingest.build                      # the hackathon starter repo (uses its meta/*.csv)
+    python -m sightline.ingest.build --limit 20           # quick partial build
+    python -m sightline.ingest.build --feeds D:/my-grid   # any folder of GRID series files (your own data)
 
 Output: ``.cache/sightline.sqlite`` (git-ignored: it is derived from licensed data).
 """
@@ -17,6 +18,7 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
 from sightline import config
+from sightline.ingest.discover import merge_catalogs, scan_folder
 from sightline.ingest.enrich import enrich
 from sightline.ingest.feed import parse_series
 
@@ -73,48 +75,50 @@ def _read_csv(path: Path) -> list[dict]:
 
 
 def _work(args):
-    data_dir, series_id, feed, sup, valid_games = args
+    series_id, feed, sup, valid_games = args
     try:
-        rec = parse_series(data_dir / feed, (data_dir / sup) if sup else None, series_id, valid_games)
+        rec = parse_series(feed, sup, series_id, valid_games)
+        if rec.catalog is not None and rec.catalog.title not in (None, "val"):
+            return series_id, None, f"not a VALORANT series (title {rec.catalog.title!r})"
         return series_id, rec, None
     except Exception as exc:  # keep the build going; report at the end
         return series_id, None, f"{type(exc).__name__}: {exc}"
 
 
-def build(limit: int | None = None, workers: int | None = None, only: set[str] | None = None) -> Path:
-    data = config.require_data_dir()
-    config.CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    tmp = config.DB_PATH.with_suffix(".building.sqlite")
-    if tmp.exists():
-        tmp.unlink()
-    db = sqlite3.connect(tmp)
-    db.executescript(SCHEMA)
+def is_low_rate(event: str) -> int:
+    # VCT Americas 2025 has 1 Hz movement sampling (supplement README, "Low-rate series").
+    return 1 if event.startswith("VCT Americas") and "2025" in event else 0
 
-    series = _read_csv(data / "val" / "series.csv")
-    games = [g for g in _read_csv(data / "meta" / "games.csv") if g["title"] == "val"]
-    teams = [t for t in _read_csv(data / "meta" / "teams.csv") if t["title"] == "val"]
-    players = [p for p in _read_csv(data / "meta" / "players.csv") if p["title"] == "val"]
 
+def _insert_catalog(db: sqlite3.Connection, series: list[dict], games: list[dict], teams: list[dict],
+                    players: list[dict]) -> None:
     db.executemany("INSERT INTO series VALUES (?,?,?,?,?)",
                    [(s["series_id"], s["event"], s["stage"], s["scheduled_start"], s["teams"]) for s in series])
     ev_by_series = {s["series_id"]: s["event"] for s in series}
     db.executemany(
         "INSERT INTO games VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-        [(g["series_id"], g["game_id"], int(g["game_number"]), g["map"], g["patch"], g["started_at"],
+        [(g["series_id"], g["game_id"], int(g["game_number"] or 0), g["map"], g["patch"], g["started_at"],
           g["winner_team_id"] or None, g["team1_id"], g["team1_name"], g["team2_id"], g["team2_name"],
-          int(g["session"]), 1 if g["session_valid"] == "True" else 0,
-          # VCT Americas 2025 has 1 Hz movement sampling (supplement README, "Low-rate series").
-          1 if ev_by_series.get(g["series_id"], "").startswith("VCT Americas") and "2025" in ev_by_series.get(g["series_id"], "") else 0)
+          int(g["session"]), 1 if str(g["session_valid"]) == "True" else 0,
+          is_low_rate(ev_by_series.get(g["series_id"], "")))
          for g in games])
     db.executemany("INSERT INTO teams VALUES (?,?,?,?,?)",
                    [(t["team_id"], t["name"], t["other_names"], int(t["series_count"] or 0), t["events"]) for t in teams])
     db.executemany("INSERT INTO players VALUES (?,?,?,?)",
                    [(p["player_id"], p["name"], p["latest_team_id"], p["latest_team_name"]) for p in players])
 
+
+def _starter_jobs(data: Path, db: sqlite3.Connection, only: set[str] | None) -> list[tuple]:
+    """The hackathon starter repo: its meta/*.csv tables say which games were played."""
+    series = _read_csv(data / "val" / "series.csv")
+    games = [g for g in _read_csv(data / "meta" / "games.csv") if g["title"] == "val"]
+    teams = [t for t in _read_csv(data / "meta" / "teams.csv") if t["title"] == "val"]
+    players = [p for p in _read_csv(data / "meta" / "players.csv") if p["title"] == "val"]
+    _insert_catalog(db, series, games, teams, players)
+
     valid_by_series: dict[str, dict] = defaultdict(dict)
     for g in games:
         valid_by_series[g["series_id"]][(int(g["session"]), g["game_id"])] = int(g["game_number"])
-
     jobs = []
     for s in series:
         sid = s["series_id"]
@@ -122,12 +126,44 @@ def build(limit: int | None = None, workers: int | None = None, only: set[str] |
             continue
         if sid not in valid_by_series:
             continue  # e.g. the invalidated 2855902: no played games
-        jobs.append((data, sid, s["file"], s["ability_supplement"] or None, valid_by_series[sid]))
+        sup = data / s["ability_supplement"] if s["ability_supplement"] else None
+        jobs.append((sid, data / s["file"], sup, valid_by_series[sid]))
+    return jobs
+
+
+def build(limit: int | None = None, workers: int | None = None, only: set[str] | None = None,
+          feeds: Path | None = None) -> Path:
+    """Build the store. ``feeds``: a folder of GRID series files to use instead of the starter repo."""
+    skipped: list[str] = []
+    if feeds is None:
+        data = config.require_data_dir()
+    else:
+        data = Path(feeds).resolve()
+        if not data.is_dir():
+            raise SystemExit(f"Folder not found: {data}")
+        folder = scan_folder(data)
+        skipped = folder.skipped
+        if not folder.feeds:
+            raise SystemExit(f"No GRID series events files found in {data} "
+                             "(expected .jsonl, .jsonl.zst, .jsonl.gz or .zip files from GRID's File Download API).")
+    config.CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    tmp = config.DB_PATH.with_suffix(".building.sqlite")
+    if tmp.exists():
+        tmp.unlink()
+    db = sqlite3.connect(tmp)
+    db.executescript(SCHEMA)
+
+    if feeds is None:
+        jobs = _starter_jobs(data, db, only)
+    else:
+        jobs = [(sid, path, folder.supplements.get(sid), None) for sid, path in folder.feeds.items()
+                if not only or sid in only]
     if limit:
         jobs = jobs[:limit]
 
     started = time.time()
     errors: list[str] = []
+    catalogs = []
     incomplete = 0
     replayed = 0
     done = 0
@@ -139,6 +175,8 @@ def build(limit: int | None = None, workers: int | None = None, only: set[str] |
             if err:
                 errors.append(f"{sid}: {err}")
                 continue
+            if rec.catalog is not None:
+                catalogs.append(rec.catalog)
             db.executemany("INSERT OR REPLACE INTO rounds VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)", rec.rounds)
             db.executemany("INSERT INTO round_players VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)", rec.round_players)
             db.executemany("INSERT INTO casts VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", rec.casts)
@@ -150,11 +188,17 @@ def build(limit: int | None = None, workers: int | None = None, only: set[str] |
                 db.commit()
                 print(f"  {done}/{len(jobs)} series  ({time.time() - started:.0f}s)", flush=True)
 
+    if feeds is not None:
+        teams, players, series = merge_catalogs(catalogs)
+        _insert_catalog(db, series, [g for c in catalogs for g in c.games], teams, players)
+
     db.executescript(INDEXES)
     db.executemany("INSERT INTO build_info VALUES (?,?)", [
         ("built_at", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())),
+        ("source", "starter repo meta/*.csv" if feeds is None else "feed folder (games discovered from the feeds)"),
         ("series_processed", str(done - len(errors))),
         ("errors", "\n".join(errors)),
+        ("files_skipped", "\n".join(skipped)),
         ("round_warnings", str(incomplete)),
         ("rounds_replayed", str(replayed)),
         ("data_dir", str(data)),
@@ -170,6 +214,8 @@ def build(limit: int | None = None, workers: int | None = None, only: set[str] |
           f"{replayed} rounds replayed after a restore, earlier attempt dropped)")
     for e in errors[:20]:
         print("  error", e, file=sys.stderr)
+    for s in skipped[:20]:
+        print("  skipped", s, file=sys.stderr)
     return config.DB_PATH
 
 
@@ -178,8 +224,9 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--limit", type=int, help="process only the first N series (quick test build)")
     ap.add_argument("--workers", type=int, help="parallel worker processes (default: CPU count)")
     ap.add_argument("--series", nargs="*", help="process only these series IDs")
+    ap.add_argument("--feeds", type=Path, help="a folder of your own GRID series files instead of the starter repo")
     a = ap.parse_args(argv)
-    build(limit=a.limit, workers=a.workers, only=set(a.series) if a.series else None)
+    build(limit=a.limit, workers=a.workers, only=set(a.series) if a.series else None, feeds=a.feeds)
 
 
 if __name__ == "__main__":

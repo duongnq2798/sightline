@@ -57,7 +57,9 @@ def meta():
             FROM games WHERE valid = 1 AND (team1_id IN ({ph}) OR team2_id IN ({ph}))
             GROUP BY 1, 2 ORDER BY games DESC, last DESC""", tuple(c9) * 4)
         return {
-            "build": {"built_at": info.get("built_at"), "series": int(info.get("series_processed") or 0)},
+            "build": {"built_at": info.get("built_at"), "series": int(info.get("series_processed") or 0),
+                      "source": "own" if (info.get("source") or "").startswith("feed folder") else "starter"},
+            "home": {"label": config.HOME_LABEL},
             "maps": map_rows,
             "teams": teams,
             "cloud9": [{"team_id": k, "name": v} for k, v in config.CLOUD9_TEAMS.items()],
@@ -66,7 +68,7 @@ def meta():
             "totals": {t: store.scalar(f"SELECT COUNT(*) FROM {t}") for t in ("games", "rounds", "casts", "kills")},
             "utility_classes": cat.UTILITY_CLASSES,
         }
-    return cached("meta", {}, compute)
+    return cached("meta", {"home": sorted(config.HOME_TEAMS.items())}, compute)
 
 
 @app.get("/api/teams/{team_id}")

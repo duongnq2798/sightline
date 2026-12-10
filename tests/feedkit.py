@@ -63,7 +63,8 @@ def _actor_player(pid: str, tid: str, side: str, pos: tuple[float, float] | None
 class Feed:
     """Collects envelopes; ``at(t)`` sets the wall clock in seconds from an arbitrary base."""
 
-    def __init__(self) -> None:
+    def __init__(self, series_id: str = "S") -> None:
+        self.series_id = series_id
         self.envelopes: list[dict] = []
         self.now = 0.0
         self._n = 0
@@ -75,7 +76,7 @@ class Feed:
     def emit(self, *events: dict) -> "Feed":
         self._n += 1
         self.envelopes.append({
-            "id": f"env-{self._n}", "occurredAt": iso(self.now), "seriesId": "S", "sequenceNumber": self._n,
+            "id": f"env-{self._n}", "occurredAt": iso(self.now), "seriesId": self.series_id, "sequenceNumber": self._n,
             "events": [{"id": e.pop("_id", f"ev-{self._n}-{i}"), **e} for i, e in enumerate(events)],
         })
         return self
@@ -167,3 +168,34 @@ def supplement_row(event_id: str, *, quality: str = "interpolated", before_ms: i
         r["interpolated"] = {"position": {"x": pos[0], "y": pos[1], "z": pos[2]},
                              "view": {"x": view[0], "y": view[1], "z": view[2]}}
     return r
+
+
+def game_state(game_id: str, number: int, map_name: str, winner: str, *, teams=(("T1", "Team One"), ("T2", "Team Two")),
+               score=(13, 9), players=(("a1", "a2"), ("d1", "d2")), patch: str = "10.04") -> dict:
+    """A game as it appears in a full seriesState at the end of the series."""
+    sides = ("attacker", "defender")
+    return {
+        "id": game_id, "sequenceNumber": number, "map": {"name": map_name}, "titleVersion": {"name": patch},
+        "startedAt": iso(number * 3600), "finished": True,
+        "teams": [{"id": tid, "name": name, "side": sides[i], "score": score[0] if tid == winner else score[1],
+                   "won": tid == winner, "players": [{"id": p, "name": p.upper()} for p in players[i]]}
+                  for i, (tid, name) in enumerate(teams)],
+    }
+
+
+def final_state(games: list[dict], *, valid: bool = True, title: str = "val",
+                teams=(("T1", "Team One"), ("T2", "Team Two"))) -> dict:
+    """series-ended-game carrying the full state that lists the games actually played."""
+    return {"type": "series-ended-game", "includesFullState": True,
+            "actor": {"type": "series", "id": "S"}, "target": {"type": "game", "id": games[-1]["id"] if games else ""},
+            "seriesState": {"id": "S", "title": {"nameShortened": title}, "valid": valid,
+                            "startedAt": iso(0), "teams": [{"id": t, "name": n} for t, n in teams], "games": games}}
+
+
+def tournament(name: str) -> dict:
+    return {"type": "tournament-started-series", "actor": {"type": "tournament", "id": "TR", "state": {"id": "TR", "name": name}},
+            "target": {"type": "series", "id": "S"}}
+
+
+def rolled_back_game(game_id: str) -> dict:
+    return {"type": "series-!started-game", "actor": {"type": "series", "id": "S"}, "target": {"type": "game", "id": game_id}}
