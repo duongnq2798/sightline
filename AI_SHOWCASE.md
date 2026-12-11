@@ -7,7 +7,8 @@ This is a factual log of how AI coding tools took part in building this project,
 | Tool | Used for | Status |
 |---|---|---|
 | Claude Code (Claude Opus model) in the Claude desktop app | Research of the rules and the data, data pipeline, analytics, API, frontend, docs, browser testing | Used from the start |
-| JetBrains IDE with JetBrains Air (agents inside the IDE) | Planned for the remaining work; see [docs/JETBRAINS.md](docs/JETBRAINS.md) | Not yet used as of 2026-12-10 |
+| PyCharm 2026.3 (JetBrains IDE) | Interpreter set-up, the shared run configurations, the test runner with coverage; see [docs/JETBRAINS.md](docs/JETBRAINS.md) | Used from 2026-12-12 |
+| JetBrains Air (agents inside the IDE) | Planned for issues 3 and 4 of the self-review ([docs/air/PROMPTS.md](docs/air/PROMPTS.md)) | Not used yet as of 2026-12-12 |
 
 Claude's "Help improve Claude" setting (use of chats for model training) was turned off (confirmed on 2026-12-10), as the data license requires for AI tools.
 
@@ -36,6 +37,8 @@ Recorded because they show where AI output needs checking.
 5. **Wrong scale in the UI.** The Operator forwardness percentile is 0–100 from the API, but the first UI version treated it as 0–1. Caught on review of the API code; fixed.
 6. **Slow first version.** Findings first took 70–100 s per team and map. Profiling showed one baseline query running 148 times; caching the league arrays and adding indexes brought it to 3–8 s cold and about 50 ms cached.
 7. **Parser bugs that synthetic tests alone missed.** The first parser tests, built on hand-made feeds, all passed. Checking invariants on the real store afterwards ("one row per player per round", "ten players per round") found two bugs: a round replayed after a match restore was counted twice (16 rounds in 11 series), and benched roster entries (`participationStatus: inactive`) were counted as players (1,167 rounds). Both now have a failing-first test that reproduces the real event order, and the store was rebuilt.
+8. **Setup lift counted by two different rules.** The AI computed a team's setup rate from DBSCAN cluster membership but the league baseline from a fixed circle, so the "team-specific" lift was inflated. Caught by an independent AI reviewer acting as a skeptical judge (`docs/judging/SELF_REVIEW.md`, issue 2) and confirmed by reading the code. Fixed by counting both rates with one circle rule (`setups.in_circle`), with tests. Re-read from the store afterwards: the headline example, Xeppaa's Shear on Lotus, went from 60/79 (lift 20.6) to 48/79 (lift 16.5); lifts fell across the board, and the docs were updated to the new numbers.
+9. **The wrong interval for small samples.** The AI used a Wald interval for the difference in win rate with and without a setup, which gives meaningless bounds with a handful of rounds. Caught by the same review (issue 6). Replaced with Newcombe's hybrid score interval, checked against the worked example in Newcombe (1998); differences are no longer stated below 10 rounds on either side.
 
 ## How results were verified
 

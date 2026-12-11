@@ -1,6 +1,21 @@
 # JetBrains usage
 
-**Status (2026-12-10): not used yet.** Nothing in this repository was produced in a JetBrains tool so far. The shared run configurations in `.idea/runConfigurations/` and `AGENTS.md` were written outside the IDE, to prepare the project for it. This file records the plan, and will record what actually happens, with evidence. It must never claim usage that did not happen.
+**Status (2026-12-12): PyCharm in use; Air not used yet.** Before 2026-12-12 nothing in this repository was produced in a JetBrains tool. The shared run configurations in `.idea/runConfigurations/` and `AGENTS.md` were written outside the IDE, to prepare the project for it. This file records what actually happened, with evidence, and never claims usage that did not happen.
+
+## Log
+
+### 2026-12-12
+
+- PyCharm 2026.3 opened the project. It detected the existing `.venv` (Python 3.14.0) as the interpreter and wrote the project files `.idea/modules.xml`, `.idea/sightline.iml`, `.idea/misc.xml` and `.idea/vcs.xml`. It also filled in defaults in the four shared run configurations. These were committed in `b119dab`.
+- The run configuration `Sightline: check` ran from the IDE and reported OK: no licensed data tracked.
+- The run configuration `Sightline: tests` ran in PyCharm's test runner: 63 passed.
+- After the fixes for self-review issues 2 and 6, `Sightline: tests` ran again **with coverage**: 69 passed. Screenshot: [jetbrains/2026-12-12-pycharm-tests-with-coverage.jpg](jetbrains/2026-12-12-pycharm-tests-with-coverage.jpg).
+  - Coverage measured: `sightline/` 60% of lines; `ingest` 94%; `stats.py` 92%; the analysis modules low (`operator.py` 10%, `attack.py` 16%, `findings.py` 21%, `setups.py` 22%); the API 0%.
+  - These figures confirm self-review issue 8 (tests for setups, attack, Operator and findings) and set its target.
+  - `coverage` was added to the dev dependencies for this.
+- **How the IDE was driven.** The IDE steps above were clicks in PyCharm made by Claude through computer use, at the owner's request. Typing into the IDE is not possible this way.
+- **What was not done in the IDE.** The code for issues 2 and 6, and commit `b119dab` itself, were written and made by Claude Code in the Claude desktop app, not in PyCharm or Air.
+- Air is bundled with this PyCharm, and its agent list offers Claude (Terminal: "CLI available"), Junie, Codex and GitHub Copilot. No Air session has run yet.
 
 ## Setup
 
@@ -15,10 +30,8 @@ The verified open issues in [docs/judging/SELF_REVIEW.md](judging/SELF_REVIEW.md
 
 | Work | IDE feature it uses |
 |---|---|
-| One circle rule for team and league in setup lift (issue 2) | Air agent task, reviewed in the diff viewer; debugger on `detect_setups` |
 | Reclassify thrown utility (issue 3) | Find usages of `classify` across Python and TypeScript |
 | Site preference against chance; timing per economy (issue 4) | Air agent task with tests |
-| Newcombe interval for the win-rate difference (issue 6) | Test runner with coverage on `stats.py` |
 | Tests for setups, attack, Operator and findings (issue 8) | Test runner, coverage |
 | Last-N-games filter in the UI (issue 9) | Air agent task across `sightline/api` and `web/src` |
 | Store inspection while verifying the fixes | Database tool window on `.cache/sightline.sqlite`, read-only |

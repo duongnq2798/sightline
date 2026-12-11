@@ -45,7 +45,9 @@ Last updated 2026-12-12. Read this first when picking the project up in a new se
 - The project is open in PyCharm 2026.3 with the `.venv` interpreter. `Sightline: check` (OK) and `Sightline: tests` (63 passed at the time) were run from the IDE's run configurations.
 - The IDE is on the 29-day PyCharm Pro **trial**, which ends before the deadline. Activate it with the JetBrains account that holds the All Products Pack (*Activate PyCharm Pro → Log in*).
 - Air is bundled. Claude Terminal shows "CLI available"; Claude Chat is not installed and needs the owner to accept its terms.
-- Issues 2 and 6 were fixed in this session. The code was written by Claude Code in the Claude desktop app, not in Air, and is not yet committed. 69 tests pass, the web build passes and `ANALYSIS_VERSION` is 4. Review the diff and commit from PyCharm; record honestly in `docs/JETBRAINS.md` which parts were done where.
+- Issues 2 and 6 were fixed and committed (`b119dab`). The code was written by Claude Code in the Claude desktop app, not in Air. 69 tests pass, the web build passes and `ANALYSIS_VERSION` is 4.
+- PyCharm's test runner with coverage gave 69 passed. The analysis modules are 10–33% covered, which is the target of issue 8. The log and a screenshot are in `docs/JETBRAINS.md`.
+- Air needs typed prompts, which computer use cannot do in an IDE (it is click-only there). The owner pastes the prompts from `docs/air/PROMPTS.md` into Agents → Claude → Terminal.
 
 ## Next work, in order
 
