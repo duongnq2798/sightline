@@ -16,6 +16,7 @@ import math
 
 from sightline.analysis import attack, operator, setups
 from sightline.analysis.scope import Scope
+from sightline.catalog import abilities as cat
 
 SIDE_LABEL = {"attacker": "attack", "defender": "defense"}
 
@@ -46,6 +47,8 @@ def _where(site: str | None, dist: float | None) -> str:
 COUNTERS = {
     "placeable": "Expect {ability} {where}, set {time}. Clear it with recon, a utility trade or a planned break before committing; "
                  "walking through it hands them information or a free pick.",
+    "thrown": "Their {ability} is thrown from the same spot {where} {time}, aimed the same way (aim consistency {r}). "
+              "Where it lands is not in the data: walk that aim line in practice to find the trap, or punish the thrower at that spot.",
     "recon": "Their {ability} comes from the same spot (aim consistency {r}). Stay out of its sightline early, or punish the thrower at that spot {time}.",
     "smoke": "Plan for vision to be denied {where} {time}; have a pre-planned wide swing or a flank route that does not rely on that sightline.",
     "stall": "Expect {ability} {where} {time}. Delay the push until it expires, or enter through a different lane.",
@@ -84,7 +87,10 @@ def _setup_findings(team_id: str, map_name: str, classes: tuple[str, ...], since
             where = _where(s["near_site"], s["site_distance_cm"])
             time = _clock(s["timing"]["median"])
             denom = f"{SIDE_LABEL[side]} rounds on {agent}" if s["rate_agent"] else f"{SIDE_LABEL[side]} rounds"
-            if s["class"] == "placeable":
+            if s["class"] == "thrown":
+                stmt = (f"{who} ({agent}) throws {s['ability_name']} from the same spot {where} in {r['k']}/{r['n']} {denom} "
+                        f"({_pct(r['p'])}), {time}, with near-identical aim.")
+            elif s["class"] == "placeable":
                 stmt = f"{who} ({agent}) places {s['ability_name']} {where} in {r['k']}/{r['n']} {denom} ({_pct(r['p'])}), usually set {time}."
             else:
                 stmt = (f"{who} ({agent}) uses {s['ability_name']} from the same spot {where} in {r['k']}/{r['n']} {denom} "
@@ -104,7 +110,7 @@ def _setup_findings(team_id: str, map_name: str, classes: tuple[str, ...], since
                 stmt = stmt.replace(f"places {s['ability_name']}", f"covers the flank with {s['ability_name']}")
             counter = (COUNTERS_FLANK if (s["class"] == "placeable" and side == "attacker") else COUNTERS.get(s["class"], COUNTERS["stall"])).format(
                 ability=s["ability_name"], where=where, time=time, r=f"{s['aim']['consistency']:.2f}")
-            score = r["lo"] * _distinctiveness(lift, base) + (0.05 if s["class"] == "placeable" else 0)
+            score = r["lo"] * _distinctiveness(lift, base) + (0.05 if s["class"] in cat.DEVICE_CLASSES else 0)
             out.append({
                 "id": f"setup:{s['id']}", "kind": "utility_setup", "class": s["class"], "side": side,
                 "title": f"{s['ability_name']} {where}" if s["class"] == "placeable" else f"{s['ability_name']} lineup {where}",
@@ -209,7 +215,7 @@ def _attack_findings(team_id: str, map_name: str, since: str | None, self_scout:
 
 def findings(team_id: str, map_name: str, since: str | None = None, self_scout: bool = False) -> list[dict]:
     fs = []
-    fs += _setup_findings(team_id, map_name, ("placeable",), since, self_scout)
+    fs += _setup_findings(team_id, map_name, cat.DEVICE_CLASSES, since, self_scout)
     fs += _setup_findings(team_id, map_name, ("recon", "smoke", "flash", "stall"), since, self_scout)
     fs += _operator_findings(team_id, map_name, since, self_scout)
     fs += _attack_findings(team_id, map_name, since, self_scout)

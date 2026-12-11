@@ -7,7 +7,7 @@ Written so a judge or coach knows exactly where to stop trusting the screen. The
 | Limitation | Effect | How Sightline handles it |
 |---|---|---|
 | Positions exist only at events (damage, kill, ability, pickup, plant, freeze-time snapshots) | No continuous movement path; quiet lurks are invisible | Called "engagement positions" everywhere; replay dims positions older than 4 s |
-| Ability landing points are not in the feed | A smoke's landing spot cannot be drawn | Thrown utility shows the throw spot plus the aim ray (labelled so); placeable devices are set at the caster, so their spot is close to the device |
+| Ability landing points are not in the feed | A smoke's landing spot cannot be drawn | Thrown utility, thrown traps included (Nanoswarm, Razorvine, Barrier Mesh), shows the throw spot plus the aim ray (labelled so); placeable devices are set at the caster, so their spot is close to the device |
 | Sites are not named in the feed | Cannot say "A site" with certainty | Sites are numbered S1…Sn from plant clusters and stated as such on every map |
 | VCT Americas 2025 games (265 of 2,081) carry a lower supplement sample rate (about 1 Hz) | Cast positions there are interpolated between frames up to about 1 s apart. This is Cloud9's whole VCT circuit: all 45 Cloud9 games, all 49 NRG games and 63 of 72 G2 games | Flagged as `low_rate` in the store; included by default, excludable through the API (`exclude_low_rate`) |
 | 98 games were rolled back or invalid in the feed | They would double-count rounds | Excluded using `meta/games.csv` session validity, or, when building from your own files, the final `seriesState` (same result on all 2,081 games) |

@@ -139,7 +139,7 @@ def get_findings(team: str, map: str, since: str | None = None, self_scout: bool
 
 
 @app.get("/api/setups")
-def get_setups(team: str, map: str, side: str | None = None, classes: str = "placeable", since: str | None = None,
+def get_setups(team: str, map: str, side: str | None = None, classes: str = ",".join(cat.DEVICE_CLASSES), since: str | None = None,
                last_n: int | None = None, exclude_low_rate: bool = False, min_rounds: int = Query(3, ge=2, le=20)):
     _need_store()
     cls = tuple(sorted(c for c in classes.split(",") if c in cat.UTILITY_CLASSES))

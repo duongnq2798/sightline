@@ -29,6 +29,8 @@ from sightline.analysis import maps, stats, store
 from sightline.analysis.scope import Scope, ScopeData, round_ref, team_games
 from sightline.catalog import abilities as cat
 
+# Placeables sit at the caster, so their spots scatter a little more; thrown devices cluster by throw spot,
+# like other thrown utility, and use the default.
 EPS_CM = {"placeable": 320.0}
 DEFAULT_EPS_CM = 260.0
 MAX_EVIDENCE = 60
@@ -105,7 +107,7 @@ def _league_baseline(map_name: str, side: str, team_id: str, ability: str, agent
     return stats.rate(len(hit), denom).as_dict()
 
 
-def detect_setups(scope: Scope, classes: tuple[str, ...] = ("placeable",), min_rounds: int = 3,
+def detect_setups(scope: Scope, classes: tuple[str, ...] = cat.DEVICE_CLASSES, min_rounds: int = 3,
                   with_baseline: bool = True) -> dict:
     sd = team_games(scope)
     sides = [scope.side] if scope.side else ["attacker", "defender"]

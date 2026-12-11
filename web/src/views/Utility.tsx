@@ -6,7 +6,7 @@ import { clock, clockRange, metres, pct, title } from '../format'
 import { useAsync, type Async } from '../hooks'
 
 const CLASSES = [
-  ['placeable', 'Placeable'], ['recon', 'Recon'], ['smoke', 'Smokes'], ['stall', 'Stall'], ['flash', 'Flashes'],
+  ['placeable', 'Placeable'], ['thrown', 'Thrown traps'], ['recon', 'Recon'], ['smoke', 'Smokes'], ['stall', 'Stall'], ['flash', 'Flashes'],
 ] as const
 
 export function Utility({ team, map, geom, onRound }: {

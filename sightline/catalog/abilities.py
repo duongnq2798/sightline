@@ -1,12 +1,17 @@
 """Ability taxonomy: GRID ability ID -> (agent, display name, utility class).
 
 Utility classes follow the priority order in the Category 1 brief:
-placeable > recon > smoke > stall > flash, followed by damage, mobility, support and ultimate.
+placeable (and thrown sentinel devices) > recon > smoke > stall > flash, followed by damage, mobility, support
+and ultimate.
 
 What a cast position means depends on the class:
 
 * ``placeable``: the device is set down at or near the caster, so the cast position is a good proxy for
-  the device's location. These are labelled "setup".
+  the device's location. These are labelled "setup". Shear and Arc Rose belong here: they are set at a
+  short-range aim point next to the caster, like Spycam, not thrown.
+* ``thrown``: sentinel devices that are thrown and deploy where they land (Nanoswarm, Razorvine, Barrier
+  Mesh). They are traps like the placeables, but the cast position is the throw spot, as for any thrown
+  utility below.
 * thrown or projected utility (recon, smoke, stall, flash, damage): the cast position is the **throw spot**
   (often a lineup) and ``view`` is the aim direction. The landing point is **not** in the data and is
   never shown as if it were known.
@@ -15,6 +20,7 @@ from __future__ import annotations
 
 UTILITY_CLASSES = {
     "placeable": "Placeable sentinel utility (traps, alarms, cameras, deployables)",
+    "thrown": "Thrown sentinel devices (Nanoswarm, Razorvine, Barrier Mesh): throw spot plus aim",
     "recon": "Recon / information",
     "smoke": "Smokes and vision blockers",
     "stall": "Area denial, slows, walls and concussions",
@@ -28,19 +34,21 @@ UTILITY_CLASSES = {
 
 # Placed on the ground or wall next to the caster: cast position ~ device position.
 PLACEABLE_IS_LOCAL = {"placeable"}
+# Sentinel devices, placed or thrown: the classes setup detection clusters by default.
+DEVICE_CLASSES = ("placeable", "thrown")
 
 _A = {
     # Sentinels
     "cypher": {"trapwire": ("Trapwire", "placeable"), "cyber-cage": ("Cyber Cage", "smoke"),
                "spycam": ("Spycam", "placeable"), "neural-theft": ("Neural Theft", "ultimate")},
-    "killjoy": {"alarmbot": ("Alarmbot", "placeable"), "nanoswarm": ("Nanoswarm", "placeable"),
+    "killjoy": {"alarmbot": ("Alarmbot", "placeable"), "nanoswarm": ("Nanoswarm", "thrown"),
                 "turret": ("Turret", "placeable"), "lockdown": ("Lockdown", "ultimate")},
     "chamber": {"trademark": ("Trademark", "placeable"), "headhunter": ("Headhunter", "other"),
                 "rendezvous": ("Rendezvous", "mobility"), "tour-de-force": ("Tour De Force", "ultimate")},
-    "vyse": {"razorvine": ("Razorvine", "placeable"), "shear": ("Shear", "placeable"),
+    "vyse": {"razorvine": ("Razorvine", "thrown"), "shear": ("Shear", "placeable"),
              "arc-rose": ("Arc Rose", "placeable"), "steel-garden": ("Steel Garden", "ultimate")},
     "deadlock": {"gravnet": ("GravNet", "stall"), "sonic-sensor": ("Sonic Sensor", "placeable"),
-                 "barrier-mesh": ("Barrier Mesh", "placeable"), "annihilation": ("Annihilation", "ultimate")},
+                 "barrier-mesh": ("Barrier Mesh", "thrown"), "annihilation": ("Annihilation", "ultimate")},
     "sage": {"barrier-orb": ("Barrier Orb", "stall"), "slow-orb": ("Slow Orb", "stall"),
              "healing-orb": ("Healing Orb", "support"), "resurrection": ("Resurrection", "ultimate")},
     # Controllers
