@@ -41,6 +41,27 @@ def economy_bucket(round_no: int, team_loadout: int | None) -> str:
     return "full"
 
 
+EARLY_SPLIT_S = 20.0
+
+
+def spot_presence(samples, op_keys, cx: float, cy: float, radius: float, split: float = EARLY_SPLIT_S) -> dict:
+    """Of the Operator rounds ``op_keys``, how many have an engagement position within ``radius`` of (cx, cy)
+    before ``split`` seconds, and how many after it. Both rates share one denominator (the Operator rounds),
+    so "before" and "after" compare like with like. ``samples`` are holder engagement positions with
+    ``game_id``, ``round_no``, ``t``, ``x`` and ``y``."""
+    keys = set(op_keys)
+    before, after = set(), set()
+    r2 = radius * radius
+    for s in samples:
+        k = (s["game_id"], s["round_no"])
+        if k not in keys or (s["x"] - cx) ** 2 + (s["y"] - cy) ** 2 > r2:
+            continue
+        (before if s["t"] < split else after).add(k)
+    return {"split": split, "op_rounds": len(keys),
+            "before": stats.rate(len(before), len(keys)).as_dict(), "after": stats.rate(len(after), len(keys)).as_dict(),
+            "before_rounds": sorted(before), "after_rounds": sorted(after)}
+
+
 def _names() -> dict[str, str]:
     return {r["player_id"]: r["name"] for r in store.rows("SELECT player_id, name FROM players")}
 
@@ -152,6 +173,13 @@ def profile(scope: Scope) -> dict:
                         "evidence": [round_ref(sd, g, r) for g, r in sorted(mr)][:40],
                     })
                 clusters.sort(key=lambda c: -c["rate"]["k"])
+            if lo == 0:
+                # Early spots: measure directly how many Operator rounds use the spot before and after the split.
+                for c in clusters:
+                    pr = spot_presence(samples, op_keys, c["x"], c["y"], c["radius"], split=hi)
+                    pr["before_evidence"] = [round_ref(sd, g, r) for g, r in pr.pop("before_rounds")][:40]
+                    pr["after_evidence"] = [round_ref(sd, g, r) for g, r in pr.pop("after_rounds")][:40]
+                    c["presence"] = pr
             buckets.append({"label": label, "from": lo, "to": hi, "samples": len(bs), "rounds": len(b_rounds),
                             "clusters": clusters})
 

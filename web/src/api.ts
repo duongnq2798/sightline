@@ -62,6 +62,8 @@ export interface SetupsResult { games: number; sides: Partial<Record<Side, { rou
 export interface OpCluster {
   x: number; y: number; radius: number; samples: number; rate: Rate; forwardness: number | null
   near_site: string | null; site_distance_cm: number | null; players: { name: string; samples: number }[]; evidence: RoundRef[]
+  /** Early (0–20 s) clusters only: Operator rounds with an engagement inside the circle before and after the split. */
+  presence?: { split: number; op_rounds: number; before: Rate; after: Rate; before_evidence: RoundRef[]; after_evidence: RoundRef[] }
 }
 export interface OpSide {
   rounds: number; op_rounds: number; op_rate: Rate

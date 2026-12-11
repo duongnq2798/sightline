@@ -125,6 +125,46 @@ def _setup_findings(team_id: str, map_name: str, classes: tuple[str, ...], since
     return out
 
 
+def early_operator_finding(side: str, s: dict, self_scout: bool) -> dict | None:
+    """The early Operator spot: of the side's Operator rounds, how many have an engagement there before 0:20,
+    and, measured the same way over the same rounds, how many after it."""
+    early = s["time_buckets"][0]
+    cands = [c for c in early["clusters"] if c.get("presence")]
+    if not cands:
+        return None
+    c = max(cands, key=lambda c: c["presence"]["before"]["k"])
+    pr = c["presence"]
+    before, after = pr["before"], pr["after"]
+    if before["k"] < 3 or before["confidence"] not in ("high", "medium"):
+        return None
+    n, side_l, split = pr["op_rounds"], SIDE_LABEL[side], f"{int(pr['split'] // 60)}:{int(pr['split'] % 60):02d}"
+    where = _where(c["near_site"], c["site_distance_cm"])
+    aggr = s.get("aggression")
+    style = ""
+    if aggr:
+        if aggr["percentile"] >= 70:
+            style = f" Plays more forward than {round(aggr['percentile'])}% of Operator holders on this map and side."
+        elif aggr["percentile"] <= 30:
+            style = f" More passive than {round(100 - aggr['percentile'])}% of Operator holders on this map and side."
+    stmt = (f"In {before['k']} of the {n} {side_l} rounds in which they held an Operator, bought or picked up "
+            f"({_pct(before['p'])}), it fought {where} before {split}. "
+            f"After {split} it fought there in {after['k']} of the same {n} rounds ({_pct(after['p'])}).{style}")
+    counter = f"Respect the Operator {where} before {split}: clear it with flash, smoke or a drone before contact."
+    if after["hi"] < before["lo"]:
+        counter += f" Contact there after {split} met it in only {after['k']} of {n} of their Operator rounds."
+    return {
+        "id": f"op:{side}:early", "kind": "operator_position", "class": "operator", "side": side,
+        "title": f"Early Operator angle {where}",
+        "statement": stmt,
+        "context": (f"Counted from engagement positions (damage, kills, deaths, casts, plant) within {round(c['radius'] / 100, 1)} m "
+                    f"of the spot while the player held the Operator. Rounds with no recorded engagement there are not counted as present."),
+        "counter": None if self_scout else counter,
+        "self_scout_note": "Your Operator's early position is readable from film; vary it between halves." if self_scout else None,
+        "rate": before, "score": before["lo"] + 0.1, "layer": {"type": "operator_cluster", "side": side, "bucket": 0, "cluster": c},
+        "evidence": pr.get("before_evidence", []), "player": c["players"][0]["name"] if c["players"] else None,
+    }
+
+
 def _operator_findings(team_id: str, map_name: str, since: str | None, self_scout: bool) -> list[dict]:
     prof = operator.profile(Scope(team_id=team_id, map=map_name, since=since))
     out = []
@@ -148,37 +188,9 @@ def _operator_findings(team_id: str, map_name: str, since: str | None, self_scou
             "rate": r, "score": r["lo"] * 0.8, "layer": {"type": "operator", "side": side},
             "evidence": [], "player": holder["name"] if holder else None,
         })
-        early, mid = s["time_buckets"][0], s["time_buckets"][1]
-        if early["clusters"]:
-            c = early["clusters"][0]
-            cr = c["rate"]
-            if cr["k"] >= 3 and cr["confidence"] in ("high", "medium"):
-                share_mid = 0.0
-                if mid["clusters"]:
-                    import math as _m
-                    near = [m for m in mid["clusters"] if _m.hypot(m["x"] - c["x"], m["y"] - c["y"]) < 700]
-                    share_mid = (near[0]["rate"]["k"] / max(1, mid["rounds"])) if near else 0.0
-                where = _where(c["near_site"], c["site_distance_cm"])
-                aggr = s.get("aggression")
-                style = ""
-                if aggr:
-                    if aggr["percentile"] >= 70:
-                        style = f" Plays more forward than {round(aggr['percentile'])}% of Operator holders on this map and side."
-                    elif aggr["percentile"] <= 30:
-                        style = f" More passive than {round(100 - aggr['percentile'])}% of Operator holders on this map and side."
-                stmt = (f"Their Operator fights {where} in {cr['k']}/{cr['n']} rounds with an early engagement (0–20s, {_pct(cr['p'])}); "
-                        f"after 0:20 that spot drops to {_pct(share_mid)} of rounds.{style}")
-                counter = (f"Respect the Operator {where} in the first 20 seconds: clear it with flash, smoke or a drone before contact, "
-                           f"or delay contact there until after 0:20, when they usually rotate off.")
-                out.append({
-                    "id": f"op:{side}:early", "kind": "operator_position", "class": "operator", "side": side,
-                    "title": f"Early Operator angle {where}",
-                    "statement": stmt, "context": f"Positions are engagement positions (damage, kills, casts), {early['samples']} samples.",
-                    "counter": None if self_scout else counter,
-                    "self_scout_note": "Your Operator's early position is readable from film; vary it between halves." if self_scout else None,
-                    "rate": cr, "score": cr["lo"] + 0.1, "layer": {"type": "operator_cluster", "side": side, "bucket": 0, "cluster": c},
-                    "evidence": c["evidence"], "player": c["players"][0]["name"] if c["players"] else None,
-                })
+        f = early_operator_finding(side, s, self_scout)
+        if f:
+            out.append(f)
     return out
 
 
