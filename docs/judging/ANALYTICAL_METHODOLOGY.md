@@ -32,6 +32,7 @@ A scope is one team, one map, optionally one side and a date window (`scope.py`)
 
 - **Sites** are DBSCAN clusters (`eps` = 9 m) of every spike plant recorded on the map, numbered S1…Sn. The feed does not label sites, so Sightline does not guess A/B/C.
 - For each economy bucket: plant share by site (denominator: rounds with a plant), rounds without a plant, median and interquartile plant time, round win rate by site.
+- **Lean**: a bucket leans to a site only when the team planted at least 6 times in that bucket and the Wilson 95% lower bound of its share is above both chance (1/k, k = number of sites) and the league's share for that site in the same bucket (other teams' plants, at least 20). Findings state both references. There is no pooled "all rounds" bucket.
 - **Predictability** = 1 − H / log₂(k), where H is the Shannon entropy of site choice and k the number of sites. 0 = perfectly spread, 1 = always the same site.
 
 ## 5. Uncertainty and confidence (`stats.py`)

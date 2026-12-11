@@ -79,13 +79,21 @@ export interface OpSide {
 }
 export interface OperatorResult { games: number; sides: Partial<Record<Side, OpSide>> }
 
-export interface AttackResult {
-  rounds: number; sites: Site[]
-  by_economy: Record<string, { rounds: number; planted: number; sites: Record<string, Rate>; no_plant: number; predictability: number | null }>
+export type Economy = 'pistol' | 'eco' | 'half' | 'full'
+export interface AttackEconomy {
+  rounds: number; planted: number; no_plant: number; sites: Record<string, Rate>
+  /** 1 / number of sites; null when the map has no site clusters. */
+  chance: number | null
+  /** Other teams' share of plants per site in this economy; null when under 20 league plants. */
+  league: Record<string, Rate | null>
+  /** Sites whose 95% lower bound is above both chance and the league share. */
+  leans: string[]
+  predictability: number | null
   plant_timing: Record<string, { median: number; p25: number; p75: number; n: number }>
   site_win: Record<string, Rate>
   evidence: Record<string, RoundRef[]>
 }
+export interface AttackResult { rounds: number; sites: Site[]; by_economy: Partial<Record<Economy, AttackEconomy>> }
 
 export type Layer =
   | { type: 'setup'; setup: Pick<Setup, 'id' | 'x' | 'y' | 'radius' | 'aim' | 'ability' | 'ability_name' | 'class' | 'points' | 'side' | 'position_is_device'> }

@@ -182,34 +182,43 @@ def _operator_findings(team_id: str, map_name: str, since: str | None, self_scou
     return out
 
 
+ECON_LABEL = {"pistol": "pistol", "eco": "eco", "half": "half-buy", "full": "full-buy"}
+
+
 def _attack_findings(team_id: str, map_name: str, since: str | None, self_scout: bool) -> list[dict]:
     ap = attack.attack_patterns(Scope(team_id=team_id, map=map_name, since=since))
+    return attack_site_findings(ap["by_economy"], self_scout)
+
+
+def attack_site_findings(by_economy: dict, self_scout: bool) -> list[dict]:
+    """One finding per (economy, site) whose Wilson lower bound beats both chance and the league share."""
     out = []
-    for econ in ("full", "pistol", "all"):
-        b = ap["by_economy"].get(econ)
-        if not b or b["planted"] < 6:
+    for econ in ("full", "pistol"):
+        b = by_economy.get(econ)
+        if not b:
             continue
-        best = max(b["sites"].items(), key=lambda kv: kv[1]["k"]) if b["sites"] else None
-        if not best:
-            continue
-        site, r = best
-        if r["confidence"] not in ("high", "medium"):
-            continue
-        timing = ap["plant_timing"].get(site)
-        label = {"full": "full-buy", "pistol": "pistol", "all": "all"}[econ]
-        stmt = f"Across {label} attack rounds they plant site {site} in {r['k']}/{r['n']} plants ({_pct(r['p'])})"
-        if timing:
-            stmt += f", median plant {_clock(timing['median'])}"
-        stmt += f". Site-choice predictability {b['predictability']:.2f} (0 = spread evenly, 1 = always the same site)." if b["predictability"] is not None else "."
-        out.append({
-            "id": f"attack:{econ}:{site}", "kind": "attack_site", "class": "site", "side": "attacker",
-            "title": f"{label.title()} attacks lean to {site}",
-            "statement": stmt, "context": f"{b['no_plant']} of {b['rounds']} {label} rounds had no plant and are not counted.",
-            "counter": None if self_scout else f"On their {label} rounds, shade defensive resources toward {site} and keep a fast rotate available.",
-            "self_scout_note": f"Your {label} site choice is {_pct(r['p'])} {site}; an opponent can stack it." if self_scout else None,
-            "rate": r, "score": r["lo"] * (0.9 if econ == "all" else 1.0), "layer": {"type": "plants", "site": site},
-            "evidence": ap["evidence"].get(site, []), "player": None,
-        })
+        label = ECON_LABEL[econ]
+        for site in b["leans"]:
+            r = b["sites"][site]
+            lg = b["league"][site]
+            t = b["plant_timing"].get(site)
+            stmt = (f"{_pct(r['p'])} of their {label} plants are on {site} ({r['k']}/{r['n']}), where chance is "
+                    f"{_pct(b['chance'])} and the league plants {site} in {_pct(lg['p'])} of {label} plants ({lg['k']}/{lg['n']})")
+            if t:
+                stmt += f". Median {label} plant on {site} {_clock(t['median'])} ({t['n']} plants)"
+            stmt += f". Site-choice predictability {b['predictability']:.2f} (0 = spread evenly, 1 = always the same site)."
+            out.append({
+                "id": f"attack:{econ}:{site}", "kind": "attack_site", "class": "site", "side": "attacker",
+                "title": f"{label.capitalize()} attacks lean to {site}",
+                "statement": stmt,
+                "context": (f"Called a lean because the 95% lower bound ({_pct(r['lo'])}) is above both chance and the league share. "
+                            f"{b['no_plant']} of {b['rounds']} {label} rounds had no plant and are not counted."),
+                "counter": None if self_scout else f"On their {label} rounds, shade defensive resources toward {site} and keep a fast rotate available.",
+                "self_scout_note": f"Your {label} site choice is {_pct(r['p'])} {site}; an opponent can stack it." if self_scout else None,
+                "rate": r, "baseline": lg, "lift": (r["p"] / lg["p"]) if lg["p"] > 0 else None,
+                "score": r["lo"], "layer": {"type": "plants", "site": site},
+                "evidence": b["evidence"].get(site, []), "player": None,
+            })
     return out
 
 

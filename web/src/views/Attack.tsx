@@ -1,29 +1,31 @@
 import { useState } from 'react'
-import { api, type MapGeom, type RoundRef } from '../api'
+import { api, type Economy, type MapGeom, type RoundRef } from '../api'
 import { Empty, ErrorBox, Skeleton } from '../components/bits'
 import { MapView } from '../components/MapView'
-import { clock, pct, title } from '../format'
+import { clock, pct } from '../format'
 import { useAsync, type Async } from '../hooks'
 import { HBar } from './Operator'
 
-const ECON_LABEL: Record<string, string> = { all: 'All rounds', pistol: 'Pistol', eco: 'Eco', half: 'Half buy', full: 'Full buy' }
+const ECON_LABEL: Record<Economy, string> = { pistol: 'Pistol', eco: 'Eco', half: 'Half buy', full: 'Full buy' }
+const ECONS = Object.keys(ECON_LABEL) as Economy[]
 
 export function Attack({ team, map, geom, onRound }: {
   team: string; map: string; geom: Async<MapGeom>; onRound: (r: RoundRef) => void
 }) {
   const res = useAsync(() => api.attack(team, map), [team, map])
-  const [econ, setEcon] = useState('all')
+  const [picked, setEcon] = useState<Economy>('full')
   const [site, setSite] = useState<string | null>(null)
   const a = res.data
-  const econKeys = a ? Object.keys(a.by_economy).sort((x, y) => Object.keys(ECON_LABEL).indexOf(x) - Object.keys(ECON_LABEL).indexOf(y)) : []
-  const cur = a?.by_economy[econ] ?? (econKeys.length ? a!.by_economy[econKeys[0]] : undefined)
+  const econKeys = a ? ECONS.filter((k) => a.by_economy[k]) : []
+  const econ: Economy = a && !a.by_economy[picked] && econKeys.length ? econKeys[0] : picked
+  const cur = a?.by_economy[econ]
 
   return (
     <div className="workspace">
       <section className="col" aria-labelledby="at-h">
         <div className="col-head"><h2 id="at-h">Where they hit</h2><span className="ledger muted" style={{ fontSize: 11 }}>{a?.rounds ?? '–'} attack rounds</span></div>
         <div className="chips" style={{ padding: '0 16px 10px' }} role="group" aria-label="Economy">
-          {econKeys.map((k) => <button key={k} className="chip" aria-pressed={econ === k} onClick={() => setEcon(k)}>{ECON_LABEL[k] ?? title(k)} <span className="n">{a!.by_economy[k].rounds}</span></button>)}
+          {econKeys.map((k) => <button key={k} className="chip" aria-pressed={econ === k} onClick={() => setEcon(k)}>{ECON_LABEL[k]} <span className="n">{a!.by_economy[k]!.rounds}</span></button>)}
         </div>
         <div className="col-scroll" style={{ padding: '0 12px 16px', display: 'grid', gap: 12, alignContent: 'start' }}>
           {res.loading && [0, 1].map((i) => <Skeleton key={i} h={140} />)}
@@ -32,10 +34,21 @@ export function Attack({ team, map, geom, onRound }: {
           {cur && (
             <>
               <div className="card">
-                <h4>Plant site · {ECON_LABEL[econ] ?? econ}</h4>
+                <h4>Plant site · {ECON_LABEL[econ]}</h4>
                 {a!.sites.map((s) => <HBar key={s.id} label={`Site ${s.id}`} r={cur.sites[s.id]} color="var(--atk)" />)}
+                <table className="data" style={{ marginTop: 8 }}>
+                  <thead><tr><th>Site</th><th style={{ textAlign: 'right' }}>Them</th><th style={{ textAlign: 'right' }}>Chance</th><th style={{ textAlign: 'right' }}>League</th><th style={{ textAlign: 'right' }}>Lean</th></tr></thead>
+                  <tbody>
+                    {a!.sites.map((s) => {
+                      const lg = cur.league[s.id]
+                      return <tr key={s.id}><td>{s.id}</td><td className="num">{pct(cur.sites[s.id]?.p)}</td><td className="num">{pct(cur.chance)}</td>
+                        <td className="num">{lg ? `${pct(lg.p)} (${lg.k}/${lg.n})` : 'too few'}</td><td className="num">{cur.leans.includes(s.id) ? 'yes' : '–'}</td></tr>
+                    })}
+                  </tbody>
+                </table>
                 <p className="muted" style={{ margin: '8px 0 0', fontSize: 12 }}>
                   Share of their plants by site. {cur.planted} of {cur.rounds} rounds planted; {cur.no_plant} without a plant.
+                  A lean needs at least 6 plants and the 95% lower bound above both chance and the league's share in {ECON_LABEL[econ].toLowerCase()} rounds.
                 </p>
               </div>
               <div className="card">
@@ -52,16 +65,16 @@ export function Attack({ team, map, geom, onRound }: {
               </div>
               <div className="card">
                 <h4>Round win by outcome</h4>
-                {a!.sites.map((s) => <HBar key={s.id} label={`Site ${s.id}`} r={a!.site_win[s.id]} />)}
-                <HBar label="No plant" r={a!.site_win.no_plant} />
+                {a!.sites.map((s) => <HBar key={s.id} label={`Site ${s.id}`} r={cur.site_win[s.id]} />)}
+                <HBar label="No plant" r={cur.site_win.no_plant} />
               </div>
               <div className="card">
-                <h4>Plant timing</h4>
+                <h4>Plant timing · {ECON_LABEL[econ]}</h4>
                 <table className="data">
                   <thead><tr><th>Site</th><th style={{ textAlign: 'right' }}>Median</th><th style={{ textAlign: 'right' }}>Middle half</th><th style={{ textAlign: 'right' }}>Plants</th></tr></thead>
                   <tbody>
-                    {a!.sites.filter((s) => a!.plant_timing[s.id]).map((s) => {
-                      const t = a!.plant_timing[s.id]
+                    {a!.sites.filter((s) => cur.plant_timing[s.id]).map((s) => {
+                      const t = cur.plant_timing[s.id]
                       return <tr key={s.id} className="clickable" aria-selected={site === s.id} onClick={() => setSite(s.id)}><td>{s.id}</td><td className="num">{clock(t.median)}</td><td className="num">{clock(t.p25)}–{clock(t.p75)}</td><td className="num">{t.n}</td></tr>
                     })}
                   </tbody>
@@ -74,7 +87,7 @@ export function Attack({ team, map, geom, onRound }: {
 
       <section className="col" aria-label="Map">
         <div className="map-stage">
-          <div className="map-toolbar"><span className="ledger muted" style={{ fontSize: 11 }}>PLANT SHARE BY SITE · {(ECON_LABEL[econ] ?? econ).toUpperCase()} · CLICK A SITE</span></div>
+          <div className="map-toolbar"><span className="ledger muted" style={{ fontSize: 11 }}>PLANT SHARE BY SITE · {ECON_LABEL[econ].toUpperCase()} · CLICK A SITE</span></div>
           <div className="map-frame" style={geom.data ? ({ aspectRatio: `${geom.data.width} / ${geom.data.height}`, '--ar': geom.data.width / geom.data.height } as React.CSSProperties) : undefined}>
             {geom.data ? (
               <MapView geom={geom.data} showSites={false} label={`Plant share by site on ${map}`}>
@@ -101,11 +114,11 @@ export function Attack({ team, map, geom, onRound }: {
 
       <aside className="col" aria-label="Plant evidence">
         <div className="col-scroll" style={{ padding: 12 }}>
-          {site && a ? (
+          {site && cur ? (
             <div className="panel">
-              <h4>Plants on {site} ({a.evidence[site]?.length ?? 0})</h4>
+              <h4>{ECON_LABEL[econ]} plants on {site} ({cur.evidence[site]?.length ?? 0})</h4>
               <ul className="rounds">
-                {(a.evidence[site] ?? []).map((e) => (
+                {(cur.evidence[site] ?? []).map((e) => (
                   <li key={`${e.game_id}:${e.round_no}`}><button onClick={() => onRound(e)}><span>{e.date}</span><span>vs {e.opponent} · R{e.round_no}</span><span className={e.won ? 'won' : 'lost'}>{e.won ? 'WON' : 'LOST'}</span></button></li>
                 ))}
               </ul>
