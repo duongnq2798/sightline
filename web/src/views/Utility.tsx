@@ -116,10 +116,12 @@ function SetupDetail({ s, onRound }: { s: Setup; onRound: (r: RoundRef) => void 
       </div>
       <div className="panel">
         <h4>Round outcome association</h4>
-        {o.diff === null ? <p className="muted" style={{ margin: 0 }}>Not enough rounds without the setup to compare.</p> : (
+        {o.win_with === undefined || o.win_without === undefined ? <p className="muted" style={{ margin: 0 }}>No rounds without the setup to compare.</p> : (
           <p style={{ margin: 0, fontSize: 13 }}>
-            Rounds won with it: <b className="ledger">{pct(o.win_with)}</b> ({o.n_with}) vs without: <b className="ledger">{pct(o.win_without)}</b> ({o.n_without}).
-            Difference {pct(o.diff)} (95% CI {pct(o.lo)} to {pct(o.hi)}). <span className="muted">Correlation, not cause.</span>
+            Rounds won with it: <b className="ledger">{pct(o.win_with)}</b> ({o.n_with}) vs without: <b className="ledger">{pct(o.win_without)}</b> ({o.n_without}).{' '}
+            {o.diff === null
+              ? <span className="muted">Fewer than 10 rounds on one side: too few to state a difference.</span>
+              : <>Difference {pct(o.diff)} (95% CI {pct(o.lo)} to {pct(o.hi)}). <span className="muted">Correlation, not cause.</span></>}
           </p>
         )}
       </div>

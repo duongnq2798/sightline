@@ -93,14 +93,26 @@ def mean_direction(vectors: list[tuple[float, float]]) -> tuple[float, float, fl
     return nx, ny, r
 
 
-def two_proportion_diff(k1: int, n1: int, k2: int, n2: int) -> dict:
-    """Difference in win rate with and without a pattern, with a normal-approximation 95% interval.
+MIN_DIFF_ROUNDS = 10
 
+
+def two_proportion_diff(k1: int, n1: int, k2: int, n2: int, min_n: int = MIN_DIFF_ROUNDS) -> dict:
+    """Difference in win rate with and without a pattern, with Newcombe's hybrid score 95% interval.
+
+    The interval is method 10 of Newcombe (1998), built from the two Wilson intervals, so it stays inside
+    [-1, 1] and behaves at 0% and 100%. Below ``min_n`` rounds on either side the difference is not
+    reported (diff, lo and hi are None, reportable is False); the two win rates still are.
     This is reported as an association, never as a causal effect."""
+    out = {"diff": None, "lo": None, "hi": None, "n_with": n1, "n_without": n2, "reportable": False}
     if n1 == 0 or n2 == 0:
-        return {"diff": None, "lo": None, "hi": None, "n_with": n1, "n_without": n2}
+        return out
     p1, p2 = k1 / n1, k2 / n2
-    se = math.sqrt(p1 * (1 - p1) / n1 + p2 * (1 - p2) / n2)
+    out.update(win_with=p1, win_without=p2)
+    if n1 < min_n or n2 < min_n:
+        return out
+    l1, u1 = wilson(k1, n1)
+    l2, u2 = wilson(k2, n2)
     d = p1 - p2
-    return {"diff": d, "lo": d - Z95 * se, "hi": d + Z95 * se, "n_with": n1, "n_without": n2,
-            "win_with": p1, "win_without": p2}
+    out.update(diff=d, lo=d - math.sqrt((p1 - l1) ** 2 + (u2 - p2) ** 2),
+               hi=d + math.sqrt((u1 - p1) ** 2 + (p2 - l2) ** 2), reportable=True)
+    return out

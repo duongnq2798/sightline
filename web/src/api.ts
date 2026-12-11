@@ -53,7 +53,7 @@ export interface Setup {
   aim: { x: number; y: number; consistency: number }
   players: { name: string; casts: number }[]
   near_site: string | null; site_distance_cm: number | null
-  outcome: { diff: number | null; lo: number | null; hi: number | null; n_with: number; n_without: number; win_with?: number; win_without?: number }
+  outcome: { diff: number | null; lo: number | null; hi: number | null; n_with: number; n_without: number; reportable: boolean; win_with?: number; win_without?: number }
   points: SetupPoint[]; evidence: RoundRef[]
   baseline?: Rate; lift?: number | null
 }

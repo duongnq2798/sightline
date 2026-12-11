@@ -1,7 +1,10 @@
 """Utility Setup Detection.
 
 A *setup* is a spot where a team repeatedly uses the same ability. It is found by density clustering
-(DBSCAN) the precise cast positions of one ability for one team, map and side. For each setup we report:
+(DBSCAN) the precise cast positions of one ability for one team, map and side. The cluster fixes a circle:
+its median position and the 80th-percentile distance of its casts (at least 1.5 m). A round counts as
+using the setup when a cast of the ability lands inside that circle, for the scouted team and for the
+league baseline alike, so the two rates are counted by one rule. For each setup we report:
 
 * how often it appears: rounds with the setup / rounds the team played on that side (and, more usefully,
   / rounds the team fielded the agent that owns the ability), with a Wilson 95% interval
@@ -74,6 +77,21 @@ def _ability_casts(map_name: str, side: str, ability: str) -> tuple[np.ndarray, 
     return xy, np.array([r[2] for r in rs], dtype=object), np.array([r[3] for r in rs], dtype=object)
 
 
+def in_circle(xy: np.ndarray, cx: float, cy: float, radius: float) -> np.ndarray:
+    """Which casts land inside the circle (cx, cy, radius), edge included.
+
+    This is the one rule for "this round used the setup". The scouted team's rate and the league
+    baseline both count rounds with a cast inside the circle, so the lift between them compares like
+    with like."""
+    xy = np.asarray(xy, dtype=np.float64).reshape(-1, 2)
+    return (xy[:, 0] - cx) ** 2 + (xy[:, 1] - cy) ** 2 <= radius * radius
+
+
+def rounds_in_circle(xy: np.ndarray, keys, cx: float, cy: float, radius: float) -> set:
+    """Distinct round keys (one per cast in ``xy``) with at least one cast inside the circle."""
+    return {keys[i] for i in np.flatnonzero(in_circle(xy, cx, cy, radius))}
+
+
 def _league_baseline(map_name: str, side: str, team_id: str, ability: str, agent: str,
                      cx: float, cy: float, radius: float) -> dict:
     """Share of other teams' rounds (same map and side, agent fielded) with this ability cast within radius."""
@@ -82,8 +100,8 @@ def _league_baseline(map_name: str, side: str, team_id: str, ability: str, agent
     xy, teams, rkeys = _ability_casts(map_name, side, ability)
     if len(xy) == 0:
         return stats.rate(0, denom).as_dict()
-    mask = ((xy[:, 0] - cx) ** 2 + (xy[:, 1] - cy) ** 2 <= radius * radius) & (teams != team_id)
-    hit = {(t, k) for t, k in zip(teams[mask], rkeys[mask])}
+    mask = in_circle(xy, cx, cy, radius) & (teams != team_id)
+    hit = {(teams[i], rkeys[i]) for i in np.flatnonzero(mask)}
     return stats.rate(len(hit), denom).as_dict()
 
 
@@ -114,17 +132,22 @@ def detect_setups(scope: Scope, classes: tuple[str, ...] = ("placeable",), min_r
         for ability, cs in by_ability.items():
             cls = cat.classify(ability)
             eps = EPS_CM.get(cls, DEFAULT_EPS_CM)
-            xy = np.array([[c["x"], c["y"]] for c in cs])
-            labels = DBSCAN(eps=eps, min_samples=min_rounds).fit_predict(xy)
+            all_xy = np.array([[c["x"], c["y"]] for c in cs])
+            all_keys = [(c["game_id"], c["round_no"]) for c in cs]
+            labels = DBSCAN(eps=eps, min_samples=min_rounds).fit_predict(all_xy)
             for lab in set(labels) - {-1}:
                 members = [cs[i] for i in np.flatnonzero(labels == lab)]
-                rkeys = {(m["game_id"], m["round_no"]) for m in members}
-                if len(rkeys) < min_rounds:
+                if len({(m["game_id"], m["round_no"]) for m in members}) < min_rounds:
                     continue
                 pts = np.array([[m["x"], m["y"]] for m in members])
                 cx, cy = (float(v) for v in np.median(pts, axis=0))
                 d = np.hypot(pts[:, 0] - cx, pts[:, 1] - cy)
                 radius = float(max(150.0, np.percentile(d, 80)))
+                # Count the team's rounds by the same circle rule as the league baseline (not by cluster
+                # membership), so the two rates and the lift between them are comparable.
+                rkeys = rounds_in_circle(all_xy, all_keys, cx, cy, radius)
+                if len(rkeys) < min_rounds:
+                    continue
                 agents = Counter(m["agent"] for m in members if m["agent"])
                 agent = agents.most_common(1)[0][0] if agents else None
                 n_agent = len(agent_rounds.get(agent, set())) if agent else 0
@@ -148,6 +171,7 @@ def detect_setups(scope: Scope, classes: tuple[str, ...] = ("placeable",), min_r
                     "side": side,
                     "x": cx, "y": cy, "radius": radius,
                     "casts": len(members),
+                    "rounds_in_circle": len(rkeys),
                     "rate_side": stats.rate(len(rkeys), len(side_rounds)).as_dict(),
                     "rate_agent": stats.rate(len(rkeys & pool), len(pool)).as_dict() if pool else None,
                     "games_with": len(games_with),

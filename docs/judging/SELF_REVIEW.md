@@ -20,11 +20,11 @@ Written 2026-12-10, before submission, so the weak points are fixed rather than 
 | # | Issue | Evidence | Status |
 |---|---|---|---|
 | 1 | JetBrains not used, so Stage 1 fails | `docs/JETBRAINS.md` | Next: install PyCharm and JetBrains Air, and do issues 2–8 there |
-| 2 | "Team-specific" lift is inflated. The team's rate counts every round in a DBSCAN cluster, while the league baseline counts only casts inside the 80th-percentile radius. | `setups.py` (team: cluster members; `_league_baseline`: radius) | Planned: one circle rule for both, then re-rank |
+| 2 | "Team-specific" lift was inflated. The team's rate counted every round in a DBSCAN cluster, while the league baseline counted only casts inside the 80th-percentile radius. | `setups.py` | **Fixed** 2026-12-12: both rates now count rounds with a cast inside the same circle (`setups.in_circle`); tests in `tests/test_setups.py`. Lifts fell across the board, e.g. Xeppaa's Shear on Lotus went from 60/79 (lift 20.6) to 48/79 (lift 16.5) against the same 3.7% league rate |
 | 3 | Razorvine, Nanoswarm and Barrier Mesh are thrown, but are classed as placeable devices "placed at the caster" | `catalog/abilities.py` | Planned: reclassify as thrown (throw spot plus aim) |
 | 4 | Site-preference confidence is tested against 0, not against chance (1 / number of sites). Plant timing is pooled across economies. The "all" bucket repeats the others. | `findings.py`, `attack.py` | Planned: compare with 1/k and the league share; time per economy; drop "all" |
 | 5 | The early-Operator finding does not state its denominator, "drops to 0%" comes from a missing cluster, and "they usually rotate off" is not observable | `findings.py` | Planned: state Operator rounds, measure by radius, remove the rotation claim |
-| 6 | The win-rate difference uses a Wald interval, which is meaningless with 1–5 rounds | `stats.two_proportion_diff` | Planned: Newcombe (Wilson-based) interval; hide below 10 rounds |
+| 6 | The win-rate difference used a Wald interval, which is meaningless with 1–5 rounds | `stats.two_proportion_diff` | **Fixed** 2026-12-12: Newcombe hybrid score interval (method 10), checked against Newcombe's 1998 example (a); not reported below 10 rounds on either side, and the Utility view says so |
 | 7 | The Operator forwardness percentile compares a team median with individual samples, and the two use different sample sources | `operator.py` | Planned: rank against per-team medians from the same sources |
 | 8 | No tests for setups, attack, Operator or findings | `tests/` | Planned: small synthetic-store tests alongside fixes 2–7 |
 | 9 | No recency or roster scope; one finding can span a roster change | `/api/findings` has no `last_n` | Planned: last-N-games and date chips (the scope already supports `last_n`) |
@@ -46,7 +46,7 @@ Written 2026-12-10, before submission, so the weak points are fixed rather than 
 ## What to lead with
 
 1. **The evidence chain:** a finding opens its counted rounds, and a round opens a replay of the recorded events.
-2. **Team-specific against map-standard,** once issue 2 is fixed. Several Cloud9 and G2 habits keep a large lift under the even rule, for example Xeppaa's Shear spot on Lotus: 60 of Cloud9's 79 attack rounds on Vyse, against 3.7% of other teams' rounds (checked in the store).
+2. **Team-specific against map-standard.** With issue 2 fixed, several Cloud9 and G2 habits keep a large lift under the even rule, for example Xeppaa's Shear spot on Lotus: 48 of Cloud9's 79 attack rounds on Vyse (61%), against 3.7% of other teams' rounds (133 of 3,601), a lift of 16.5 (checked in the store on 2026-12-12).
 3. **Data rigour:** a feed-only rebuild that matches the CSV build in every row, and store invariants that caught two real parser bugs.
 4. **No language model in the analysis path,** intervals on every rate, and the in-app "What it can't see".
 5. **A life after the hackathon:** teams can build from their own GRID files and self-scout their own team.

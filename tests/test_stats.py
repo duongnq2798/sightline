@@ -40,9 +40,28 @@ def test_mean_direction_concentration():
     assert r2 == pytest.approx(0, abs=1e-9)
 
 
-def test_two_proportion_diff():
-    d = stats.two_proportion_diff(7, 10, 3, 10)
-    assert d["diff"] == pytest.approx(0.4)
-    assert d["lo"] < d["diff"] < d["hi"]
+def test_two_proportion_diff_matches_newcombe():
+    # Newcombe (1998), Statistics in Medicine 17:873-890, example (a): 56/70 - 48/80, method 10
+    # (hybrid score interval from two Wilson intervals) gives 0.0524 to 0.3339.
+    d = stats.two_proportion_diff(56, 70, 48, 80)
+    assert d["diff"] == pytest.approx(0.2)
+    assert d["lo"] == pytest.approx(0.0524, abs=1e-4)
+    assert d["hi"] == pytest.approx(0.3339, abs=1e-4)
+    assert d["reportable"] is True
+
+
+def test_two_proportion_diff_hidden_below_ten_rounds():
+    d = stats.two_proportion_diff(5, 5, 20, 40)
+    assert d["diff"] is None and d["lo"] is None and d["hi"] is None
+    assert d["reportable"] is False
+    assert d["win_with"] == 1.0 and d["win_without"] == 0.5  # the raw rates are still shown
     assert stats.two_proportion_diff(1, 0, 1, 2)["diff"] is None
-    assert not math.isnan(stats.two_proportion_diff(10, 10, 0, 10)["lo"])
+
+
+def test_two_proportion_diff_stays_in_range_at_the_extremes():
+    d = stats.two_proportion_diff(10, 10, 0, 10)
+    assert not math.isnan(d["lo"])
+    assert -1.0 <= d["lo"] < d["diff"] <= d["hi"] <= 1.0
+    d = stats.two_proportion_diff(0, 12, 0, 15)
+    assert d["diff"] == 0.0 and d["lo"] < 0.0 < d["hi"]
+
