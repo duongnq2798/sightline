@@ -1,6 +1,6 @@
 # JetBrains usage
 
-**Status (2026-12-12): PyCharm in use; Air not used yet.** Before 2026-12-12 nothing in this repository was produced in a JetBrains tool. The shared run configurations in `.idea/runConfigurations/` and `AGENTS.md` were written outside the IDE, to prepare the project for it. This file records what actually happened, with evidence, and never claims usage that did not happen.
+**Status (2026-12-12): PyCharm and JetBrains Air in use.** Self-review issues 3, 4 and 5 were fixed by the Claude Agent inside Air and committed from there. Before 2026-12-12 nothing in this repository was produced in a JetBrains tool. The shared run configurations in `.idea/runConfigurations/` and `AGENTS.md` were written outside the IDE, to prepare the project for it. This file records what actually happened, with evidence, and never claims usage that did not happen.
 
 ## Log
 
@@ -15,7 +15,22 @@
   - `coverage` was added to the dev dependencies for this.
 - **How the IDE was driven.** The IDE steps above were clicks in PyCharm made by Claude through computer use, at the owner's request. Typing into the IDE is not possible this way.
 - **What was not done in the IDE.** The code for issues 2 and 6, and commit `b119dab` itself, were written and made by Claude Code in the Claude desktop app, not in PyCharm or Air.
-- Air is bundled with this PyCharm, and its agent list offers Claude (Terminal: "CLI available"), Junie, Codex and GitHub Copilot. No Air session has run yet.
+- Air is bundled with this PyCharm, and its agent list offers Claude (Terminal: "CLI available"), Junie, Codex and GitHub Copilot.
+- PyCharm was activated with the JetBrains account that holds the hackathon's All Products Pack.
+
+### 2026-12-12: first Air session (issues 3, 4, 5)
+
+- **Agent:** Claude Agent in JetBrains Air (Agents → Claude → Terminal), model Opus 5.5, signed in with the owner's Claude account. It read `AGENTS.md` from the repository root.
+- **Prompts:** the owner pasted them into Air; they are recorded word for word in [air/PROMPTS.md](air/PROMPTS.md). The first asked for issue 3 without committing. The second asked the agent to commit issue 3, then fix and commit issues 4 and 5, running the tests, the web build and `sightline check` before each commit.
+- **Commits made by the agent in Air** (each message ends "Made with Claude Agent in JetBrains Air (PyCharm)."):
+  - `2fde701`: thrown class for Nanoswarm, Razorvine and Barrier Mesh (issue 3).
+  - `56ab9b7`: site leans judged against chance and the league, per economy; no pooled bucket (issue 4).
+  - `6b95d9a`: early-Operator finding over Operator rounds; after-0:20 share measured directly; rotation claim removed (issue 5).
+- **Review outside the IDE**, by Claude Code in the Claude desktop app, after each step:
+  - It read each diff.
+  - It ran the suite (80 passed after issue 3; 100 passed after issue 5), `npm run build` and `sightline check`.
+  - It re-counted the findings on the real store, comparing the code before and after (figures in `AI_SHOWCASE.md`, mistake 10).
+  - It found one gap: a holder killed before 0:20 cannot be counted after it, so the later share is not a rotation measure. That caveat was added to the finding's context and to `KNOWN_LIMITATIONS.md` by Claude Code, not by the Air agent.
 
 ## Setup
 
@@ -30,8 +45,9 @@ The verified open issues in [docs/judging/SELF_REVIEW.md](judging/SELF_REVIEW.md
 
 | Work | IDE feature it uses |
 |---|---|
-| Reclassify thrown utility (issue 3) | Find usages of `classify` across Python and TypeScript |
-| Site preference against chance; timing per economy (issue 4) | Air agent task with tests |
+| ~~Reclassify thrown utility (issue 3)~~ | Done in Air, `2fde701` |
+| ~~Site preference against chance; timing per economy (issue 4)~~ | Done in Air, `56ab9b7` |
+| ~~Early-Operator denominator and rotation claim (issue 5)~~ | Done in Air, `6b95d9a` |
 | Tests for setups, attack, Operator and findings (issue 8) | Test runner, coverage |
 | Last-N-games filter in the UI (issue 9) | Air agent task across `sightline/api` and `web/src` |
 | Store inspection while verifying the fixes | Database tool window on `.cache/sightline.sqlite`, read-only |

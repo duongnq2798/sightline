@@ -38,31 +38,35 @@ Last updated 2026-12-12. Read this first when picking the project up in a new se
   2. Open this folder and set the interpreter to `.venv\Scripts\python.exe`.
   3. Run `Sightline: tests` (expect 63 passed).
   4. Install the Air plugin.
-- `docs/JETBRAINS.md` still says **"not used yet"**. Change it only with real evidence: screenshots, commits made from the IDE, Air sessions. Never claim usage that did not happen.
+- `docs/JETBRAINS.md` records only real usage, with evidence (screenshots, commits made from the IDE, Air sessions). Never claim usage that did not happen.
 
 ## 2026-12-12 session
 
 - The project is open in PyCharm 2026.3 with the `.venv` interpreter. `Sightline: check` (OK) and `Sightline: tests` (63 passed at the time) were run from the IDE's run configurations.
-- The IDE is on the 29-day PyCharm Pro **trial**, which ends before the deadline. Activate it with the JetBrains account that holds the All Products Pack (*Activate PyCharm Pro → Log in*).
+- PyCharm is activated with the JetBrains account that holds the All Products Pack.
 - Air is bundled. Claude Terminal shows "CLI available"; Claude Chat is not installed and needs the owner to accept its terms.
 - Issues 2 and 6 were fixed and committed (`b119dab`). The code was written by Claude Code in the Claude desktop app, not in Air. 69 tests pass, the web build passes and `ANALYSIS_VERSION` is 4.
 - PyCharm's test runner with coverage gave 69 passed. The analysis modules are 10–33% covered, which is the target of issue 8. The log and a screenshot are in `docs/JETBRAINS.md`.
-- Air needs typed prompts, which computer use cannot do in an IDE (it is click-only there). The owner pastes the prompts from `docs/air/PROMPTS.md` into Agents → Claude → Terminal.
+- Air needs typed prompts, which computer use cannot do in an IDE (it is click-only there). Claude Code writes each prompt and puts it on the clipboard; the owner pastes it into Agents → Claude → Terminal. The prompts used are in `docs/air/PROMPTS.md`.
+- The Air Claude Terminal first failed with "401 Invalid API key", because the User environment variables `ANTHROPIC_BASE_URL` (a third-party proxy) and `ANTHROPIC_API_KEY` overrode the login. With the owner's OK both were deleted; Air then ran on Opus 5.5.
+- **Workflow that works:** the Air agent fixes one issue, runs pytest, the web build and `sightline check`, and commits (stating "Made with Claude Agent in JetBrains Air (PyCharm)."). Claude Code then reviews each commit: diff, tests, and numbers re-counted on the store.
+- Issues 3, 4 and 5 were done this way: commits `2fde701`, `56ab9b7`, `6b95d9a`. After review, a survivorship caveat was added to the early-Operator finding. 100 tests pass and `ANALYSIS_VERSION` is 8.
+- On the store, the stricter tests cut attack findings from 380 to 14 and early-Operator findings from 9 to 3, over the 159 team-maps with at least 60 attack rounds. Cloud9 keeps 2–16 findings per map.
 
 ## Next work, in order
 
 1. **Fix the statistical issues** in `docs/judging/SELF_REVIEW.md`, *inside PyCharm / Air*, so the JetBrains usage is real:
    - ~~Issue 2~~ done 2026-12-12 (one circle rule, `setups.in_circle`).
-   - **Issue 3:** Razorvine, Nanoswarm and Barrier Mesh are thrown, not placed (`sightline/catalog/abilities.py`).
-   - **Issue 4:** compare site preference with chance; time plants per economy; drop the "all" bucket (`findings.py`, `attack.py`).
-   - **Issue 5:** state the denominator in the early-Operator finding; remove the rotation claim.
+   - ~~Issue 3~~ done 2026-12-12 in Air (`2fde701`).
+   - ~~Issue 4~~ done 2026-12-12 in Air (`56ab9b7`).
+   - ~~Issue 5~~ done 2026-12-12 in Air (`6b95d9a`).
    - ~~Issue 6~~ done 2026-12-12 (Newcombe interval, hidden below 10 rounds).
    - **Issue 7:** compute the Operator forwardness percentile against per-team medians.
    - **Issue 8:** add tests for setups, attack, Operator and findings.
    - **Issue 9:** add a last-N-games filter. **Issue 14:** fix the cap on evidence lists.
 
    After the analysis changes, bump `ANALYSIS_VERSION` in `sightline/api/cache.py`.
-2. Record the IDE work in `docs/JETBRAINS.md`, and add the statistical bugs as AI mistakes caught by review in `AI_SHOWCASE.md`.
+2. Keep recording each Air session in `docs/JETBRAINS.md` and `docs/air/PROMPTS.md`, and each statistical bug caught by review in `AI_SHOWCASE.md`. A screenshot of an Air session is still missing; PyCharm must be restored, not minimized, to capture it.
 3. Write the 3-minute demo video script. Lead with the evidence chain; the strongest example is Xeppaa's Shear on Lotus, 48/79 (61%) against 3.7% for the league, lift 16.5 under the fixed circle rule.
 4. Devpost text. Push to GitHub and submit on Devpost **only when the owner asks**.
 

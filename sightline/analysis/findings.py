@@ -157,7 +157,8 @@ def early_operator_finding(side: str, s: dict, self_scout: bool) -> dict | None:
         "title": f"Early Operator angle {where}",
         "statement": stmt,
         "context": (f"Counted from engagement positions (damage, kills, deaths, casts, plant) within {round(c['radius'] / 100, 1)} m "
-                    f"of the spot while the player held the Operator. Rounds with no recorded engagement there are not counted as present."),
+                    f"of the spot while the player held the Operator. Rounds with no recorded engagement there are not counted as present, "
+                    f"and a holder who died before {split} cannot be counted after it, so the later share is not a measure of rotation."),
         "counter": None if self_scout else counter,
         "self_scout_note": "Your Operator's early position is readable from film; vary it between halves." if self_scout else None,
         "rate": before, "score": before["lo"] + 0.1, "layer": {"type": "operator_cluster", "side": side, "bucket": 0, "cluster": c},
