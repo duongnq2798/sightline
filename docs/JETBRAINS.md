@@ -1,6 +1,6 @@
 # JetBrains usage
 
-**Status (2026-12-12): PyCharm and JetBrains Air in use.** Self-review issues 3, 4, 5, 7, 8, 9, 10, 14, 15, 16, 17, 18, 19, 20, 23, 24, 25, 27, 28 and 29, and the place wording, were fixed by the Claude Agent inside Air and committed from there (24 commits, including an HTTP Client request file). Before 2026-12-12 nothing in this repository was produced in a JetBrains tool. The shared run configurations in `.idea/runConfigurations/` and `AGENTS.md` were written outside the IDE, to prepare the project for it. This file records what actually happened, with evidence, and never claims usage that did not happen.
+**Status (2026-12-12): PyCharm and JetBrains Air in use.** Self-review issues 3, 4, 5, 7, 8, 9, 10, 14, 15, 16, 17, 18, 19, 20, 23, 24, 25, 27, 28, 29, 30 and 31, and the place wording, were fixed by the Claude Agent inside Air and committed from there (26 commits, including an HTTP Client request file). Before 2026-12-12 nothing in this repository was produced in a JetBrains tool. The shared run configurations in `.idea/runConfigurations/` and `AGENTS.md` were written outside the IDE, to prepare the project for it. This file records what actually happened, with evidence, and never claims usage that did not happen.
 
 ## Log
 
@@ -149,6 +149,16 @@
   - Findings dumped on the store with the code before (`8a10990`, in a separate worktree) and after, for the six teams with the most rounds plus NRG and Cloud9 (self-scout), on every map with at least 40 of their rounds: 83 team-maps, 464 findings. Apart from the new `rate_label` they are identical, and every finding has a label (381 setups, 77 Operator, 6 attack-site).
   - Spawn markers on drawn floor, measured on the store: 26 of 26 on the 13 maps, against 15 of 26 with the code before. The cell under each marker and every cell of the 7 × 7 block around it are occupied.
   - In a browser on NRG Ascent: the card reads "14/16 defense Operator rounds further forward than the league median · 95% CI 64%–97%", the Observed row "14 of 16 defense Operator rounds further forward than the league median", and the pinned match-sheet line the same with "88%". Both spawn markers sit on a small drawn island; the corridors out of the spawn rooms are still not drawn, as the commit says.
+
+### 2026-12-13: tenth Air session (issues 30 and 31)
+
+- **Prompt.** The eleventh prompt in [air/PROMPTS.md](air/PROMPTS.md) asked for API tests with two route fixes (issue 30) and the first frontend tests (issue 31). The first two times the owner reported it done, Air had not received the prompt; it ran on the third paste.
+- **What it did.**
+  - `36862da` (issue 30): `tests/test_api_routes.py` runs meta, team overview, map, round replay and catalog on a synthetic store, with 404, 400 and 503 cases. The team overview's always-empty `score` field is removed, and the catalog route returns 503 without a store. `ANALYSIS_VERSION` 26.
+  - `7dc18b8` (issue 31): Vitest 5.1.2 and `npm test`, 24 tests of `format.ts`, `RateBar` and `FindingCard` (rendered with `react-dom/server`). The tests led it to change `pct`: 199/200 now prints "99.5%" instead of "100%", above 99.9% ">99.9%", below 0.1% "<0.1%".
+- **Review outside the IDE**, by Claude Code:
+  - 223 pytest tests and 24 Vitest tests passed; `npm run build` and `sightline check` passed. Coverage re-measured with `coverage run --source=sightline -m pytest`: 93% of `sightline/`, 97% of `sightline/api/app.py`, 87–100% per analysis module, as the commits say.
+  - Found a fault the new `pct` rule introduced (issue 32). The Wilson upper bound for k = n comes out of floating point as 0.9999999999999999, not 1, so the card now prints it as ">99.9%". The live API returns that value, for example for a 66/66 setup. In the 464-finding dump, 7 setups have k = n, and their statements still say "100%", because the Python `_pct` used for statement text was not changed. The Vitest cases pass 1 exactly and never meet the floating-point value.
 
 ## Setup
 

@@ -71,6 +71,7 @@ Last updated 2026-12-12. Read this first when picking the project up in a new se
    - Issues 18, 19, 20 (from the 2026-12-12 re-score) done in Air (`a728a81`, `0fcae89`, `ea9391b`), reviewed: Haven is now 30/41 against 66/1,458 (lift 16.2), Shear 50/79 against 148/3,601. The Haven context shows NRG won fewer rounds with the wall (63% vs 82%, CI includes zero); the narration does not mention it yet. Issue 21 (README screenshots) waits for the owner.
    - Issues 23, 24, 25 (second re-score) done in Air (`cf8f85a`, `0624603`, `8514845`, `1db09b2`), reviewed: 608 → 369 findings for the ten warmed teams (habits from fewer than 3 games are not ranked), 35 of 95 team-maps empty; new Operator-position finding on 3 team-maps; both demo findings keep rank 1.
    - Issues 27, 17 (`3be4aac`, `1f686e6`) and 29, 28 (`612f6d4`, `0a4a85a`) done in Air, reviewed; 464 findings unchanged by 29 and 28 apart from the new `rate_label`; 26 of 26 spawn markers on drawn floor.
+   - Issues 30, 31 done in Air (`36862da`, `7dc18b8`), reviewed. Their new `pct` rule opened issue 32 (a perfect rate's upper bound prints ">99.9%"; card and statement disagree): open, for the next Air prompt.
 
    After the analysis changes, bump `ANALYSIS_VERSION` in `sightline/api/cache.py`.
 2. Keep recording each Air session in `docs/JETBRAINS.md` and `docs/air/PROMPTS.md`, and each statistical bug caught by review in `AI_SHOWCASE.md`.
