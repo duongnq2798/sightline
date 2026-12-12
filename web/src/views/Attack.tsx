@@ -35,13 +35,13 @@ export function Attack({ team, map, lastN, geom, onRound }: {
             <>
               <div className="card">
                 <h4>Plant site · {ECON_LABEL[econ]}</h4>
-                {a!.sites.map((s) => <HBar key={s.id} label={`Site ${s.id}`} r={cur.sites[s.id]} color="var(--atk)" />)}
+                {a!.sites.map((s) => <HBar key={s.id} label={`Site ${s.label}`} r={cur.sites[s.id]} color="var(--atk)" />)}
                 <table className="data" style={{ marginTop: 8 }}>
                   <thead><tr><th>Site</th><th style={{ textAlign: 'right' }}>Them</th><th style={{ textAlign: 'right' }}>Chance</th><th style={{ textAlign: 'right' }}>League</th><th style={{ textAlign: 'right' }}>Lean</th></tr></thead>
                   <tbody>
                     {a!.sites.map((s) => {
                       const lg = cur.league[s.id]
-                      return <tr key={s.id}><td>{s.id}</td><td className="num">{pct(cur.sites[s.id]?.p)}</td><td className="num">{pct(cur.chance)}</td>
+                      return <tr key={s.id}><td>{s.label}</td><td className="num">{pct(cur.sites[s.id]?.p)}</td><td className="num">{pct(cur.chance)}</td>
                         <td className="num">{lg ? `${pct(lg.p)} (${lg.k}/${lg.n})` : 'too few'}</td><td className="num">{cur.leans.includes(s.id) ? 'yes' : '–'}</td></tr>
                     })}
                   </tbody>
@@ -65,7 +65,7 @@ export function Attack({ team, map, lastN, geom, onRound }: {
               </div>
               <div className="card">
                 <h4>Round win by outcome</h4>
-                {a!.sites.map((s) => <HBar key={s.id} label={`Site ${s.id}`} r={cur.site_win[s.id]} />)}
+                {a!.sites.map((s) => <HBar key={s.id} label={`Site ${s.label}`} r={cur.site_win[s.id]} />)}
                 <HBar label="No plant" r={cur.site_win.no_plant} />
               </div>
               <div className="card">
@@ -75,7 +75,7 @@ export function Attack({ team, map, lastN, geom, onRound }: {
                   <tbody>
                     {a!.sites.filter((s) => cur.plant_timing[s.id]).map((s) => {
                       const t = cur.plant_timing[s.id]
-                      return <tr key={s.id} className="clickable" aria-selected={site === s.id} onClick={() => setSite(s.id)}><td>{s.id}</td><td className="num">{clock(t.median)}</td><td className="num">{clock(t.p25)}–{clock(t.p75)}</td><td className="num">{t.n}</td></tr>
+                      return <tr key={s.id} className="clickable" aria-selected={site === s.id} onClick={() => setSite(s.id)}><td>{s.label}</td><td className="num">{clock(t.median)}</td><td className="num">{clock(t.p25)}–{clock(t.p75)}</td><td className="num">{t.n}</td></tr>
                     })}
                   </tbody>
                 </table>
@@ -97,10 +97,10 @@ export function Attack({ team, map, lastN, geom, onRound }: {
                   const share = r?.p ?? 0
                   const rad = Math.max(s.radius / cell, 6)
                   return (
-                    <g key={s.id} style={{ cursor: 'pointer' }} onClick={() => setSite(s.id)} role="button" aria-label={`Site ${s.id}: ${pct(share)} of plants`}>
+                    <g key={s.id} style={{ cursor: 'pointer' }} onClick={() => setSite(s.id)} role="button" aria-label={`Site ${s.label}: ${pct(share)} of plants`}>
                       <circle cx={x} cy={y} r={rad} fill="var(--atk)" opacity={0.08 + share * 0.55} />
                       <circle cx={x} cy={y} r={rad} fill="none" stroke={site === s.id ? 'var(--accent)' : 'var(--atk)'} strokeWidth={site === s.id ? 2.4 : 1.4} vectorEffect="non-scaling-stroke" />
-                      <text x={x} y={y - 1} textAnchor="middle" style={{ font: `600 ${Math.max(10, 520 / cell)}px var(--f-proclaim)` }} fill="var(--ink)">{s.id}</text>
+                      <text x={x} y={y - 1} textAnchor="middle" style={{ font: `600 ${Math.max(10, 520 / cell)}px var(--f-proclaim)` }} fill="var(--ink)">{s.label}</text>
                       <text x={x} y={y + Math.max(9, 420 / cell)} textAnchor="middle" style={{ font: `${Math.max(8, 300 / cell)}px var(--f-ledger)` }} fill="var(--ink)">{pct(share)}</text>
                     </g>
                   )
@@ -108,7 +108,7 @@ export function Attack({ team, map, lastN, geom, onRound }: {
               </MapView>
             ) : geom.error ? <ErrorBox error={geom.error} /> : <Skeleton h={500} style={{ height: '100%' }} />}
           </div>
-          <p className="map-caption">Sites are clusters of every spike plant recorded on this map. The data does not name them A/B/C, so they are numbered.</p>
+          <p className="map-caption">Sites are clusters of every spike plant recorded on this map. GRID does not name them; each takes the letter of the nearest published site callout within 25 m (valorant-api.com, unofficial), and keeps its number otherwise.</p>
         </div>
       </section>
 

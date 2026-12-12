@@ -24,5 +24,8 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools.packages.find]
 include = ["sightline*"]
 
+[tool.setuptools.package-data]
+"sightline.catalog" = ["callouts.json"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

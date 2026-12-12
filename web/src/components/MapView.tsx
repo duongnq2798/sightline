@@ -44,11 +44,10 @@ interface Props {
   showSites?: boolean
   showSpawns?: boolean
   label?: string
-  siteNames?: Record<string, string>
 }
 
 /** The data-derived floor plan: no Riot artwork, drawn from every recorded player position on this map. */
-export function MapView({ geom, children, showSites = true, showSpawns = true, label, siteNames }: Props) {
+export function MapView({ geom, children, showSites = true, showSpawns = true, label }: Props) {
   const [floor, setFloor] = useState('150, 165, 184')
   useEffect(() => {
     const v = getComputedStyle(document.documentElement).getPropertyValue('--floor').trim()
@@ -67,7 +66,7 @@ export function MapView({ geom, children, showSites = true, showSpawns = true, l
           <g key={s.id} aria-hidden="true">
             <circle cx={x} cy={y} r={r} fill="none" stroke="var(--line-strong)" strokeDasharray="2 3" vectorEffect="non-scaling-stroke" strokeWidth={1} />
             <text x={x} y={y - r - 2.2 * u < 4 * u ? y + r + 4.4 * u : y - r - 2.2 * u} textAnchor="middle" fontSize={3.4 * u} fill="var(--ink-2)" style={{ font: `600 ${3.4 * u}px var(--f-proclaim)`, letterSpacing: '.06em' }}>
-              {(siteNames?.[s.id] ?? `SITE ${s.id}`).toUpperCase()}
+              {`SITE ${s.label}`.toUpperCase()}
             </text>
           </g>
         )

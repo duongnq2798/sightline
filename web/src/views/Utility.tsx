@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { api, type LastN, type MapGeom, type RoundRef, type Setup, type Side } from '../api'
 import { ConfGlyph, Empty, ErrorBox, Lift, RateBar, SideTag, Skeleton, sideColor } from '../components/bits'
 import { MapView, Sightline } from '../components/MapView'
-import { clock, clockRange, metres, pct, roundsShown, title } from '../format'
+import { clock, clockRange, pct, roundsShown, title } from '../format'
 import { useAsync, type Async } from '../hooks'
 
 const CLASSES = [
@@ -85,7 +85,7 @@ function SetupRow({ s, active, onClick }: { s: Setup; active: boolean; onClick: 
   return (
     <button className="finding" aria-current={active} onClick={onClick}>
       <span className="kicker"><SideTag side={s.side} /> {title(s.agent)} · {s.players[0]?.name}</span>
-      <h3>{s.ability_name} {s.near_site ? `· ${s.site_distance_cm! < 900 ? `site ${s.near_site}` : `${metres(s.site_distance_cm)} from ${s.near_site}`}` : ''}</h3>
+      <h3>{s.ability_name} · {s.place}</h3>
       <span className="meta-row"><RateBar r={r} baseline={s.baseline} label={s.ability_name} /></span>
       <span className="meta-row"><ConfGlyph c={r.confidence} /><Lift lift={s.lift} baseline={s.baseline} /><span className="ledger muted" style={{ fontSize: 11 }}>{clock(s.timing.median)}</span></span>
     </button>

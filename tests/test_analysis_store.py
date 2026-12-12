@@ -130,8 +130,8 @@ def test_attack_finding_from_the_store(synth_store):
     _attack_store(synth_store)
     (f,) = findings._attack_findings("T1", MAP, None, False)
     b = f["layer"]["site"]
-    assert f"100% of their full-buy plants are on {b} (9/9), where chance is 50%" in f["statement"]
-    assert f"the league plants {b} in 40% of full-buy plants (16/40)" in f["statement"]
+    assert f"100% of their full-buy plants are on site {b} (9/9), where chance is 50%" in f["statement"]
+    assert f"the league plants site {b} in 40% of full-buy plants (16/40)" in f["statement"]
     assert "1 of 10 full-buy rounds had no plant" in f["context"]
 
 

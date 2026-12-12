@@ -2,7 +2,9 @@
 
 ## Source
 
-Only one source: the official GRID VALORANT release for the hackathon, `cloud9esports/stl-hackathon-2026-grid-starter` (folders `val`, `val-ability-supplements`, `meta`). No scraped data, no third-party stats sites, no synthetic data.
+All match data comes from one source: the official GRID VALORANT release for the hackathon, `cloud9esports/stl-hackathon-2026-grid-starter` (folders `val`, `val-ability-supplements`, `meta`). No scraped match data, no third-party stats sites, no synthetic data.
+
+Place names come from a small committed table, `sightline/catalog/callouts.json`: each map's published callouts (super-region, region, world x/y), built once from valorant-api.com `/v1/maps` as fetched on 2026-12-12. It is an unofficial community API, not Riot, and only names and coordinates are kept, no images. It contains no match data and no count depends on it.
 
 | | Count |
 |---|---|
@@ -27,8 +29,9 @@ Cloud9 appears as team `79` (VCT Americas 2025) and `3429` (Cloud9 GC, Game Chan
 | Primary weapon, loadout value | full-state snapshot when freeze time ends | highest-ranked weapon in the inventory; GRID's `loadoutValue`, summed per team |
 | Economy bucket | team loadout value | pistol: rounds 1 and 13; eco < 6,000; half < 18,000; full otherwise |
 | Caster position and aim | ability supplement | joined by event ID; falls back to the event's 2D position (no aim) when missing |
-| Spawn positions | player positions in the freeze-end snapshot | median per map and side (so: the side's starting area as barriers drop) |
-| Plant sites | plant positions | DBSCAN, numbered S1…Sn |
+| Spawn positions | player positions in the full state at `game-started-round` | median per map and side (the freeze-end positions are not used: defenders are already on their sites by then) |
+| Plant sites | plant positions | DBSCAN; internal ids S1…Sn; display letter from the nearest published "Site" callout within 25 m, if unique |
+| Place words | a position and the callout table | nearest callout within 10 m ("at A Lobby"), else "N m from B site" |
 | Floor plan | all recorded positions on the map | 2D histogram, outlier regions removed, blurred occupancy; no game artwork. Drawn in the game minimap's orientation (world +y to the right, world +x up), and every overlay uses the same projection |
 | Utility class | ability ID | hand-written catalogue (`sightline/catalog/abilities.py`); unknown IDs fall back to "other" |
 

@@ -187,6 +187,7 @@ def detect_setups(scope: Scope, classes: tuple[str, ...] = cat.DEVICE_CLASSES, m
                     "aim": {"x": nx, "y": ny, "consistency": rr},
                     "players": [{"name": n, "casts": c} for n, c in players.most_common()],
                     "near_site": site_id, "site_distance_cm": site_d if site_id else None,
+                    "place": maps.place(scope.map, cx, cy),
                     "outcome": stats.two_proportion_diff(with_k, len(rkeys), wo_k, len(wo)),
                     "points": [{"x": m["x"], "y": m["y"], "t": m["t"], "vx": m["view_x"], "vy": m["view_y"],
                                 "game_id": m["game_id"], "round_no": m["round_no"]} for m in members],

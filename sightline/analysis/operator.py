@@ -220,6 +220,7 @@ def profile(scope: Scope) -> dict:
                         "samples": len(mem),
                         "rate": stats.rate(len(mr), len(b_rounds)).as_dict(),
                         "forwardness": fw, "near_site": site_id, "site_distance_cm": site_d,
+                        "place": maps.place(scope.map, float(c[0]), float(c[1])),
                         "players": [{"name": names.get(p, p), "samples": n} for p, n in Counter(m["player_id"] for m in mem).most_common()],
                         "evidence": [round_ref(sd, g, r) for g, r in sorted(mr)][:MAX_EVIDENCE],
                         "evidence_total": len(mr),

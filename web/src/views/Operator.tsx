@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { api, type LastN, type MapGeom, type OpCluster, type Rate, type RoundRef, type Side } from '../api'
 import { ConfGlyph, Empty, ErrorBox, RateBar, Skeleton, sideColor } from '../components/bits'
 import { MapView } from '../components/MapView'
-import { ci, clock, frac, metres, pct, roundsShown, spawnAxis, title } from '../format'
+import { ci, clock, frac, pct, roundsShown, spawnAxis, title } from '../format'
 import { useAsync, type Async } from '../hooks'
 
 const ECON: [keyof import('../api').OpSide['by_economy'], string][] = [['pistol', 'Pistol'], ['eco', 'Eco'], ['half', 'Half buy'], ['full', 'Full buy']]
@@ -162,7 +162,7 @@ export function Operator({ team, map, lastN, geom, onRound }: {
                 <p className="statement">{sel.players.map((p) => p.name).join(', ')} held the Operator here in {sel.rate.k} of {sel.rate.n} Operator rounds ({pct(sel.rate.p)}).</p>
                 <dl className="kv">
                   <dt>Confidence</dt><dd><ConfGlyph c={sel.rate.confidence} /></dd>
-                  <dt>Site</dt><dd>{sel.near_site ? `${sel.near_site} · ${metres(sel.site_distance_cm)}` : '–'}</dd>
+                  <dt>Where</dt><dd>{sel.place}</dd>
                   <dt>Positions</dt><dd>{sel.samples}</dd>
                   <dt>Forwardness</dt><dd>{spawnAxis(sel.forwardness)}</dd>
                 </dl>

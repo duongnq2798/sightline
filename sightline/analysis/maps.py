@@ -6,6 +6,9 @@ Spawns and bomb sites are derived in the same way:
 
 * spawns: median round-start position of attackers and of defenders
 * bomb sites: DBSCAN clusters of plant locations, ordered by how often each site is planted
+
+Names come from outside the match data: each plant cluster takes the letter of the nearest published "Site"
+callout, and positions are described by the nearest callout (``sightline/catalog/callouts.py``).
 """
 from __future__ import annotations
 
@@ -17,6 +20,7 @@ import numpy as np
 from sklearn.cluster import DBSCAN
 
 from sightline.analysis import store
+from sightline.catalog import callouts
 
 GRID_MAX = 320  # cells along the longer axis
 
@@ -137,10 +141,49 @@ def sites(map_name: str) -> list[dict]:
         radius = float(np.percentile(np.linalg.norm(m - c, axis=1), 90))
         found.append({"x": float(c[0]), "y": float(c[1]), "plants": int(len(m)), "radius": radius})
     found.sort(key=lambda s: -s["plants"])
-    # Neutral IDs: the data does not say which site is "A". Coaches can rename sites in the UI.
+    # Stable internal IDs (API keys, finding ids, cached evidence) stay S1, S2, … by plant count. The GRID data does
+    # not name sites; the display letter comes from the nearest published "Site" callout (``site_letters``).
     for i, s in enumerate(found):
         s["id"] = f"S{i + 1}"
+    letters = site_letters(found, callouts.for_map(map_name))
+    for s in found:
+        s["letter"] = letters.get(s["id"])
+        s["label"] = s["letter"] or s["id"]
     return found
+
+
+SITE_MATCH_CM = 2500  # a plant cluster takes a site letter only if a published "Site" callout is within 25 m
+
+
+def site_letters(found: list[dict], calls: list[dict], max_cm: float = SITE_MATCH_CM) -> dict[str, str]:
+    """Plant-cluster id -> site letter, from the nearest published "Site" callout within ``max_cm``.
+
+    A cluster with no "Site" callout that close keeps its S-number. If two clusters land on the same letter,
+    neither takes it: a clash means the match is not trustworthy."""
+    site_calls = [c for c in calls if c["region"] == "Site"]
+    picked: dict[str, str] = {}
+    for s in found:
+        best = min(site_calls, key=lambda c: math.hypot(c["x"] - s["x"], c["y"] - s["y"]), default=None)
+        if best is not None and math.hypot(best["x"] - s["x"], best["y"] - s["y"]) <= max_cm:
+            picked[s["id"]] = best["super_region"]
+    counts: dict[str, int] = {}
+    for v in picked.values():
+        counts[v] = counts.get(v, 0) + 1
+    return {k: v for k, v in picked.items() if counts[v] == 1}
+
+
+def site_label(map_name: str, site_id: str | None) -> str | None:
+    """Display label for a site id: its letter ("B") when matched, else the id ("S2")."""
+    for s in sites(map_name):
+        if s["id"] == site_id:
+            return s["label"]
+    return site_id
+
+
+def site_phrase(map_name: str, site_id: str) -> str:
+    """"B site" or, without a letter, "site S2"."""
+    lab = site_label(map_name, site_id)
+    return f"{lab} site" if lab != site_id else f"site {site_id}"
 
 
 def nearest_site(map_name: str, x: float, y: float) -> tuple[str | None, float]:
@@ -150,6 +193,33 @@ def nearest_site(map_name: str, x: float, y: float) -> tuple[str | None, float]:
         if d < bd:
             best, bd = s["id"], d
     return best, bd
+
+
+CALLOUT_RADIUS_CM = 1000  # name a position after a callout only within 10 m of the callout's published point
+ON_SITE_CM = 900  # within 9 m of a plant cluster's centre counts as on the site
+
+
+def place(map_name: str, x: float, y: float) -> str:
+    """Place words for a position, for finding text: "at A Lobby", "on B site", "at attacker spawn",
+    falling back to "42 m from B site" (nearest plant cluster) when no callout is within ``CALLOUT_RADIUS_CM``.
+
+    Published callout points are region centres about 11–19 m apart (median nearest neighbour per map), so
+    10 m keeps the name to the region a position is most likely in; further out the distance to a site is
+    more honest than a guess."""
+    calls = callouts.for_map(map_name)
+    best = min(calls, key=lambda c: math.hypot(c["x"] - x, c["y"] - y), default=None)
+    sid, d = nearest_site(map_name, x, y)
+    if best is not None and math.hypot(best["x"] - x, best["y"] - y) <= CALLOUT_RADIUS_CM:
+        if best["region"] != "Site":
+            return f"at {callouts.name(best)}"
+        # "on B site" only when the plant cluster there carries the same letter, so text and map agree.
+        if sid is not None and site_label(map_name, sid) == best["super_region"]:
+            return f"on {callouts.name(best)}"
+    if sid is None:
+        return "in an unlabelled area"
+    if d < ON_SITE_CM:
+        return f"on {site_phrase(map_name, sid)}"
+    return f"{round(d / 100)} m from {site_phrase(map_name, sid)}"
 
 
 def forwardness(map_name: str, side: str, x: float, y: float) -> float | None:

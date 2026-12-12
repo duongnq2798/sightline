@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import math
 
-from sightline.analysis import attack, operator, setups
+from sightline.analysis import attack, maps, operator, setups
 from sightline.analysis.scope import Scope
 from sightline.catalog import abilities as cat
 
@@ -39,7 +39,10 @@ def _clock(t: float | None) -> str:
     return f"around {int(t // 60)}:{int(t % 60):02d} into the round"
 
 
-def _where(site: str | None, dist: float | None) -> str:
+def _where(site: str | None, dist: float | None, place: str | None = None) -> str:
+    """Place words for a spot. ``place`` (from ``maps.place``: nearest callout or "N m from B site") wins when present."""
+    if place:
+        return place
     if not site:
         return "an unlabelled area"
     if dist is not None and dist < 900:
@@ -88,7 +91,7 @@ def _setup_findings(team_id: str, map_name: str, classes: tuple[str, ...], since
                 continue
             who = s["players"][0]["name"] if s["players"] else "their player"
             agent = (s["agent"] or "").title()
-            where = _where(s["near_site"], s["site_distance_cm"])
+            where = _where(s["near_site"], s["site_distance_cm"], s.get("place"))
             time = _clock(s["timing"]["median"])
             denom = f"{SIDE_LABEL[side]} rounds on {agent}" if s["rate_agent"] else f"{SIDE_LABEL[side]} rounds"
             if s["class"] == "thrown":
@@ -143,7 +146,7 @@ def early_operator_finding(side: str, s: dict, self_scout: bool) -> dict | None:
     if before["k"] < 3 or before["confidence"] not in ("high", "medium"):
         return None
     n, side_l, split = pr["op_rounds"], SIDE_LABEL[side], f"{int(pr['split'] // 60)}:{int(pr['split'] % 60):02d}"
-    where = _where(c["near_site"], c["site_distance_cm"])
+    where = _where(c["near_site"], c["site_distance_cm"], c.get("place"))
     aggr = s.get("aggression")
     style = ""
     if aggr and aggr.get("percentile") is not None:
@@ -210,11 +213,14 @@ ECON_LABEL = {"pistol": "pistol", "eco": "eco", "half": "half-buy", "full": "ful
 def _attack_findings(team_id: str, map_name: str, since: str | None, self_scout: bool,
                      last_n: int | None = None) -> list[dict]:
     ap = attack.attack_patterns(Scope(team_id=team_id, map=map_name, since=since, last_n_games=last_n))
-    return attack_site_findings(ap["by_economy"], self_scout)
+    names = {s["id"]: maps.site_phrase(map_name, s["id"]) for s in maps.sites(map_name)}
+    return attack_site_findings(ap["by_economy"], self_scout, names)
 
 
-def attack_site_findings(by_economy: dict, self_scout: bool) -> list[dict]:
-    """One finding per (economy, site) whose Wilson lower bound beats both chance and the league share."""
+def attack_site_findings(by_economy: dict, self_scout: bool, site_names: dict[str, str] | None = None) -> list[dict]:
+    """One finding per (economy, site) whose Wilson lower bound beats both chance and the league share.
+
+    ``site_names`` maps the stable site id (S1, …) to its display phrase ("B site"); ids stay in finding ids."""
     out = []
     for econ in ("full", "pistol"):
         b = by_economy.get(econ)
@@ -223,21 +229,22 @@ def attack_site_findings(by_economy: dict, self_scout: bool) -> list[dict]:
         label = ECON_LABEL[econ]
         for site in b["leans"]:
             r = b["sites"][site]
+            nm = (site_names or {}).get(site, site)
             lg = b["league"][site]
             t = b["plant_timing"].get(site)
-            stmt = (f"{_pct(r['p'])} of their {label} plants are on {site} ({r['k']}/{r['n']}), where chance is "
-                    f"{_pct(b['chance'])} and the league plants {site} in {_pct(lg['p'])} of {label} plants ({lg['k']}/{lg['n']})")
+            stmt = (f"{_pct(r['p'])} of their {label} plants are on {nm} ({r['k']}/{r['n']}), where chance is "
+                    f"{_pct(b['chance'])} and the league plants {nm} in {_pct(lg['p'])} of {label} plants ({lg['k']}/{lg['n']})")
             if t:
-                stmt += f". Median {label} plant on {site} {_clock(t['median'])} ({t['n']} plants)"
+                stmt += f". Median {label} plant on {nm} {_clock(t['median'])} ({t['n']} plants)"
             stmt += f". Site-choice predictability {b['predictability']:.2f} (0 = spread evenly, 1 = always the same site)."
             out.append({
                 "id": f"attack:{econ}:{site}", "kind": "attack_site", "class": "site", "side": "attacker",
-                "title": f"{label.capitalize()} attacks lean to {site}",
+                "title": f"{label.capitalize()} attacks lean to {nm}",
                 "statement": stmt,
                 "context": (f"Called a lean because the 95% lower bound ({_pct(r['lo'])}) is above both chance and the league share. "
                             f"{b['no_plant']} of {b['rounds']} {label} rounds had no plant and are not counted."),
-                "counter": None if self_scout else f"On their {label} rounds, shade defensive resources toward {site} and keep a fast rotate available.",
-                "self_scout_note": f"Your {label} site choice is {_pct(r['p'])} {site}; an opponent can stack it." if self_scout else None,
+                "counter": None if self_scout else f"On their {label} rounds, shade defensive resources toward {nm} and keep a fast rotate available.",
+                "self_scout_note": f"Your {label} site choice is {_pct(r['p'])} {nm}; an opponent can stack it." if self_scout else None,
                 "rate": r, "baseline": lg, "lift": (r["p"] / lg["p"]) if lg["p"] > 0 else None,
                 "score": r["lo"], "layer": {"type": "plants", "site": site},
                 "evidence": b["evidence"].get(site, []),

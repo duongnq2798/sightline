@@ -80,7 +80,7 @@ export function Tendencies({ findings, geom, pinned, togglePin, onRound, selfSco
           </div>
           {geom.data && (
             <p className="map-caption">
-              Floor plan reconstructed from {geom.data.points.toLocaleString()} recorded positions. Site IDs come from spike-plant clusters (the data does not name A/B/C).
+              Floor plan reconstructed from {geom.data.points.toLocaleString()} recorded positions. Sites are spike-plant clusters; letters and place names come from a published callout table (valorant-api.com, unofficial), since GRID does not name them.
             </p>
           )}
         </div>

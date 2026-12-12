@@ -224,7 +224,7 @@ function Limits({ meta, onClose }: { meta: Meta; onClose: () => void }) {
           <ul style={{ margin: 0, paddingLeft: 18 }}>
             <li>Positions exist only when something happens (damage, kill, ability, pickup, plant). There is no continuous movement path.</li>
             <li>Ability landing spots are not in the data. Thrown utility, including thrown traps such as Nanoswarm, Razorvine and Barrier Mesh, shows where it was thrown from and the aim direction; placeable devices are set at the caster.</li>
-            <li>Sites are numbered from spike-plant clusters (S1, S2…). The data does not name them A, B or C.</li>
+            <li>The GRID data does not name sites or places. Site letters and place names (“at A Lobby”) come from a published callout table (valorant-api.com, unofficial): a plant cluster takes the letter of the nearest site callout within 25 m, and a position is named after a callout within 10 m, otherwise “N m from B site”.</li>
             <li>VCT Americas 2025 games carry a lower position sample rate, so their positions are sparser.</li>
             <li>Every rate shows its 95% Wilson interval. Patterns from fewer than 6 rounds are marked “too few rounds” and never ranked.</li>
             <li>Win-rate differences are associations. Buying an Operator or running a setup also tracks economy and opponent.</li>

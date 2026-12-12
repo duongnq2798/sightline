@@ -97,6 +97,7 @@ cd web && npm run build   # type-checks the whole frontend
 - Source code: MIT ([LICENSE](LICENSE)).
 - Data: official GRID VALORANT data from the hackathon release, used under its license (no redistribution, no public hosting of derived data, hackathon use only). Credits and the compliance table are in [DATA_STRATEGY](docs/strategy/DATA_STRATEGY.md).
 - Maps are drawn from recorded player positions. No Riot Games artwork is used.
+- Site letters and place names ("A Lobby") come from callout names and coordinates published by [valorant-api.com](https://valorant-api.com) (`/v1/maps`, fetched 2026-12-12), an unofficial community API, kept in `sightline/catalog/callouts.json`. No images from it are used.
 
 Sightline is an independent hackathon project. It is not endorsed by Riot Games, GRID, Cloud9 or JetBrains.
 
