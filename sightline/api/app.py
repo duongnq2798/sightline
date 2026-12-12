@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from collections import Counter, defaultdict
 from pathlib import Path
+from typing import Annotated
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
@@ -16,6 +17,9 @@ from sightline.analysis import attack, findings, maps, operator, setups, store
 from sightline.analysis.scope import Scope, team_games
 from sightline.api.cache import cached
 from sightline.catalog import abilities as cat
+
+# Validation lives in Annotated so the defaults stay plain values: `sightline warm` calls these functions directly.
+LastN = Annotated[int | None, Query(ge=1, le=200)]
 
 app = FastAPI(title="Sightline API", version=__version__)
 
@@ -133,14 +137,14 @@ def _scope(team: str, map_name: str, side: str | None, since: str | None, last_n
 
 @app.get("/api/findings")
 def get_findings(team: str, map: str, since: str | None = None, self_scout: bool = False,
-                 last_n: int | None = Query(None, ge=1, le=200)):
+                 last_n: LastN = None):
     _need_store()
     return cached("findings", {"t": team, "m": map, "s": since, "self": self_scout, "n": last_n},
                   lambda: {"findings": findings.findings(team, map, since=since, self_scout=self_scout, last_n=last_n)})
 
 
 @app.get("/api/scope")
-def get_scope(team: str, map: str, since: str | None = None, last_n: int | None = Query(None, ge=1, le=200)):
+def get_scope(team: str, map: str, since: str | None = None, last_n: LastN = None):
     """The games a scoped analysis uses: count and date range, for the header's top line."""
     _need_store()
     sc = _scope(team, map, None, since, last_n, False)
@@ -156,7 +160,7 @@ def get_scope(team: str, map: str, since: str | None = None, last_n: int | None 
 
 @app.get("/api/setups")
 def get_setups(team: str, map: str, side: str | None = None, classes: str = ",".join(cat.DEVICE_CLASSES), since: str | None = None,
-               last_n: int | None = None, exclude_low_rate: bool = False, min_rounds: int = Query(3, ge=2, le=20)):
+               last_n: int | None = None, exclude_low_rate: bool = False, min_rounds: Annotated[int, Query(ge=2, le=20)] = 3):
     _need_store()
     cls = tuple(sorted(c for c in classes.split(",") if c in cat.UTILITY_CLASSES))
     if not cls:

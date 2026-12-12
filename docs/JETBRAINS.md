@@ -71,7 +71,7 @@
 ## Setup
 
 1. Install the **JetBrains Toolbox App** from jetbrains.com/toolbox-app, then install **PyCharm** from it. Since 2025.1 PyCharm is one product: the core features are free, and Pro features need a subscription (the hackathon's JetBrains codes arrive by email within 5 business days of registering).
-2. Open `cloud9-hackathon/` as the project and choose *Trust Project*. Set the interpreter to the existing `.venv` (*Settings → Python → Interpreter → Add Interpreter → Add Local Interpreter → Select existing → `.venv\Scripts\python.exe`*).
+2. Open the cloned `sightline/` folder as the project and choose *Trust Project*. Set the interpreter to the existing `.venv` (*Settings → Python → Interpreter → Add Interpreter → Add Local Interpreter → Select existing → `.venv\Scripts\python.exe`*).
 3. The shared run configurations load with the project (`.idea/runConfigurations/`): `Sightline: serve`, `Sightline: tests`, `Sightline: check`, `Sightline: warm cache`.
 4. Install **JetBrains Air**: from *Settings → Plugins → Marketplace* (search "Air"), or bundled in the 2026.3 EAP builds. Air runs coding agents (Junie, Codex, Claude Agent) inside the IDE. Per JetBrains' docs, Claude Agent's chat view needs a JetBrains AI subscription, while its terminal interface can use a Claude subscription. Agents read `AGENTS.md` at the repository root.
 

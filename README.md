@@ -31,22 +31,32 @@ Scouting Cloud9 itself switches to **self-scout** mode: the same findings, phras
 
 The GRID data license does not allow redistributing the data or anything derived from it, so the data is not in this repository and the app is not hosted publicly. You build the analysis store on your own machine from the official data repository.
 
-**Requirements:** Python 3.14+ (uses the standard-library `compression.zstd`), Node 20+, Git, about 4 GB of free disk.
+**Requirements:** Python 3.14+ (uses the standard-library `compression.zstd`), Node 20+, Git, about 5 GB of free disk (2 GB of data, 2.3 GB of analysis store, 0.4 GB of packages).
+
+Clone both repositories into the same parent folder; Sightline looks for the data in a sibling folder named `stl-hackathon-2026-grid-starter`.
 
 ```bash
-# 1. Get the official data next to this repository (sparse checkout keeps it to ~2 GB)
+# 1. Get Sightline and, next to it, the official data (sparse checkout keeps the data to ~2 GB)
+git clone https://github.com/duongnq2798/sightline.git
 git clone --filter=blob:none --sparse https://github.com/cloud9esports/stl-hackathon-2026-grid-starter.git
-cd stl-hackathon-2026-grid-starter && git sparse-checkout set val val-ability-supplements meta && cd ..
+cd stl-hackathon-2026-grid-starter
+git sparse-checkout set val val-ability-supplements meta
+cd ..
 
 # 2. Install
-cd cloud9-hackathon
-python -m venv .venv && .venv/Scripts/activate      # macOS/Linux: source .venv/bin/activate
+cd sightline
+python -m venv .venv
+source .venv/bin/activate          # Windows PowerShell: .venv\Scripts\Activate.ps1   Git Bash: source .venv/Scripts/activate
 pip install -e ".[dev]"
-cd web && npm ci && npm run build && cd ..
+cd web
+npm ci
+npm run build
+cd ..
+python -m sightline check          # should print "data dir : ... OK"
 
-# 3. Build the analysis store (about 15 minutes on 8 cores, about 1.4 GB in .cache/)
+# 3. Build the analysis store (about 10 minutes on 8 cores, 2.3 GB in .cache/)
 python -m sightline build
-python -m sightline warm     # optional: precomputes floor plans and Cloud9-relevant findings (~2 min)
+python -m sightline warm     # optional: precomputes floor plans and Cloud9-relevant findings (about 1 minute)
 
 # 4. Open http://127.0.0.1:8765
 python -m sightline serve
