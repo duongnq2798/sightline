@@ -12,7 +12,7 @@ Last updated 2026-12-12. Read this first when picking the project up in a new se
 - **The owner's goal:** win, and also have real users after the contest. The own-GRID-data path (`docs/OWN_DATA.md`) is what lets teams keep using it.
 - **The owner's decision on how to work:** do whatever gives the best chance to win. The owner writes in Vietnamese; reply in Vietnamese.
 
-## Done (all committed on `main`, nothing pushed)
+## Done (all committed on `main`, pushed to the private repo github.com/duongnq2798/sightline)
 
 | Commit | What |
 |---|---|
@@ -69,8 +69,15 @@ Last updated 2026-12-12. Read this first when picking the project up in a new se
 
    After the analysis changes, bump `ANALYSIS_VERSION` in `sightline/api/cache.py`.
 2. Keep recording each Air session in `docs/JETBRAINS.md` and `docs/air/PROMPTS.md`, and each statistical bug caught by review in `AI_SHOWCASE.md`.
-3. Write the 3-minute demo video script. Lead with the evidence chain; the strongest example is Xeppaa's Shear on Lotus, 48/79 (61%) against 3.7% for the league, lift 16.5 under the fixed circle rule.
-4. Devpost text. Push to GitHub and submit on Devpost **only when the owner asks**.
+3. ~~Demo video script and Devpost text~~ drafted 2026-12-12 in `docs/submission/`. The owner records the video and fills in the repo and YouTube links.
+4. The repo is private on GitHub (pushed 2026-12-12 at the owner's request). The owner makes it public before the deadline; the rules require a public repo. Submit on Devpost **only when the owner asks**.
+5. Re-score the table at the top of `docs/judging/SELF_REVIEW.md`: it still says Stage 1 "Fails today".
+
+**Clean-install test, 2026-12-12.** A fresh clone from GitHub, installed by the README on Windows (Python 3.14.0, Node 24, 8 cores), with `STL_DATA_DIR` pointing at the official data checkout (made with the README's sparse command):
+- pip, `npm ci` and the web build passed; 143 tests passed in the clone.
+- `sightline build`: 856 series in 566 s, 2.3 GB, every store invariant OK; the app showed the same numbers as the main store (NRG Haven Toxic Screen 30/41, league 6/1458).
+- Found and fixed in `3af04e2`: `sightline warm` crashed on the `Query(...)` defaults; the README had no step to clone Sightline and named the folder `cloud9-hackathon`; build time and disk figures were stale.
+- Not tested: macOS or Linux, and the data download itself (the existing checkout was used).
 
 ## Rules that must not be broken
 
