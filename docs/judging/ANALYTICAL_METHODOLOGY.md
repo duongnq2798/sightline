@@ -18,7 +18,7 @@ A scope is one team, one map, optionally one side and a date window (`scope.py`)
    - **timing**: median, 25th and 75th percentile of cast time, and the share cast in the buy phase (t < 0);
    - **aim**: mean view direction and its mean resultant length *R* (1 = identical aim every time, 0 = random). R separates a practised lineup from a loose habit;
    - **casters**, **games with the setup** out of games in scope;
-   - **outcome association**: round win rate with the setup vs. rounds where the agent was fielded without it, as a difference with a normal-approximation 95% interval. This is labelled as correlation.
+   - **outcome association**: round win rate with the setup vs. rounds where the agent was fielded without it, as a difference with Newcombe's hybrid score 95% interval, reported only with at least 10 rounds on each side. When reportable it is added to the finding's context as correlation: "Rounds with this setup were won X% of the time (k/n), against Y% without it (k/n); difference D points, 95% CI lo to hi. This is a correlation, not a cause."
 4. **League baseline**: across *other* teams' rounds on the same map and side where the same agent was fielded, the share with the same ability cast inside the same circle. **Lift** = team rate / league rate.
 
 ## 3. Operator profile (`operator.py`)
@@ -66,7 +66,9 @@ Using the lower bound rather than the point estimate means a 5/5 pattern does no
 
 ## 7. Self-scout
 
-When the scoped team is Cloud9 (team IDs in `config.CLOUD9_TEAMS`), findings carry a self-scout note: what an opponent could read from the same numbers, and what to vary.
+When the scoped team is Cloud9 (team IDs in `config.CLOUD9_TEAMS`), findings carry a self-scout note: what an opponent could read from the same numbers, and a counted alternative. For a setup, the alternative is other teams' most-used spot for the same ability on that map and side (their casts clustered with the same eps, each spot counted by the same circle rule as a baseline), skipping spots that overlap the team's circle or share its place words. It is named only if used in at least 20 other-team rounds by at least 3 teams, with its count over the baseline's denominator; otherwise the note says no counted alternative clears the bar.
+
+A placeable set on attack is described as watching the flank only when it sits nearer the attackers' own spawn (median round-start position) than any plant site; otherwise it uses the neutral wording ("places Shear at …").
 
 ## What this is not
 

@@ -13,7 +13,7 @@ import orjson
 from sightline import config
 from sightline.analysis import store
 
-ANALYSIS_VERSION = 17
+ANALYSIS_VERSION = 18
 
 _mem: dict[str, Any] = {}
 _lock = threading.Lock()

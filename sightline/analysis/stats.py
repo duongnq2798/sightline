@@ -103,7 +103,8 @@ def two_proportion_diff(k1: int, n1: int, k2: int, n2: int, min_n: int = MIN_DIF
     [-1, 1] and behaves at 0% and 100%. Below ``min_n`` rounds on either side the difference is not
     reported (diff, lo and hi are None, reportable is False); the two win rates still are.
     This is reported as an association, never as a causal effect."""
-    out = {"diff": None, "lo": None, "hi": None, "n_with": n1, "n_without": n2, "reportable": False}
+    out = {"diff": None, "lo": None, "hi": None, "k_with": k1, "n_with": n1, "k_without": k2, "n_without": n2,
+           "reportable": False}
     if n1 == 0 or n2 == 0:
         return out
     p1, p2 = k1 / n1, k2 / n2

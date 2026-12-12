@@ -21,6 +21,7 @@ def _clear_caches() -> None:
     maps.clear_caches()
     setups._ability_casts.cache_clear()
     setups._agent_round_counts.cache_clear()
+    setups.league_spots.cache_clear()
     attack._league_rounds.cache_clear()
     operator.league_team_medians.cache_clear()
 

@@ -78,6 +78,47 @@ def _distinctiveness(lift: float | None, base: dict | None) -> float:
     return 1.0 + 0.1 * min(math.log2(lift), 2)
 
 
+def is_flank_watch(map_name: str, side: str, x: float, y: float) -> bool:
+    """A placeable set on attack counts as watching the flank only if it sits nearer the attackers' own spawn
+    (median round-start position) than any plant site: behind the attack, on the route a defender would use
+    to come round, rather than at the site being attacked. Without spawns or sites, it is never called one."""
+    if side != "attacker":
+        return False
+    sp = maps.spawns(map_name).get("attacker")
+    st = maps.sites(map_name)
+    if not sp or not st:
+        return False
+    return math.hypot(x - sp["x"], y - sp["y"]) < min(math.hypot(x - q["x"], y - q["y"]) for q in st)
+
+
+def _signed_points(v: float) -> str:
+    n = round(v * 100)
+    return f"+{n}" if n > 0 else ("−" + str(-n) if n < 0 else "0")
+
+
+def outcome_sentence(o: dict | None) -> str | None:
+    """The setup's round-win association, worded as correlation, or None when it is not reportable."""
+    if not o or not o.get("reportable"):
+        return None
+    return (f"Rounds with this setup were won {_pct(o['win_with'])} of the time ({o['k_with']}/{o['n_with']}), "
+            f"against {_pct(o['win_without'])} without it ({o['k_without']}/{o['n_without']}); difference "
+            f"{_signed_points(o['diff'])} points, 95% CI {_signed_points(o['lo'])} to {_signed_points(o['hi'])}. "
+            "This is a correlation, not a cause.")
+
+
+def self_scout_alternative(map_name: str, side: str, team_id: str, s: dict) -> str:
+    """The counted alternative for a self-scout note: other teams' most-used spot for the same ability."""
+    alt = setups.alternative_spot(map_name, side, team_id, s)
+    side_l = SIDE_LABEL[side]
+    if alt is None:
+        return (f"No other {s['ability_name']} spot on this map in {side_l} clears the bar "
+                f"({setups.ALT_MIN_ROUNDS} other-team rounds by {setups.ALT_MIN_TEAMS} or more teams), "
+                "so there is no counted alternative to name.")
+    r = alt["rate"]
+    return (f"Other teams' most-used {s['ability_name']} spot on this map in {side_l}, away from yours, is {alt['place']}: "
+            f"{r['k']} of {r['n']} comparable rounds ({_pct(r['p'])}), by {alt['teams']} teams.")
+
+
 def _setup_findings(team_id: str, map_name: str, classes: tuple[str, ...], since: str | None, self_scout: bool,
                     last_n: int | None = None) -> list[dict]:
     res = setups.detect_setups(Scope(team_id=team_id, map=map_name, since=since, last_n_games=last_n), classes=classes)
@@ -114,9 +155,14 @@ def _setup_findings(team_id: str, map_name: str, classes: tuple[str, ...], since
                     context = f"League rate in comparable rounds: {_pct(base['p'])} ({base['k']}/{base['n']})."
             else:
                 context = "Not enough comparable league rounds for a baseline."
-            if s["class"] == "placeable" and side == "attacker":
-                stmt = stmt.replace(f"places {s['ability_name']}", f"covers the flank with {s['ability_name']}")
-            counter = (COUNTERS_FLANK if (s["class"] == "placeable" and side == "attacker") else COUNTERS.get(s["class"], COUNTERS["stall"])).format(
+            assoc = outcome_sentence(s.get("outcome"))
+            if assoc:
+                context += " " + assoc
+            flank = s["class"] == "placeable" and is_flank_watch(map_name, side, s["x"], s["y"])
+            if flank:
+                stmt = stmt.replace(f"places {s['ability_name']} {where_full}",
+                                    f"covers the flank with {s['ability_name']} {where_full}, nearer their spawn than any site,")
+            counter = (COUNTERS_FLANK if flank else COUNTERS.get(s["class"], COUNTERS["stall"])).format(
                 ability=s["ability_name"], where=where_full, time=time, r=f"{s['aim']['consistency']:.2f}")
             score = r["lo"] * _distinctiveness(lift, base) + (0.05 if s["class"] in cat.DEVICE_CLASSES else 0)
             out.append({
@@ -125,7 +171,7 @@ def _setup_findings(team_id: str, map_name: str, classes: tuple[str, ...], since
                 "statement": stmt, "context": context,
                 "counter": None if self_scout else counter,
                 "self_scout_note": (f"This is a tell: an opponent scouting you would see {s['ability_name']} {where} in {_pct(r['p'])} of rounds. "
-                                    "Consider varying the setup.") if self_scout else None,
+                                    + self_scout_alternative(map_name, side, team_id, s)) if self_scout else None,
                 "rate": r, "baseline": base, "lift": lift, "score": score,
                 "layer": {"type": "setup", "setup": {k: s[k] for k in ("id", "x", "y", "radius", "aim", "ability", "ability_name", "class", "points", "side", "position_is_device")}},
                 "evidence": s["evidence"], "evidence_total": s.get("evidence_total", len(s["evidence"])),

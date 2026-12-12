@@ -108,6 +108,53 @@ def _league_baseline(map_name: str, side: str, team_id: str, ability: str, agent
     return stats.rate(len(hit), denom).as_dict()
 
 
+ALT_MIN_ROUNDS = 20  # an alternative spot must be used in at least 20 other-team rounds …
+ALT_MIN_TEAMS = 3  # … by at least 3 other teams, so it is a league habit and not one team's quirk
+
+
+@functools.lru_cache(maxsize=128)
+def league_spots(map_name: str, side: str, ability: str, exclude_team: str, eps: float) -> tuple[dict, ...]:
+    """Where other teams use an ability on this map and side, most-used first.
+
+    Other teams' casts are clustered with the same DBSCAN eps as a team's setups (min_samples 5). A busy
+    area can chain into one large cluster, so each spot is then counted by the same circle rule as a
+    setup: distinct (team, round) pairs with a cast within ``eps`` of the cluster's median."""
+    xy, teams, rkeys = _ability_casts(map_name, side, ability)
+    keep = teams != exclude_team
+    xy, teams, rkeys = xy[keep], teams[keep], rkeys[keep]
+    if len(xy) < 5:
+        return ()
+    labels = DBSCAN(eps=eps, min_samples=5).fit_predict(xy)
+    spots = []
+    for lab in set(labels) - {-1}:
+        cx, cy = (float(v) for v in np.median(xy[labels == lab], axis=0))
+        hit = {(teams[i], rkeys[i]) for i in np.flatnonzero(in_circle(xy, cx, cy, eps))}
+        spots.append({"x": cx, "y": cy, "rounds": len(hit), "teams": len({t for t, _ in hit})})
+    spots.sort(key=lambda s: -s["rounds"])
+    return tuple(spots)
+
+
+def alternative_spot(map_name: str, side: str, team_id: str, setup: dict) -> dict | None:
+    """Other teams' most-used spot for the same ability on this map and side, away from this setup's circle
+    and under different place words (so a reader can tell the two apart), if it clears the evidence bar
+    (``ALT_MIN_ROUNDS`` rounds by ``ALT_MIN_TEAMS`` teams); else None.
+
+    The rate's denominator is the same as the league baseline's: other teams' rounds with the agent fielded."""
+    eps = EPS_CM.get(setup["class"], DEFAULT_EPS_CM)
+    counts = _agent_round_counts(map_name, side, setup["agent"]) if setup.get("agent") else {}
+    denom = sum(n for t, n in counts.items() if t != team_id)
+    for s in league_spots(map_name, side, setup["ability"], team_id, eps):
+        if math.hypot(s["x"] - setup["x"], s["y"] - setup["y"]) <= setup["radius"] + eps:
+            continue  # the same spot as the team's own
+        if s["rounds"] < ALT_MIN_ROUNDS or s["teams"] < ALT_MIN_TEAMS:
+            return None  # sorted by rounds: nothing further down clears the bar either
+        place = maps.place(map_name, s["x"], s["y"])
+        if place == setup.get("place"):
+            continue  # a different spot in the same named area would read as the same advice
+        return {**s, "rate": stats.rate(s["rounds"], max(denom, s["rounds"])).as_dict(), "place": place}
+    return None
+
+
 def detect_setups(scope: Scope, classes: tuple[str, ...] = cat.DEVICE_CLASSES, min_rounds: int = 3,
                   with_baseline: bool = True) -> dict:
     sd = team_games(scope)
