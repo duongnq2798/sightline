@@ -66,7 +66,7 @@ Last updated 2026-12-12. Read this first when picking the project up in a new se
    - **Issue 9:** add a last-N-games filter. **Issue 14:** fix the cap on evidence lists.
 
    After the analysis changes, bump `ANALYSIS_VERSION` in `sightline/api/cache.py`.
-2. Keep recording each Air session in `docs/JETBRAINS.md` and `docs/air/PROMPTS.md`, and each statistical bug caught by review in `AI_SHOWCASE.md`. A screenshot of an Air session is still missing; PyCharm must be restored, not minimized, to capture it.
+2. Keep recording each Air session in `docs/JETBRAINS.md` and `docs/air/PROMPTS.md`, and each statistical bug caught by review in `AI_SHOWCASE.md`.
 3. Write the 3-minute demo video script. Lead with the evidence chain; the strongest example is Xeppaa's Shear on Lotus, 48/79 (61%) against 3.7% for the league, lift 16.5 under the fixed circle rule.
 4. Devpost text. Push to GitHub and submit on Devpost **only when the owner asks**.
 

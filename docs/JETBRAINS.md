@@ -26,6 +26,7 @@
   - `2fde701`: thrown class for Nanoswarm, Razorvine and Barrier Mesh (issue 3).
   - `56ab9b7`: site leans judged against chance and the league, per economy; no pooled bucket (issue 4).
   - `6b95d9a`: early-Operator finding over Operator rounds; after-0:20 share measured directly; rotation claim removed (issue 5).
+- **Screenshot** of the agent's summary of the three commits in the Air tab of PyCharm, taken by the owner: [jetbrains/2026-12-12-air-session-issues-3-5.png](jetbrains/2026-12-12-air-session-issues-3-5.png). In it the agent lists the choices it made unasked and what it could not verify.
 - **Review outside the IDE**, by Claude Code in the Claude desktop app, after each step:
   - It read each diff.
   - It ran the suite (80 passed after issue 3; 100 passed after issue 5), `npm run build` and `sightline check`.
