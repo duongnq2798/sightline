@@ -1,6 +1,6 @@
 # Devpost submission text
 
-Paste each section into the matching Devpost field. Numbers were read from the built store on 2026-12-12 (`ANALYSIS_VERSION` 18); re-read them if the store is rebuilt.
+Paste each section into the matching Devpost field. Numbers were read from the built store on 2026-12-12 (`ANALYSIS_VERSION` 21); re-read them if the store is rebuilt. Test and coverage figures were measured the same day.
 
 **Project name:** Sightline
 
@@ -35,7 +35,7 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
 ### Two insights from the data
 
 1. **For Cloud9's prep against NRG**, the team Cloud9 met most often in this data (8 games).
-   - On Haven defense, s0m's Viper puts up Toxic Screen from the same spot at A Sewer (14 m from B site), with near-identical aim, in **30 of 41 rounds** across 3 games (73%, 95% CI 58–84%).
+   - On Haven defense, s0m's Viper puts up Toxic Screen from the same spot at A Sewer (14 m from B site), with near-identical aim, in **30 of 41 rounds** across 3 of the 4 games (73%, 95% CI 58–84%).
    - Other teams' Vipers do that in **66 of 1,458** comparable rounds (4.5%).
    - Counter: plan for that vision to be denied during the buy phase, with a route that does not depend on that sightline.
 2. **Self-scout, Cloud9 on Lotus attack.**
@@ -57,7 +57,7 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
 - **API (FastAPI)** with a versioned result cache, so a changed method never serves a stale answer.
 - **App (React + TypeScript, Vite).** The floor plans are drawn from position data rather than Riot artwork. Each repeated setup is drawn as its cast spot and aim ray, the "sightline" the product is named after.
 - **Tests.**
-  - 177 pytest tests on synthetic feeds and synthetic stores; 87% line coverage of `sightline/` and 82–100% of each analysis module.
+  - 195 pytest tests on synthetic feeds and synthetic stores; 88% line coverage of `sightline/` and 82–100% of each analysis module.
   - Invariant checks on the real store: one row per player per round, ten players per round, and others.
   - A check that fails if any licensed data file is tracked by Git.
 
