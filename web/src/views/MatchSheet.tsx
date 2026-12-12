@@ -64,7 +64,7 @@ export function MatchSheet({ items, unpin, clear, built, source }: {
             )}
             <p className="ledger muted" style={{ margin: 0, fontSize: 11, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
               <ConfGlyph c={f.rate.confidence} />
-              <span>{frac(f.rate)} rounds · {pct(f.rate.p)} · 95% CI {ci(f.rate)}</span>
+              <span>{frac(f.rate)} {f.rate_label} · {pct(f.rate.p)} · 95% CI {ci(f.rate)}</span>
               {f.baseline && f.baseline.n > 0 && <span>league {pct(f.baseline.p)}</span>}
               {f.player && <span>{f.player}{f.agent ? ` (${title(f.agent)})` : ''}</span>}
             </p>

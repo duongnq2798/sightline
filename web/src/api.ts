@@ -124,6 +124,8 @@ export interface Finding {
   id: string; kind: 'utility_setup' | 'operator_usage' | 'operator_position' | 'operator_forwardness' | 'attack_site'; class: string; side: Side
   title: string; statement: string; context: string | null; counter: string | null; self_scout_note: string | null
   rate: Rate; baseline?: Rate | null; lift?: number | null; score: number; layer: Layer
+  /** What the rate's k and n count, e.g. "defense Operator rounds further forward than the league median". */
+  rate_label: string
   /** Distinct games behind the rate's k rounds and n rounds. */
   games?: { k: number; n: number } | null
   evidence: RoundRef[]; evidence_total: number; player: string | null; agent?: string | null

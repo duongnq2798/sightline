@@ -57,6 +57,7 @@ def test_attack_placeable_wording_follows_the_rule(synth_store, monkeypatch, pla
     flank = _finding(monkeypatch, _setup(0.0, -6000.0))
     assert "covers the flank with Test Placed at Somewhere, nearer their spawn than any site, in 8/10" in flank["statement"]
     assert flank["counter"].startswith("Their attack flank is watched by Test Placed")
+    assert flank["rate_label"] == "attack rounds on Testagent with this setup"
     at_site = _finding(monkeypatch, _setup(9000.0, 0.0))
     assert "places Test Placed at Somewhere in 8/10" in at_site["statement"] and "flank" not in at_site["statement"]
     assert "flank" not in at_site["counter"]

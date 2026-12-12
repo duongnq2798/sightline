@@ -117,6 +117,7 @@ def test_finding_text_states_chance_and_league():
     assert "the league plants S2 in 50% of full-buy plants (30/60)" in f["statement"]
     assert "Median full-buy plant on S2 around 0:45 into the round (18 plants)" in f["statement"]
     assert f["baseline"]["n"] == 60
+    assert f["rate_label"] == "full-buy plants on S2"  # what 18/20 counts (issue 29)
 
 
 def test_findings_never_use_an_all_bucket():

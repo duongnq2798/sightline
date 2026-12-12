@@ -20,7 +20,7 @@ export function FindingCard({ f, active, pinned, onSelect, onPin }: {
         <h3>{f.title}</h3>
         <p>{f.statement}</p>
         <span className="meta-row">
-          <RateBar r={f.rate} baseline={f.baseline} />
+          <RateBar r={f.rate} baseline={f.baseline} label={f.title} counts={f.rate_label} />
         </span>
         <span className="meta-row">
           <ConfGlyph c={f.rate.confidence} />
@@ -92,7 +92,7 @@ export function EvidencePanel({ f, onRound, selfScout }: { f: Finding; onRound: 
       <div className="panel">
         <h4>Evidence</h4>
         <dl className="kv">
-          <dt>Observed</dt><dd>{f.rate.k} of {f.rate.n} rounds</dd>
+          <dt>Observed</dt><dd>{f.rate.k} of {f.rate.n} {f.rate_label}</dd>
           {f.games && <><dt>Games</dt><dd>seen in {f.games.k} of the {f.games.n} games behind the {f.rate.n} rounds</dd></>}
           <dt>Rate</dt><dd>{pct(f.rate.p)} (95% CI {pct(f.rate.lo)}–{pct(f.rate.hi)})</dd>
           <dt>How often, at worst</dt><dd><ConfGlyph c={f.rate.confidence} /></dd>

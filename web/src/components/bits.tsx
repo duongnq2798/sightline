@@ -26,9 +26,10 @@ export function ConfGlyph({ c, withLabel = true }: { c: Confidence; withLabel?: 
 }
 
 /** A rate with its Wilson 95% interval and, optionally, the league baseline as a grey tick. */
-export function RateBar({ r, baseline, label }: { r: Rate; baseline?: Rate | null; label?: string }) {
+/** counts: what k and n count (default "rounds"), printed after the fraction. */
+export function RateBar({ r, baseline, label, counts = 'rounds' }: { r: Rate; baseline?: Rate | null; label?: string; counts?: string }) {
   return (
-    <div className="rate" aria-label={`${label ?? 'Rate'} ${pct(r.p)}, ${frac(r)} rounds, 95% interval ${ci(r)}`}>
+    <div className="rate" aria-label={`${label ?? 'Rate'} ${pct(r.p)}, ${frac(r)} ${counts}, 95% interval ${ci(r)}`}>
       <span className="big ledger">{pct(r.p)}</span>
       <div className="bar" aria-hidden="true">
         <div className="ci" style={{ left: `${r.lo * 100}%`, width: `${(r.hi - r.lo) * 100}%` }} />
@@ -36,7 +37,7 @@ export function RateBar({ r, baseline, label }: { r: Rate; baseline?: Rate | nul
         <div className="pt" style={{ left: `${r.p * 100}%` }} />
       </div>
       <span className="sub">
-        {frac(r)} rounds · 95% CI {ci(r)}{baseline && baseline.n > 0 ? ` · league ${pct(baseline.p)}` : ''}
+        {frac(r)} {counts} · 95% CI {ci(r)}{baseline && baseline.n > 0 ? ` · league ${pct(baseline.p)}` : ''}
       </span>
     </div>
   )

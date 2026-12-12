@@ -46,6 +46,7 @@ def test_statement_states_the_operator_round_denominator_and_the_measured_after_
     assert "In 14 of the 20 defense rounds in which they held an Operator" in f["statement"]
     assert "After 0:20 it fought there in 3 of the same 20 rounds (15%)" in f["statement"]
     assert f["rate"]["n"] == 20
+    assert f["rate_label"].startswith("defense Operator rounds fighting ") and f["rate_label"].endswith(" before 0:20")
 
 
 def test_no_rotation_claim():

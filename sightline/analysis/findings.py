@@ -179,7 +179,7 @@ def _setup_findings(team_id: str, map_name: str, classes: tuple[str, ...], since
                 "counter": None if self_scout else counter,
                 "self_scout_note": (f"This is a tell: an opponent scouting you would see {s['ability_name']} {where} in {_pct(r['p'])} of rounds. "
                                     + self_scout_alternative(map_name, side, team_id, s)) if self_scout else None,
-                "rate": r, "games": _games_field(r), "baseline": base, "lift": lift, "score": score,
+                "rate": r, "rate_label": f"{denom} with this setup", "games": _games_field(r), "baseline": base, "lift": lift, "score": score,
                 "layer": {"type": "setup", "setup": {k: s[k] for k in ("id", "x", "y", "radius", "aim", "ability", "ability_name", "class", "points", "side", "position_is_device")}},
                 "evidence": s["evidence"], "evidence_total": s.get("evidence_total", len(s["evidence"])),
                 "player": who, "agent": s["agent"],
@@ -225,7 +225,8 @@ def early_operator_finding(side: str, s: dict, self_scout: bool) -> dict | None:
                     f"and a holder who died before {split} cannot be counted after it, so the later share is not a measure of rotation."),
         "counter": None if self_scout else counter,
         "self_scout_note": "Your Operator's early position is readable from film; vary it between halves." if self_scout else None,
-        "rate": before, "games": _games_field(before), "score": before["lo"] + 0.1, "layer": {"type": "operator_cluster", "side": side, "bucket": 0, "cluster": c},
+        "rate": before, "rate_label": f"{side_l} Operator rounds fighting {where} before {split}",
+        "games": _games_field(before), "score": before["lo"] + 0.1, "layer": {"type": "operator_cluster", "side": side, "bucket": 0, "cluster": c},
         "evidence": pr.get("before_evidence", []), "evidence_total": pr.get("before_evidence_total", before["k"]),
         "player": c["players"][0]["name"] if c["players"] else None,
     }
@@ -277,7 +278,8 @@ def operator_forwardness_finding(side: str, s: dict, self_scout: bool) -> dict |
         "counter": None if self_scout else counter,
         "self_scout_note": (f"This is a tell: an opponent scouting you would see your Operator {word} than {share}% "
                             f"of teams and {tell}.") if self_scout else None,
-        "rate": r, "games": {"k": a["games"], "n": a["games"]},
+        "rate": r, "rate_label": f"{side_l} Operator rounds {word} than the league median",
+        "games": {"k": a["games"], "n": a["games"]},
         # The same kind of score as the other findings (the rate's lower bound), weighted like the Operator-usage
         # summary, so it cannot rise above a strong setup by default.
         "score": r["lo"] * 0.8,
@@ -308,7 +310,8 @@ def _operator_findings(team_id: str, map_name: str, since: str | None, self_scou
             "id": f"op:{side}:usage", "kind": "operator_usage", "class": "operator", "side": side,
             "title": f"Operator on {SIDE_LABEL[side]}: {_pct(r['p'])} of rounds",
             "statement": stmt, "context": None, "counter": None, "self_scout_note": None,
-            "rate": r, "games": _games_field(r), "score": r["lo"] * 0.8, "layer": {"type": "operator", "side": side},
+            "rate": r, "rate_label": f"{SIDE_LABEL[side]} rounds with an Operator bought",
+            "games": _games_field(r), "score": r["lo"] * 0.8, "layer": {"type": "operator", "side": side},
             "evidence": s.get("op_rate_evidence", []), "evidence_total": s.get("op_rate_evidence_total", r["k"]),
             "player": holder["name"] if holder else None,
         })
@@ -359,7 +362,7 @@ def attack_site_findings(by_economy: dict, self_scout: bool, site_names: dict[st
                             f"{b['no_plant']} of {b['rounds']} {label} rounds had no plant and are not counted."),
                 "counter": None if self_scout else f"On their {label} rounds, shade defensive resources toward {nm} and keep a fast rotate available.",
                 "self_scout_note": f"Your {label} site choice is {_pct(r['p'])} {nm}; an opponent can stack it." if self_scout else None,
-                "rate": r, "games": _games_field(r), "baseline": lg, "lift": (r["p"] / lg["p"]) if lg["p"] > 0 else None,
+                "rate": r, "rate_label": f"{label} plants on {nm}", "games": _games_field(r), "baseline": lg, "lift": (r["p"] / lg["p"]) if lg["p"] > 0 else None,
                 "score": r["lo"], "layer": {"type": "plants", "site": site},
                 "evidence": b["evidence"].get(site, []),
                 "evidence_total": b.get("evidence_total", {}).get(site, len(b["evidence"].get(site, []))), "player": None,

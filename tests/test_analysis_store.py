@@ -203,6 +203,7 @@ def test_operator_usage_finding_from_the_store(synth_store, monkeypatch):
     assert usage["statement"].startswith("They field an Operator in 4/6 defense rounds across 1 game (67%)")
     assert "Main holder: p-op name" in usage["statement"]
     assert usage["evidence_total"] == 4
+    assert usage["rate_label"] == "defense rounds with an Operator bought"
 
 
 # ---------------------------------------------------------------- findings ranking and wording
