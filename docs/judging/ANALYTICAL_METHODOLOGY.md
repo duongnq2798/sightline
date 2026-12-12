@@ -50,7 +50,7 @@ Every rate is reported as *k of n* with a **Wilson score 95% interval**, which s
 
 ## 6. From statistics to findings (`findings.py`)
 
-A finding is emitted only if it clears the evidence bar: at least 4 rounds and medium or high confidence. Its text is a fixed template filled with the numbers above; no language model writes or edits it. Counters are rule-based per utility class and are labelled "Rule-based suggestion. Validate in scrims."
+Setup, early-Operator and attack findings are emitted only if they clear the evidence bar: at least 4 rounds and medium or high confidence. The Operator-usage summary is shown whenever the team held an Operator in at least 4 rounds of a side, whatever its confidence, because it states a rate rather than a habit. Its text is a fixed template filled with the numbers above; no language model writes or edits it. Counters are rule-based per utility class and are labelled "Rule-based suggestion. Validate in scrims."
 
 **Ranking** rewards what a scout can act on:
 

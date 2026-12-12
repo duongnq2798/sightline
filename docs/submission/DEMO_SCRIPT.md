@@ -7,7 +7,7 @@ Rules this follows (from `docs/competition/SUBMISSION_REQUIREMENTS.md`):
 - English;
 - no third-party music.
 
-Record the real app against the real store at 1440×900, with the browser zoom at 100%. Every number below was read from the store on 2026-12-12 (`ANALYSIS_VERSION` 13). If the store is rebuilt, re-read them before recording.
+Record the real app against the real store at 1440×900, with the browser zoom at 100%. Every number below was read from the store on 2026-12-12 (`ANALYSIS_VERSION` 16). If the store is rebuilt, re-read them before recording.
 
 **Narration:** about 400 words, at a calm 140 words a minute. Leave the last 10 seconds as a buffer.
 **Sound:** voice only, or a royalty-free track at low volume. No game audio, no Riot or Cloud9 music.
@@ -32,8 +32,8 @@ Record the real app against the real store at 1440×900, with the browser zoom a
 | 1:58–2:14 | Operator tab: the 0–20 s spots on the map. Attack tab: the site table with the Chance and League columns. | The Operator view shows where their Operator fights, by round time. The Attack view calls a site lean only when it beats both chance and the league in the same economy. That rule cut attack findings across the league from 380 to 14. |
 | 2:14–2:26 | Recency switch → **Last 10**. The top line updates the game count and dates. | Teams change, so every view can be cut to the last 10 or 20 games, and the top line says exactly which games are in scope. |
 | 2:26–2:40 | Match sheet tab, then the browser's print preview. | The match sheet turns the pinned findings into one printable page for the players, with the evidence line on each call. |
-| 2:40–2:55 | PyCharm with the Air tab open on the agent's summary. Then `docs/judging/SELF_REVIEW.md`. | I built it in PyCharm. The Claude Agent in JetBrains Air fixed ten of the issues from the project's skeptical self-review, with a commit for each, and every commit was re-checked against the real data. |
-| 2:55–3:00 | The Sightline mark on the graphite background. | Sightline: what they repeat, with the rounds to prove it. |
+| 2:40–2:52 | PyCharm with the Air tab open on the agent's summary. Then `docs/judging/SELF_REVIEW.md`. | I built it in PyCharm. The Claude Agent in JetBrains Air fixed ten of the issues from the project's skeptical self-review, with a commit for each, and every commit was re-checked against the real data. |
+| 2:52–2:55 | The Sightline mark on the graphite background. | Sightline: what they repeat, with the rounds to prove it. |
 
 ## Shot notes
 

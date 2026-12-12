@@ -1,6 +1,6 @@
 # Devpost submission text
 
-Paste each section into the matching Devpost field. Numbers were read from the built store on 2026-12-12 (`ANALYSIS_VERSION` 13); re-read them if the store is rebuilt.
+Paste each section into the matching Devpost field. Numbers were read from the built store on 2026-12-12 (`ANALYSIS_VERSION` 16); re-read them if the store is rebuilt.
 
 **Project name:** Sightline
 
@@ -29,7 +29,7 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
 - **Attack.** Plant-site share for each economy (pistol, eco, half buy, full buy). A site lean is called only when its 95% lower bound beats both chance and the league's share in that economy.
 - **Round replay.** Every finding lists its rounds, and any round replays from the recorded casts, kills, plants and positions.
 - **Match sheet.** Pinned findings become one printable page for the players.
-- **Self-scout.** Pick Cloud9 and the same findings are phrased as tells an opponent could read, with what to vary.
+- **Self-scout.** Pick Cloud9 and the same findings are phrased as tells an opponent could read, each with a note to vary it.
 - **Recency.** All games, the last 10 or the last 20, in every view. The top line states the games and dates in scope.
 
 ### Two insights from the data
@@ -57,7 +57,7 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
 - **API (FastAPI)** with a versioned result cache, so a changed method never serves a stale answer.
 - **App (React + TypeScript, Vite).** The floor plans are drawn from position data rather than Riot artwork. Each repeated setup is drawn as its cast spot and aim ray, the "sightline" the product is named after.
 - **Tests.**
-  - 143 pytest tests on synthetic feeds and synthetic stores; 85% line coverage of `sightline/` and 95–100% of each analysis module.
+  - 167 pytest tests on synthetic feeds and synthetic stores; 87% line coverage of `sightline/` and 82–100% of each analysis module.
   - Invariant checks on the real store: one row per player per round, ten players per round, and others.
   - A check that fails if any licensed data file is tracked by Git.
 
@@ -95,7 +95,7 @@ What was not done in JetBrains tools: most of the original pipeline, analysis an
 
 ## Accomplishments that I'm proud of
 
-- Every number in the app opens the rounds it came from.
+- Every finding lists the rounds it was counted from, and every round opens as a replay of the recorded events.
 - The mistakes are public. `AI_SHOWCASE.md` lists thirteen errors the AI made, how each was caught and what changed.
 - A coach can bring their own GRID files (`python -m sightline build --feeds <folder>`) and self-scout their own team, so the tool keeps working after the hackathon.
 

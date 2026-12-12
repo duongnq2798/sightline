@@ -8,7 +8,7 @@ This is a factual log of how AI coding tools took part in building this project,
 |---|---|---|
 | Claude Code (Claude Opus model) in the Claude desktop app | Research of the rules and the data, data pipeline, analytics, API, frontend, docs, browser testing | Used from the start |
 | PyCharm 2026.3 (JetBrains IDE) | Interpreter set-up, the shared run configurations, the test runner with coverage; see [docs/JETBRAINS.md](docs/JETBRAINS.md) | Used from 2026-12-12 |
-| Claude Agent in JetBrains Air (inside PyCharm) | Self-review issues 3, 4, 5, 7, 14, 8, 15 and 9: code, tests and commits `2fde701`, `56ab9b7`, `6b95d9a`, `28a33fc`, `4f26ff0`, `881625d`, `7a983c7`, `731ec8b`; prompts in [docs/air/PROMPTS.md](docs/air/PROMPTS.md), log in [docs/JETBRAINS.md](docs/JETBRAINS.md) | Used from 2026-12-12; each commit reviewed afterwards by Claude Code |
+| Claude Agent in JetBrains Air (inside PyCharm) | Self-review issues 3, 4, 5, 7, 14, 8, 15, 9, 16 and 10 and the place wording: code, tests and commits `2fde701`, `56ab9b7`, `6b95d9a`, `28a33fc`, `4f26ff0`, `881625d`, `7a983c7`, `731ec8b`, `0dab0e7`, `e37acdf`, `d7ac512`; prompts in [docs/air/PROMPTS.md](docs/air/PROMPTS.md), log in [docs/JETBRAINS.md](docs/JETBRAINS.md) | Used from 2026-12-12; each commit reviewed afterwards by Claude Code |
 
 Claude's "Help improve Claude" setting (use of chats for model training) was turned off (confirmed on 2026-12-10), as the data license requires for AI tools.
 
@@ -48,7 +48,7 @@ Recorded because they show where AI output needs checking.
 
 - Unit tests for the statistics and analysis helpers, the feed parser and the store build (synthetic inputs only; `tests/feedkit.py` builds feeds in the GRID event format with invented IDs).
 - Mutation checks: new tests that pass on the first run are checked by breaking the rule they guard and watching them fail (done for the league exclusion and the holding-until-death rule).
-- Coverage measured with `coverage run --source=sightline -m pytest`: `sightline/` 79%, each analysis module 94–100% (the API is not covered).
+- Coverage measured with `coverage run --source=sightline -m pytest`: `sightline/` 87%, each analysis module 82–100%, the API 46% (re-measured 2026-12-12).
 - Invariant checks on the real store after each build (one row per player per round, ten players per round, no duplicate events).
 - Type-checked production build of the frontend on every change.
 - Every screen was opened in a real browser against the full store; findings were cross-checked by opening their rounds in the replay.
