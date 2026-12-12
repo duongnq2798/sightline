@@ -43,7 +43,7 @@ Cloud9 appears as team `79` (VCT Americas 2025) and `3429` (Cloud9 GC, Game Chan
 - `python -m sightline check` verifies these invariants on the built store.
 - 99.6% of casts have a matching supplement record with 3D position and aim (`precise = 1`).
 - VCT Americas 2025 games are flagged `low_rate` (supplement at about 1 Hz).
-- Floor plans for all 12 maps were inspected visually after outlier removal.
+- Floor plans were inspected visually after outlier removal, on the 12 maps the store had then; it now has 13, and the frame check of issue 17 covers all 13 numerically (every spawn and site inside the frame).
 
 ## License compliance
 
