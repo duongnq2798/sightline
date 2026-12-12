@@ -89,19 +89,22 @@ def economy_bucket(round_no: int, team_loadout: int | None) -> str:
 EARLY_SPLIT_S = 20.0
 
 
+def rounds_near(samples, keys, cx: float, cy: float, radius: float, lo: float = 0.0, hi: float = float("inf")) -> set:
+    """The rounds in ``keys`` with an engagement position within ``radius`` of (cx, cy) at lo <= t < hi."""
+    keys, r2 = set(keys), radius * radius
+    return {(s["game_id"], s["round_no"]) for s in samples
+            if (s["game_id"], s["round_no"]) in keys and lo <= s["t"] < hi
+            and (s["x"] - cx) ** 2 + (s["y"] - cy) ** 2 <= r2}
+
+
 def spot_presence(samples, op_keys, cx: float, cy: float, radius: float, split: float = EARLY_SPLIT_S) -> dict:
     """Of the Operator rounds ``op_keys``, how many have an engagement position within ``radius`` of (cx, cy)
     before ``split`` seconds, and how many after it. Both rates share one denominator (the Operator rounds),
     so "before" and "after" compare like with like. ``samples`` are holder engagement positions with
     ``game_id``, ``round_no``, ``t``, ``x`` and ``y``."""
     keys = set(op_keys)
-    before, after = set(), set()
-    r2 = radius * radius
-    for s in samples:
-        k = (s["game_id"], s["round_no"])
-        if k not in keys or (s["x"] - cx) ** 2 + (s["y"] - cy) ** 2 > r2:
-            continue
-        (before if s["t"] < split else after).add(k)
+    before = rounds_near(samples, keys, cx, cy, radius, hi=split)
+    after = rounds_near(samples, keys, cx, cy, radius, lo=split)
     return {"split": split, "op_rounds": len(keys),
             "before": stats.with_games(stats.rate(len(before), len(keys)).as_dict(), before, keys),
             "after": stats.with_games(stats.rate(len(after), len(keys)).as_dict(), after, keys),
@@ -210,16 +213,21 @@ def profile(scope: Scope) -> dict:
                 labels = DBSCAN(eps=450, min_samples=3).fit_predict(xy)
                 for lab in set(labels) - {-1}:
                     mem = [bs[i] for i in np.flatnonzero(labels == lab)]
-                    mr = {(m["game_id"], m["round_no"]) for m in mem}
                     pts = np.array([[m["x"], m["y"]] for m in mem])
                     c = np.median(pts, axis=0)
+                    radius = float(max(200.0, np.percentile(np.hypot(pts[:, 0] - c[0], pts[:, 1] - c[1]), 80)))
+                    # The spot's rate is over all of the side's Operator rounds (the "Rounds with an Operator"
+                    # count), not over the rounds with a position in this window: a round counts when the holder
+                    # fought inside the drawn circle in this window. In 0-20 s this is exactly the early-Operator
+                    # finding's "before" count (spot_presence), so the map and the finding agree.
+                    mr = rounds_near(bs, op_keys, float(c[0]), float(c[1]), radius, lo, hi)
                     fw = maps.forwardness(scope.map, side, float(c[0]), float(c[1]))
                     site_id, site_d = maps.nearest_site(scope.map, float(c[0]), float(c[1]))
                     clusters.append({
                         "x": float(c[0]), "y": float(c[1]),
-                        "radius": float(max(200.0, np.percentile(np.hypot(pts[:, 0] - c[0], pts[:, 1] - c[1]), 80))),
+                        "radius": radius,
                         "samples": len(mem),
-                        "rate": stats.rate(len(mr), len(b_rounds)).as_dict(),
+                        "rate": stats.with_games(stats.rate(len(mr), len(op_keys)).as_dict(), mr, op_keys),
                         "forwardness": fw, "near_site": site_id, "site_distance_cm": site_d,
                         "place": maps.place(scope.map, float(c[0]), float(c[1])),
                         "place_detail": maps.place(scope.map, float(c[0]), float(c[1]), detail=True),
@@ -237,8 +245,10 @@ def profile(scope: Scope) -> dict:
                         pr[f"{part}_evidence"] = [round_ref(sd, g, r) for g, r in ks][:MAX_EVIDENCE]
                         pr[f"{part}_evidence_total"] = len(ks)
                     c["presence"] = pr
+            # rounds: Operator rounds with any recorded position in this window (the window's coverage);
+            # op_rounds: the denominator of every spot rate, all of the side's Operator rounds.
             buckets.append({"label": label, "from": lo, "to": hi, "samples": len(bs), "rounds": len(b_rounds),
-                            "clusters": clusters})
+                            "op_rounds": len(op_keys), "clusters": clusters})
 
         # Forwardness: the team's median ranked against other teams' medians.
         fw_team = [maps.forwardness(scope.map, side, s["x"], s["y"]) for s in samples]

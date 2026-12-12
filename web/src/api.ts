@@ -68,7 +68,9 @@ export interface Setup {
 export interface SetupsResult { games: number; sides: Partial<Record<Side, { rounds: number; setups: Setup[] }>> }
 
 export interface OpCluster {
-  x: number; y: number; radius: number; samples: number; rate: Rate; forwardness: number | null
+  x: number; y: number; radius: number; samples: number
+  /** Operator rounds with a position inside the circle in this window, over all of the side's Operator rounds. */
+  rate: Rate; forwardness: number | null
   near_site: string | null; site_distance_cm: number | null; place: string; place_detail: string; players: { name: string; samples: number }[]; evidence: RoundRef[]; evidence_total: number
   /** Early (0–20 s) clusters only: Operator rounds with an engagement inside the circle before and after the split. */
   presence?: { split: number; op_rounds: number; before: Rate; after: Rate; before_evidence: RoundRef[]; after_evidence: RoundRef[]; before_evidence_total: number; after_evidence_total: number }
@@ -79,7 +81,8 @@ export interface OpSide {
   holders: { player_id: string; name: string; rounds: number; share: number; agents: Record<string, number> }[]
   possession_shifts: (RoundRef & { player: string; t: number })[]; possession_shifts_total: number
   op_rate_evidence: RoundRef[]; op_rate_evidence_total: number
-  time_buckets: { label: string; from: number; to: number; samples: number; rounds: number; clusters: OpCluster[] }[]
+  /** rounds: Operator rounds with a recorded position in the window; op_rounds: the denominator of every spot rate (all Operator rounds on the side). */
+  time_buckets: { label: string; from: number; to: number; samples: number; rounds: number; op_rounds: number; clusters: OpCluster[] }[]
   /** Team median forwardness ranked against other teams' medians; percentile is null below the league minimums. */
   aggression: {
     median: number; samples: number; league_teams: number; league_median: number | null

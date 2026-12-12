@@ -185,6 +185,11 @@ def test_operator_profile_rates_buckets_and_holding_rules(synth_store):
     pr = c["presence"]
     assert pr["op_rounds"] == 5
     assert (pr["before"]["k"], pr["after"]["k"]) == (4, 5)
+    # Issue 27: a spot's rate is over all 5 Operator rounds, not the 4 with a position in the window, and in
+    # 0-20 s it is the early finding's "before" count.
+    assert (early["op_rounds"], early["rounds"]) == (5, 4)
+    assert (c["rate"]["k"], c["rate"]["n"]) == (4, 5) == (pr["before"]["k"], pr["before"]["n"])
+    assert all(cl["rate"]["n"] == 5 for b in d["time_buckets"] for cl in b["clusters"])
     assert (d["opening_kills"], d["opening_kill_rate"]["n"]) == (1, 5)
     assert (d["round_win"]["with_op"]["k"], d["round_win"]["with_op"]["n"]) == (3, 5)
     assert (d["round_win"]["without_op"]["k"], d["round_win"]["without_op"]["n"]) == (1, 1)

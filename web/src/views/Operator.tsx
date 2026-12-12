@@ -49,6 +49,7 @@ export function Operator({ team, map, lastN, geom, onRound }: {
               <div className="card">
                 <h4>Rounds with an Operator</h4>
                 <RateBar r={d.op_rate} label="Operator rounds" />
+                <p className="muted" style={{ margin: '8px 0 0', fontSize: 12 }}>{d.op_rounds === d.op_rate.k ? `The map's spot rates count over these ${d.op_rounds} Operator rounds.` : `Bought by the end of the buy phase. With mid-round pickups, they held an Operator in ${d.op_rounds} rounds; the map's spot rates count over those ${d.op_rounds}.`}</p>
               </div>
               <div className="card">
                 <h4>By economy</h4>
@@ -114,7 +115,8 @@ export function Operator({ team, map, lastN, geom, onRound }: {
           <div className="map-toolbar" style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
             <div className="bucket-tabs" role="tablist" aria-label="Round time">
               {d?.time_buckets.map((tb, i) => (
-                <button key={tb.label} role="tab" aria-selected={bucket === i} className="chip" aria-pressed={bucket === i} onClick={() => { setBucket(i); setSel(null) }}>
+                <button key={tb.label} role="tab" aria-selected={bucket === i} className="chip" aria-pressed={bucket === i} onClick={() => { setBucket(i); setSel(null) }}
+                  title={`${tb.rounds} of ${tb.op_rounds} Operator rounds have a recorded position in ${tb.label}`} aria-label={`${tb.label}: ${tb.rounds} of ${tb.op_rounds} Operator rounds have a recorded position`}>
                   {tb.label} <span className="n">{tb.rounds}</span>
                 </button>
               ))}
@@ -132,10 +134,10 @@ export function Operator({ team, map, lastN, geom, onRound }: {
                       const [x, y] = p(c.x, c.y)
                       const active = sel === c
                       return (
-                        <g key={i} style={{ cursor: 'pointer' }} onClick={() => setSel(c)} role="button" aria-label={`Spot ${i + 1}: ${pct(c.rate.p)} of rounds`}>
+                        <g key={i} style={{ cursor: 'pointer' }} onClick={() => setSel(c)} role="button" aria-label={`Spot ${i + 1}: fought here in ${c.rate.k} of ${c.rate.n} Operator rounds on this side (${pct(c.rate.p)}), ${b.label}`}>
                           <circle cx={x} cy={y} r={Math.max(c.radius / cell, 3)} fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth={active ? 2.4 : 1.4}
                             strokeDasharray={c.rate.confidence === 'high' ? undefined : '5 4'} vectorEffect="non-scaling-stroke" />
-                          <text x={x} y={y - Math.max(c.radius / cell, 3) - 2} textAnchor="middle" style={{ font: `${Math.max(7, 260 / cell)}px var(--f-ledger)` }} fill="var(--ink)">{pct(c.rate.p)}</text>
+                          <text x={x} y={y - Math.max(c.radius / cell, 3) - 2} textAnchor="middle" style={{ font: `${Math.max(7, 260 / cell)}px var(--f-ledger)` }} fill="var(--ink)">{c.rate.k}/{c.rate.n}</text>
                         </g>
                       )
                     })}
@@ -146,9 +148,10 @@ export function Operator({ team, map, lastN, geom, onRound }: {
           </div>
           <div className="map-legend">
             <span><i className="swatch" style={{ background: sideColor(side) }} /> Operator holder position at an event</span>
-            <span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="none" stroke="var(--accent)" strokeWidth="1.6" /></svg> Repeated spot (% of OP rounds)</span>
+            <span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="none" stroke="var(--accent)" strokeWidth="1.6" /></svg> Repeated spot: Operator rounds fought there in this window, of all {d?.op_rounds ?? '–'} Operator rounds on this side</span>
             <span><svg width="10" height="10" aria-hidden="true" stroke="var(--danger)" strokeWidth="1.6"><line x1="1" y1="1" x2="9" y2="9" /><line x1="1" y1="9" x2="9" y2="1" /></svg> Died holding it</span>
           </div>
+          {b && <p className="map-caption">{b.rounds} of {b.op_rounds} Operator rounds have a recorded position in {b.label}.</p>}
           <p className="map-caption">Positions are recorded when something happens (damage, kill, ability, plant), so they show where the Operator player fights, not a continuous path.</p>
         </div>
       </section>
@@ -159,7 +162,7 @@ export function Operator({ team, map, lastN, geom, onRound }: {
             <>
               <div className="panel">
                 <h4>Spot</h4>
-                <p className="statement">{sel.players.map((p) => p.name).join(', ')} held the Operator here in {sel.rate.k} of {sel.rate.n} Operator rounds ({pct(sel.rate.p)}).</p>
+                <p className="statement">{sel.players.map((p) => p.name).join(', ')} fought here with the Operator in {b?.label} in {sel.rate.k} of the {sel.rate.n} {side === 'attacker' ? 'attack' : 'defense'} rounds in which they held an Operator ({pct(sel.rate.p)}).</p>
                 <dl className="kv">
                   <dt>How often, at worst</dt><dd><ConfGlyph c={sel.rate.confidence} /></dd>
                   <dt>Where</dt><dd>{sel.place_detail}</dd>
