@@ -158,7 +158,7 @@
   - `7dc18b8` (issue 31): Vitest 5.1.2 and `npm test`, 24 tests of `format.ts`, `RateBar` and `FindingCard` (rendered with `react-dom/server`). The tests led it to change `pct`: 199/200 now prints "99.5%" instead of "100%", above 99.9% ">99.9%", below 0.1% "<0.1%".
 - **Review outside the IDE**, by Claude Code:
   - 223 pytest tests and 24 Vitest tests passed; `npm run build` and `sightline check` passed. Coverage re-measured with `coverage run --source=sightline -m pytest`: 93% of `sightline/`, 97% of `sightline/api/app.py`, 87–100% per analysis module, as the commits say.
-  - Found a fault the new `pct` rule introduced (issue 32). The Wilson upper bound for k = n comes out of floating point as 0.9999999999999999, not 1, so the card now prints it as ">99.9%". The live API returns that value, for example for a 66/66 setup. In the 464-finding dump, 7 setups have k = n, and their statements still say "100%", because the Python `_pct` used for statement text was not changed. The Vitest cases pass 1 exactly and never meet the floating-point value.
+  - Found a fault the new `pct` rule introduced (issue 32). The Wilson upper bound for k = n comes out of floating point as 0.9999999999999999, not 1, so the card now prints a 66/66 setup as "100%" over "95% CI 94%–>99.9%", an upper bound below the rate. The live API returns that value. In the 464-finding dump, 7 setups have k = n. The Python `_pct` used for statement text was not changed, so the two printers no longer agree on values such as 199/200. The Vitest cases pass 1 exactly and never meet the floating-point value.
 
 ## Setup
 

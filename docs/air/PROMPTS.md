@@ -597,3 +597,50 @@ Then update DEVPOST.md, HANDOFF.md and docs/judging/TECHNICAL_ARCHITECTURE.md on
 Finish with the two commit hashes, one line each, the measured numbers asked for above (pytest count, frontend
 test count, app.py coverage before and after, total coverage), and anything you could not verify. Do not push.
 ```
+
+## Issue 32: the twelfth prompt, sent 2026-12-13
+
+```
+Your commits 36862da and 7dc18b8 (issues 30 and 31) were reviewed outside the IDE: 223 pytest tests and 24
+Vitest tests pass, the build and sightline check pass, and coverage reads as you reported (93% of sightline/,
+97% of sightline/api/app.py, 87-100% per analysis module). The review found one fault introduced by the new
+pct rule, now issue 32. Read its row in docs/judging/SELF_REVIEW.md first; Claude Code confirmed it on the live
+API and in the store.
+
+Read AGENTS.md again, then fix it in one commit. Same rules:
+- Before committing run python -m pytest, cd web && npm test, cd web && npm run build, and python -m sightline
+  check. All must pass.
+- Stage only the files you changed, by name. Never git add -A. Never stage .cache/, .venv/, web/dist/,
+  web/node_modules/, *.sqlite, *.zst, *.jsonl, .claude/, .impeccable/, .idea/httpRequests/, social/.
+- One-line subject, short body, then "Made with Claude Agent in JetBrains Air (PyCharm)." before trailers.
+- Bump ANALYSIS_VERSION in sightline/api/cache.py (the cached intervals change).
+- Mark the issue's row in SELF_REVIEW.md as fixed, with the date and what changed.
+- Tests use synthetic inputs only. Never claim a tool ran when it did not.
+
+Issue 32: a perfect rate's interval prints its upper bound as ">99.9%", below the rate itself.
+stats.wilson computes the bounds in floating point, so the upper bound for k = n is often 0.9999999999999999
+(for n from 1 to 2,999 it misses 1 for 943 values of n) and the lower bound for k = 0 is often about 5.6e-17
+(544 values of n). Your new pct in web/src/format.ts prints those as ">99.9%" and "<0.1%", so a 66/66 setup's
+card reads "100%" over "95% CI 94%->99.9%", an upper bound below the rate (GET
+/api/findings?team=53550&map=lotus shows hi = 0.9999999999999999). Before issue 31 it read "100%". Statement
+text is printed by findings._pct in Python, which still follows the old rule, so the two printers no longer
+agree on values such as 199/200. Your Vitest cases pass exactly 1 and 0, so they never met the floating-point
+values.
+- Make the Wilson bounds exact at the ends: the lower bound is exactly 0.0 when k = 0 and the upper bound is
+  exactly 1.0 when k = n (true of the formula, lost only to rounding). Check stats.py for any other interval
+  with the same problem (the Newcombe difference interval, median_ci) and say what you found.
+- Print percentages by one rule in both places: make findings._pct in Python follow the same rule as pct in
+  format.ts (dash for None, "<0.1%", one decimal below 1%, "99.5%" for 199/200, ">99.9%", whole percent
+  otherwise), so no statement and card can print the same value differently.
+- Tests: in pytest, wilson(0, n)[0] == 0.0 and wilson(n, n)[1] == 1.0 for every n from 1 to 3,000, and the
+  Python _pct on the same case table as format.test.ts. In Vitest, a RateBar for a 6/6 rate whose interval
+  comes from the fixed formula prints "100%". Keep the existing cases.
+- Report how many findings in a dump for Cloud9 (79, 3429) and NRG (97) on every map change their printed
+  text, and confirm their ids, k, n, p and order are unchanged.
+
+Then update DEVPOST.md, HANDOFF.md and docs/judging/TECHNICAL_ARCHITECTURE.md only where a stated fact changes
+(test counts).
+
+Finish with the commit hash, the measured numbers asked for above (pytest count, Vitest count, findings whose
+text changed), what you found in the other intervals, and anything you could not verify. Do not push.
+```
