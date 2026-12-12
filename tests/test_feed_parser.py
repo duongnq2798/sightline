@@ -27,11 +27,19 @@ def freeze_teams():
     ]
 
 
-def full_round(feed: Feed, game_id: str = "G1", no: int = 1, start: float = 100.0) -> Feed:
+def spawn_teams():
+    """Round-start positions: each side bunched at its spawn, far from where it stands at freeze end."""
+    return [
+        team("T1", "attacker", [player("a1", "jett", x=0, y=-5000), player("a2", "sova", x=150, y=-5000)]),
+        team("T2", "defender", [player("d1", "killjoy", x=0, y=5000), player("d2", "omen", x=150, y=5000)]),
+    ]
+
+
+def full_round(feed: Feed, game_id: str = "G1", no: int = 1, start: float = 100.0, spawn_state: bool = True) -> Feed:
     """One complete round. Freeze time ends at ``start + 30`` so every round-relative t is ``wall - 30``."""
     s = start
     ev = "" if game_id == "G1" else f"{game_id}:"  # event IDs are unique in GRID data, so keep them unique here
-    feed.at(s + 2).emit(F.started_round(no))
+    feed.at(s + 2).emit(F.started_round(no, game_id=game_id, teams=spawn_teams() if spawn_state else None))
     feed.at(s + 10).emit(F.ability(f"{ev}buy-{no}", "d1", "T2", "defender", "nanoswarm", (500, 600)))
     feed.at(s + 30).emit(F.freeze_end(game_id, freeze_teams()))
     feed.at(s + 35).emit(F.ability(f"{ev}precise-{no}", "a2", "T1", "attacker", "recon-bolt", (1, 2)))
@@ -84,12 +92,24 @@ def test_round_players_get_agent_primary_weapon_spawn_death_and_operator_pickup(
     rp = by_key(parsed.round_players, 3)
     assert set(rp) == {"a1", "a2", "d1", "d2"}
     # (series, game, round, player, team, side, agent, weapon, loadout, spawn_x, spawn_y, death_t, op_pickup_t)
-    assert rp["a1"][4:] == ("T1", "attacker", "jett", "operator", 4700, 0, -1000, None, 10.0)
+    # Spawn comes from the round-start state (0, -5000), not the freeze-end position (0, -1000).
+    assert rp["a1"][4:] == ("T1", "attacker", "jett", "operator", 4700, 0, -5000, None, 10.0)
+    assert rp["d2"][9:11] == (150, 5000)
     assert rp["a2"][6:8] == ("sova", "vandal")
     assert rp["a2"][11] == 20.0  # killed at wall 150 -> 20 s after the barriers dropped
     assert rp["d1"][7] == "spectre" and rp["d1"][11] == 16.0
     assert rp["d2"][7] == "classic" and rp["d2"][11] is None  # survived the round
     assert rp["d2"][12] is None  # never touched an Operator
+
+
+def test_no_round_start_state_means_no_spawn_not_the_freeze_end_position(tmp_path):
+    feed = Feed().at(0).emit(F.started_feed()).at(1).emit(F.started_game("G1"))
+    full_round(feed, spawn_state=False)
+    path = feed.at(300).emit(F.ended_game("G1")).write(tmp_path / "feed.jsonl.zst")
+    sup = write_jsonl_zst(tmp_path / "sup.jsonl.zst", [])
+    rp = by_key(parse_series(path, sup, "S", VALID).round_players, 3)
+    assert rp["a1"][9:11] == (None, None)
+    assert rp["a1"][7] == "operator"  # the rest of the freeze-end state is still read
 
 
 def test_operator_pickup_time_is_the_first_pickup_only(parsed):

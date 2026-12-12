@@ -122,3 +122,18 @@ def test_profile_reports_the_team_count_and_withholds_a_thin_percentile(synth_st
     assert ag["median"] == pytest.approx(0.5)
     assert ag["league_teams"] == 3  # T1 itself excluded
     assert ag["percentile"] is None  # fewer than 10 teams
+
+
+def test_forwardness_is_zero_at_own_spawn_and_one_at_the_enemy_spawn(synth_store):
+    from sightline.analysis import maps
+    s = synth_store
+    s.game("G0", "testmap", "T1", "OPP")
+    for r in range(1, 4):
+        s.round("G0", r, "T1", "OPP", "T1")
+        s.player("G0", r, "a", "T1", "attacker", spawn=(10000.0, 0.0))
+        s.player("G0", r, "d", "OPP", "defender", spawn=(0.0, 0.0))
+    s.finish()
+    assert maps.forwardness("testmap", "defender", 0.0, 0.0) == pytest.approx(0.0)
+    assert maps.forwardness("testmap", "defender", 3000.0, 500.0) == pytest.approx(0.3)
+    assert maps.forwardness("testmap", "attacker", 3000.0, 0.0) == pytest.approx(0.7)
+    assert maps.forwardness("testmap", "attacker", 10000.0, 0.0) == pytest.approx(0.0)

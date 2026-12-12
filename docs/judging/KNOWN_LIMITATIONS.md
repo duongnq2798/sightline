@@ -26,7 +26,7 @@ Written so a judge or coach knows exactly where to stop trusting the screen. The
 - **League references ignore the date window.** A team's attack rounds follow the chosen window; the league's plant shares, setup baselines and Operator forwardness medians use every valid game on the map.
 - **Several sites and economies are tested at once.** Each site lean uses its own 95% bound with no correction for the number of sites and economy buckets checked, so across the 159 team-maps with at least 60 attack rounds a few of the 14 leans may be chance.
 - **The early Operator spot after 0:20 counts only living holders.** A holder killed before 0:20 cannot be counted later, so the later share says where the Operator fought, not whether it rotated.
-- **Operator forwardness is a rank, not a distance.** The spawn-to-spawn axis it is measured on is built from freeze-end positions that lie closer together than the sites (self-review issue 15), so only the league percentile is meaningful.
+- **Operator forwardness is a position on the spawn-to-spawn axis, not a path.** 0 is the team's own spawn and 1 the enemy spawn, using round-start positions (fixed in self-review issue 15; on Haven the spawns are 114 m apart and the sites sit at 0.31–0.43 from the defender spawn). It is a straight-line projection, so it ignores the map's walls and routes; the league percentile is the number to compare teams by.
 - **Counters are rule-based templates**, one per utility class. They are a starting point for the coaching staff, labelled as such.
 
 ## In the product

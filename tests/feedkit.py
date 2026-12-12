@@ -98,10 +98,16 @@ class Feed:
         return {"type": "series-ended-game", "actor": {"type": "series", "id": "S"}, "target": {"type": "game", "id": game_id}}
 
     @staticmethod
-    def started_round(no: int, *, with_sequence: bool = True) -> dict:
+    def started_round(no: int, *, with_sequence: bool = True, game_id: str | None = None,
+                      teams: list[dict] | None = None) -> dict:
+        """Round start. With ``teams`` it carries the full state, whose positions are the spawn points."""
         state = {"id": f"round-{no}", "sequenceNumber": no} if with_sequence else {"id": f"round-{no}"}
-        return {"type": "game-started-round", "actor": {"type": "game", "id": "g"},
-                "target": {"type": "round", "id": f"round-{no}", "state": state}}
+        e: dict[str, Any] = {"type": "game-started-round", "actor": {"type": "game", "id": "g"},
+                             "target": {"type": "round", "id": f"round-{no}", "state": state}}
+        if teams is not None:
+            e["includesFullState"] = True
+            e["seriesState"] = series_state(game_id or "G1", teams)
+        return e
 
     @staticmethod
     def freeze_end(game_id: str, teams: list[dict], *, full_state: bool = True) -> dict:

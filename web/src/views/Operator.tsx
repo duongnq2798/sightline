@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { api, type MapGeom, type OpCluster, type Rate, type RoundRef, type Side } from '../api'
 import { ConfGlyph, Empty, ErrorBox, RateBar, Skeleton, sideColor } from '../components/bits'
 import { MapView } from '../components/MapView'
-import { ci, clock, frac, metres, pct, title, roundsShown } from '../format'
+import { ci, clock, frac, metres, pct, roundsShown, spawnAxis, title } from '../format'
 import { useAsync, type Async } from '../hooks'
 
 const ECON: [keyof import('../api').OpSide['by_economy'], string][] = [['pistol', 'Pistol'], ['eco', 'Eco'], ['half', 'Half buy'], ['full', 'Full buy']]
@@ -164,7 +164,7 @@ export function Operator({ team, map, geom, onRound }: {
                   <dt>Confidence</dt><dd><ConfGlyph c={sel.rate.confidence} /></dd>
                   <dt>Site</dt><dd>{sel.near_site ? `${sel.near_site} · ${metres(sel.site_distance_cm)}` : '–'}</dd>
                   <dt>Positions</dt><dd>{sel.samples}</dd>
-                  <dt>Forwardness</dt><dd>{sel.forwardness === null ? '–' : pct(sel.forwardness)}</dd>
+                  <dt>Forwardness</dt><dd>{spawnAxis(sel.forwardness)}</dd>
                 </dl>
               </div>
               <div className="panel">

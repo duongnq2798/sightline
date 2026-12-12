@@ -143,7 +143,10 @@ def nearest_site(map_name: str, x: float, y: float) -> tuple[str | None, float]:
 
 
 def forwardness(map_name: str, side: str, x: float, y: float) -> float | None:
-    """0 = at own spawn, 1 = at the enemy spawn, measured along the spawn-to-spawn axis."""
+    """0 = at own spawn, 1 = at the enemy spawn, measured along the spawn-to-spawn axis.
+
+    Spawns are the median round-start positions (``spawns``). Values can fall slightly outside 0-1 for
+    positions behind a spawn or off the axis."""
     sp = spawns(map_name)
     if "attacker" not in sp or "defender" not in sp:
         return None

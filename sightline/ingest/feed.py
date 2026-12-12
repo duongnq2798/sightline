@@ -46,6 +46,9 @@ class _Round:
     sides: dict[str, str] = field(default_factory=dict)  # team_id -> attacker/defender
     loadout: dict[str, int] = field(default_factory=dict)  # team_id -> loadout value at t0
     players: dict[str, dict] = field(default_factory=dict)  # player_id -> info
+    # player_id -> (x, y) in the full state at round start, before anyone moves: the spawn point. The
+    # freeze-end position is not a spawn: defenders walk to their sites during the buy phase.
+    start_pos: dict[str, tuple[float, float]] = field(default_factory=dict)
     winner: str | None = None
     win_type: str | None = None
     plant: tuple[float, float, float, str] | None = None  # x, y, t, planter
@@ -243,6 +246,12 @@ def parse_series(
                     except ValueError:
                         no = None
                 rnd = _Round(no=no) if no is not None else None
+                g = _find_game(e.get("seriesState"), game_id) if (rnd and e.get("includesFullState")) else None
+                for team in (g or {}).get("teams") or []:
+                    for pl in team.get("players") or []:
+                        pos = pl.get("position") or {}
+                        if pl.get("id") and pos.get("x") is not None and pos.get("y") is not None:
+                            rnd.start_pos[pl["id"]] = (pos["x"], pos["y"])
                 continue
 
             if not in_scope() or rnd is None:
@@ -266,11 +275,11 @@ def parse_series(
                             items = [it.get("id") for it in ((pl.get("inventory") or {}).get("items") or [])]
                             lv = int(pl.get("loadoutValue") or 0)
                             total += lv
-                            pos = pl.get("position") or {}
+                            spawn = rnd.start_pos.get(pid, (None, None))
                             rnd.players[pid] = {
                                 "team": tid, "side": team.get("side"), "agent": agents.get(pid),
                                 "weapon": primary_weapon(items), "loadout": lv,
-                                "spawn_x": pos.get("x"), "spawn_y": pos.get("y"),
+                                "spawn_x": spawn[0], "spawn_y": spawn[1],
                             }
                         rnd.loadout[tid] = total
                     snapshot_players(g, env_ms, "freeze_end")

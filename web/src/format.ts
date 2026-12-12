@@ -16,6 +16,14 @@ export function clock(t: number | null | undefined): string {
 export const roundsShown = (shown: number, total?: number | null, noun = 'rounds') =>
   total !== undefined && total !== null && total > shown ? `showing ${shown} of ${total} ${noun}` : `${shown} ${noun}`
 
+/** Forwardness on its stated scale: 0 = the team's own spawn, 1 = the enemy spawn (round-start positions). */
+export function spawnAxis(v: number | null | undefined): string {
+  if (v === null || v === undefined) return '–'
+  if (v < 0) return 'behind their own spawn'
+  if (v > 1) return 'past the enemy spawn'
+  return `${Math.round(v * 100)}% of the way from their spawn to the enemy spawn`
+}
+
 export const ci = (r: Rate) => `${pct(r.lo)}–${pct(r.hi)}`
 export const frac = (r: Rate) => `${r.k}/${r.n}`
 export const metres = (cm: number | null | undefined) => (cm === null || cm === undefined ? '–' : `${Math.round(cm / 100)} m`)
