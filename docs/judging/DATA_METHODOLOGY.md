@@ -31,7 +31,7 @@ Cloud9 appears as team `79` (VCT Americas 2025) and `3429` (Cloud9 GC, Game Chan
 | Caster position and aim | ability supplement | joined by event ID; falls back to the event's 2D position (no aim) when missing |
 | Spawn positions | player positions in the full state at `game-started-round` | median per map and side (the freeze-end positions are not used: defenders are already on their sites by then) |
 | Plant sites | plant positions | DBSCAN; internal ids S1…Sn; display letter from the nearest published "Site" callout within 25 m, if unique |
-| Place words | a position and the callout table | nearest callout within 10 m ("at A Lobby"), else "N m from B site" |
+| Place words | a position and the callout table | nearest callout within 10 m ("at A Lobby"), else "N m from B site"; statements add the nearest site's distance when a site is within 25 m of a non-site callout ("at A Sewer (14 m from B site)") |
 | Floor plan | all recorded positions on the map | 2D histogram, outlier regions removed, blurred occupancy; no game artwork. Drawn in the game minimap's orientation (world +y to the right, world +x up), and every overlay uses the same projection |
 | Utility class | ability ID | hand-written catalogue (`sightline/catalog/abilities.py`); unknown IDs fall back to "other" |
 

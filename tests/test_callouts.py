@@ -109,3 +109,37 @@ def test_committed_table_holds_names_and_coordinates_only():
     assert len(doc["maps"]) == 13
     for rows in doc["maps"].values():
         assert rows and all(set(r) == {"super_region", "region", "x", "y"} for r in rows)
+
+
+DETAIL_CALLS = PLACE_CALLS + [_call("B", "Back", 10000.0, 1500.0)]  # 15 m from the B plant cluster
+
+
+@pytest.mark.parametrize("x,y,short,full", [
+    # Named after a non-site callout with a site 17 m away: the statement adds the distance.
+    (10000.0, 1700.0, "at B Back", "at B Back (17 m from B site)"),
+    # Named after a callout with no site within 25 m (A site is 35 m away): unchanged.
+    (300.0, 3500.0, "at A Lobby", "at A Lobby"),
+    # On a site, and far from every callout: unchanged.
+    (9500.0, 300.0, "on B site", "on B site"),
+    (0.0, -4200.0, "42 m from A site", "42 m from A site"),
+])
+def test_detail_adds_the_site_distance_only_when_the_callout_name_could_mislead(synth_store, monkeypatch, x, y, short, full):
+    _plant_store(synth_store, DETAIL_CALLS, monkeypatch)
+    synth_store.finish()
+    assert maps.place(MAP, x, y) == short
+    assert maps.place(MAP, x, y, detail=True) == full
+
+
+def test_title_keeps_the_callout_and_the_statement_adds_the_site(synth_store, monkeypatch):
+    monkeypatch.setattr(cat, "ABILITIES", {**cat.ABILITIES, "test-placed": ("testagent", "Test Placed", "placeable")})
+    _plant_store(synth_store, DETAIL_CALLS, monkeypatch)
+    s = synth_store
+    for r in range(1, 8):
+        s.player("G1", r, "p1", "OPP", "defender", agent="testagent")
+        s.cast("G1", r, "p1", "OPP", "defender", "test-placed", -10.0, 10000.0 + r, 1700.0)
+    s.finish()
+    (f,) = [f for f in findings.findings("OPP", MAP) if f["kind"] == "utility_setup"]
+    assert f["title"] == "Test Placed at B Back"
+    assert "places Test Placed at B Back (17 m from B site) in 7/7" in f["statement"]
+    assert "at B Back (17 m from B site)" in f["counter"]
+    assert f["rate"]["k"] == 7 and f["rate"]["n"] == 7

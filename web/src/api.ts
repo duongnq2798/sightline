@@ -58,6 +58,8 @@ export interface Setup {
   near_site: string | null; site_distance_cm: number | null
   /** Place words: nearest callout within 10 m ("at A Lobby", "on B site"), else "N m from B site". */
   place: string
+  /** place plus the nearest site's distance when a site is within 25 m of a non-site callout: "at A Sewer (14 m from B site)". */
+  place_detail: string
   outcome: { diff: number | null; lo: number | null; hi: number | null; n_with: number; n_without: number; reportable: boolean; win_with?: number; win_without?: number }
   points: SetupPoint[]; evidence: RoundRef[]; evidence_total: number
   baseline?: Rate; lift?: number | null
@@ -66,7 +68,7 @@ export interface SetupsResult { games: number; sides: Partial<Record<Side, { rou
 
 export interface OpCluster {
   x: number; y: number; radius: number; samples: number; rate: Rate; forwardness: number | null
-  near_site: string | null; site_distance_cm: number | null; place: string; players: { name: string; samples: number }[]; evidence: RoundRef[]; evidence_total: number
+  near_site: string | null; site_distance_cm: number | null; place: string; place_detail: string; players: { name: string; samples: number }[]; evidence: RoundRef[]; evidence_total: number
   /** Early (0–20 s) clusters only: Operator rounds with an engagement inside the circle before and after the split. */
   presence?: { split: number; op_rounds: number; before: Rate; after: Rate; before_evidence: RoundRef[]; after_evidence: RoundRef[]; before_evidence_total: number; after_evidence_total: number }
 }

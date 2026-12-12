@@ -162,7 +162,7 @@ export function Operator({ team, map, lastN, geom, onRound }: {
                 <p className="statement">{sel.players.map((p) => p.name).join(', ')} held the Operator here in {sel.rate.k} of {sel.rate.n} Operator rounds ({pct(sel.rate.p)}).</p>
                 <dl className="kv">
                   <dt>Confidence</dt><dd><ConfGlyph c={sel.rate.confidence} /></dd>
-                  <dt>Where</dt><dd>{sel.place}</dd>
+                  <dt>Where</dt><dd>{sel.place_detail}</dd>
                   <dt>Positions</dt><dd>{sel.samples}</dd>
                   <dt>Forwardness</dt><dd>{spawnAxis(sel.forwardness)}</dd>
                 </dl>

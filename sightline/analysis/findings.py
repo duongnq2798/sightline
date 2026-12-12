@@ -91,16 +91,17 @@ def _setup_findings(team_id: str, map_name: str, classes: tuple[str, ...], since
                 continue
             who = s["players"][0]["name"] if s["players"] else "their player"
             agent = (s["agent"] or "").title()
-            where = _where(s["near_site"], s["site_distance_cm"], s.get("place"))
+            where = _where(s["near_site"], s["site_distance_cm"], s.get("place"))  # titles: short
+            where_full = _where(s["near_site"], s["site_distance_cm"], s.get("place_detail") or s.get("place"))
             time = _clock(s["timing"]["median"])
             denom = f"{SIDE_LABEL[side]} rounds on {agent}" if s["rate_agent"] else f"{SIDE_LABEL[side]} rounds"
             if s["class"] == "thrown":
-                stmt = (f"{who} ({agent}) throws {s['ability_name']} from the same spot {where} in {r['k']}/{r['n']} {denom} "
+                stmt = (f"{who} ({agent}) throws {s['ability_name']} from the same spot {where_full} in {r['k']}/{r['n']} {denom} "
                         f"({_pct(r['p'])}), {time}, with near-identical aim.")
             elif s["class"] == "placeable":
-                stmt = f"{who} ({agent}) places {s['ability_name']} {where} in {r['k']}/{r['n']} {denom} ({_pct(r['p'])}), usually set {time}."
+                stmt = f"{who} ({agent}) places {s['ability_name']} {where_full} in {r['k']}/{r['n']} {denom} ({_pct(r['p'])}), usually set {time}."
             else:
-                stmt = (f"{who} ({agent}) uses {s['ability_name']} from the same spot {where} in {r['k']}/{r['n']} {denom} "
+                stmt = (f"{who} ({agent}) uses {s['ability_name']} from the same spot {where_full} in {r['k']}/{r['n']} {denom} "
                         f"({_pct(r['p'])}), {time}, with near-identical aim.")
             lift = s.get("lift")
             base = s.get("baseline")
@@ -116,7 +117,7 @@ def _setup_findings(team_id: str, map_name: str, classes: tuple[str, ...], since
             if s["class"] == "placeable" and side == "attacker":
                 stmt = stmt.replace(f"places {s['ability_name']}", f"covers the flank with {s['ability_name']}")
             counter = (COUNTERS_FLANK if (s["class"] == "placeable" and side == "attacker") else COUNTERS.get(s["class"], COUNTERS["stall"])).format(
-                ability=s["ability_name"], where=where, time=time, r=f"{s['aim']['consistency']:.2f}")
+                ability=s["ability_name"], where=where_full, time=time, r=f"{s['aim']['consistency']:.2f}")
             score = r["lo"] * _distinctiveness(lift, base) + (0.05 if s["class"] in cat.DEVICE_CLASSES else 0)
             out.append({
                 "id": f"setup:{s['id']}", "kind": "utility_setup", "class": s["class"], "side": side,
@@ -146,7 +147,8 @@ def early_operator_finding(side: str, s: dict, self_scout: bool) -> dict | None:
     if before["k"] < 3 or before["confidence"] not in ("high", "medium"):
         return None
     n, side_l, split = pr["op_rounds"], SIDE_LABEL[side], f"{int(pr['split'] // 60)}:{int(pr['split'] % 60):02d}"
-    where = _where(c["near_site"], c["site_distance_cm"], c.get("place"))
+    where = _where(c["near_site"], c["site_distance_cm"], c.get("place"))  # title: short
+    where_full = _where(c["near_site"], c["site_distance_cm"], c.get("place_detail") or c.get("place"))
     aggr = s.get("aggression")
     style = ""
     if aggr and aggr.get("percentile") is not None:
@@ -156,9 +158,9 @@ def early_operator_finding(side: str, s: dict, self_scout: bool) -> dict | None:
         elif aggr["forward_of_team"] >= 70:
             style = f" Their median Operator position is further back than {round(aggr['forward_of_team'])}% of {teams}."
     stmt = (f"In {before['k']} of the {n} {side_l} rounds in which they held an Operator, bought or picked up "
-            f"({_pct(before['p'])}), it fought {where} before {split}. "
+            f"({_pct(before['p'])}), it fought {where_full} before {split}. "
             f"After {split} it fought there in {after['k']} of the same {n} rounds ({_pct(after['p'])}).{style}")
-    counter = f"Respect the Operator {where} before {split}: clear it with flash, smoke or a drone before contact."
+    counter = f"Respect the Operator {where_full} before {split}: clear it with flash, smoke or a drone before contact."
     if after["hi"] < before["lo"]:
         counter += f" Contact there after {split} met it in only {after['k']} of {n} of their Operator rounds."
     return {

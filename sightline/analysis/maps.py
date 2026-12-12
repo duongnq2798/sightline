@@ -197,21 +197,31 @@ def nearest_site(map_name: str, x: float, y: float) -> tuple[str | None, float]:
 
 CALLOUT_RADIUS_CM = 1000  # name a position after a callout only within 10 m of the callout's published point
 ON_SITE_CM = 900  # within 9 m of a plant cluster's centre counts as on the site
+# A spot named after a non-site callout also states its distance to the nearest site when that site is within
+# 25 m: that close, the site's label sits beside the spot on the map, and a callout point (a region centre,
+# 11-19 m from its neighbours) can belong to the region next to the site, so the name alone could mislead.
+SITE_CONTEXT_CM = 2500
 
 
-def place(map_name: str, x: float, y: float) -> str:
+def place(map_name: str, x: float, y: float, detail: bool = False) -> str:
     """Place words for a position, for finding text: "at A Lobby", "on B site", "at attacker spawn",
     falling back to "42 m from B site" (nearest plant cluster) when no callout is within ``CALLOUT_RADIUS_CM``.
 
     Published callout points are region centres about 11–19 m apart (median nearest neighbour per map), so
     10 m keeps the name to the region a position is most likely in; further out the distance to a site is
-    more honest than a guess."""
+    more honest than a guess.
+
+    ``detail=True`` (finding statements; titles stay short) adds the nearest site's distance to a non-site
+    callout name when that site is within ``SITE_CONTEXT_CM``: "at A Sewer (14 m from B site)"."""
     calls = callouts.for_map(map_name)
     best = min(calls, key=lambda c: math.hypot(c["x"] - x, c["y"] - y), default=None)
     sid, d = nearest_site(map_name, x, y)
     if best is not None and math.hypot(best["x"] - x, best["y"] - y) <= CALLOUT_RADIUS_CM:
         if best["region"] != "Site":
-            return f"at {callouts.name(best)}"
+            words = f"at {callouts.name(best)}"
+            if detail and sid is not None and d <= SITE_CONTEXT_CM:
+                words += f" ({round(d / 100)} m from {site_phrase(map_name, sid)})"
+            return words
         # "on B site" only when the plant cluster there carries the same letter, so text and map agree.
         if sid is not None and site_label(map_name, sid) == best["super_region"]:
             return f"on {callouts.name(best)}"
