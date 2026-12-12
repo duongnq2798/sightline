@@ -94,7 +94,7 @@ export function EvidencePanel({ f, onRound, selfScout }: { f: Finding; onRound: 
         <dl className="kv">
           <dt>Observed</dt><dd>{f.rate.k} of {f.rate.n} rounds</dd>
           <dt>Rate</dt><dd>{pct(f.rate.p)} (95% CI {pct(f.rate.lo)}–{pct(f.rate.hi)})</dd>
-          <dt>Confidence</dt><dd><ConfGlyph c={f.rate.confidence} /></dd>
+          <dt>How often, at worst</dt><dd><ConfGlyph c={f.rate.confidence} /></dd>
           {f.baseline && f.baseline.n > 0 && <><dt>League</dt><dd>{pct(f.baseline.p)} ({f.baseline.k}/{f.baseline.n})</dd></>}
           {s && <><dt>Ability</dt><dd>{s.ability_name} · {title(f.agent)}</dd></>}
           {s && <><dt>Aim spread</dt><dd>R = {s.aim.consistency.toFixed(2)} {s.aim.consistency > 0.9 ? '(fixed lineup)' : ''}</dd></>}

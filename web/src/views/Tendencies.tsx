@@ -47,7 +47,7 @@ export function Tendencies({ findings, geom, pinned, togglePin, onRound, selfSco
           {!!findings.error && <ErrorBox error={findings.error} onRetry={findings.reload} />}
           {findings.data && list.length === 0 && (
             <Empty title="No tendency clears the evidence bar">
-              Sightline only shows patterns seen in at least 4 rounds with medium or high confidence. Try another map, both sides, or a team with more games on {mapName}.
+              Sightline only shows patterns seen in at least 4 rounds and, even at the low end of the 95% interval, in at least a quarter of them. Try another map, both sides, or a team with more games on {mapName}.
             </Empty>
           )}
           {list.map((f) => (
@@ -76,7 +76,7 @@ export function Tendencies({ findings, geom, pinned, togglePin, onRound, selfSco
             <span><i className="swatch" style={{ background: 'var(--atk)' }} /> Attack casts</span>
             <span><i className="swatch" style={{ background: 'var(--def)' }} /> Defense casts</span>
             <span><svg width="22" height="8" aria-hidden="true"><line x1="1" y1="4" x2="21" y2="4" stroke="var(--accent)" strokeWidth="2" /></svg> Mean aim (sightline)</span>
-            <span><svg width="22" height="8" aria-hidden="true"><line x1="1" y1="4" x2="21" y2="4" stroke="var(--ink-2)" strokeWidth="2" strokeDasharray="5 4" /></svg> Medium confidence</span>
+            <span><svg width="22" height="8" aria-hidden="true"><line x1="1" y1="4" x2="21" y2="4" stroke="var(--ink-2)" strokeWidth="2" strokeDasharray="5 4" /></svg> Dashed ring: not in most rounds</span>
           </div>
           {geom.data && (
             <p className="map-caption">

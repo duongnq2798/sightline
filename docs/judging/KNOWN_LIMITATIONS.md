@@ -19,6 +19,7 @@ Written so a judge or coach knows exactly where to stop trusting the screen. The
 ## In the method
 
 - **Sample sizes are small per team and map.** A team may have 3–11 games on a map. Intervals are wide and shown; patterns under 6 rounds are never ranked.
+- **The label next to a rate says how often, not how sure.** "Most rounds", "Often" and "Sometimes" come from the low end of the 95% interval (at least 50%, at least 25%, below that), so a precisely measured 24 of 76 reads "Sometimes". How sure the estimate is shows in the interval itself.
 - **Associations, not causes.** Win-rate differences with and without a setup or an Operator reflect economy, opponent and map comfort as much as the setup.
 - **Teams change.** Rosters, patches and agent pools move. Every finding lists its rounds with dates; the date range is in the top line.
 - **League baseline covers this dataset only:** VCT Americas, Masters and Game Changers series in the hackathon release, not every VALORANT match.

@@ -37,20 +37,20 @@ A scope is one team, one map, optionally one side and a date window (`scope.py`)
 - **Lean**: a bucket leans to a site only when the team planted at least 6 times in that bucket and the Wilson 95% lower bound of its share is above both chance (1/k, k = number of sites) and the league's share for that site in the same bucket (other teams' plants, at least 20). Findings state both references. There is no pooled "all rounds" bucket.
 - **Predictability** = 1 − H / log₂(k), where H is the Shannon entropy of site choice and k the number of sites. 0 = perfectly spread, 1 = always the same site.
 
-## 5. Uncertainty and confidence (`stats.py`)
+## 5. Uncertainty and the frequency label (`stats.py`)
 
-Every rate is reported as *k of n* with a **Wilson score 95% interval**, which stays honest at small n and near 0 or 1. The confidence label comes from the interval, not from the point estimate:
+Every rate is reported as *k of n* with a **Wilson score 95% interval**, which stays honest at small n and near 0 or 1. The uncertainty itself is the interval. Each rate also carries a **frequency label**: how often the habit happens *at worst*, read from the interval's lower bound rather than the point estimate. It is not a measure of certainty: a precise 24 of 76 (lower bound 22%) reads "Sometimes". The internal keys are `high`, `medium`, `low` and `insufficient`.
 
-| Label | Rule | Shown as |
-|---|---|---|
-| Too few rounds | n < 6 | dashed circle; never ranked as a finding |
-| Low | lower bound < 0.25 | ○ |
-| Medium | lower bound ≥ 0.25 | ◐ |
-| High | lower bound ≥ 0.5 | ● |
+| Label shown | Key | Rule | Glyph |
+|---|---|---|---|
+| Too few rounds | insufficient | n < 6 | dashed circle; never ranked as a finding |
+| Sometimes | low | lower bound < 0.25 | ○ |
+| Often | medium | lower bound ≥ 0.25 | ◐ |
+| Most rounds | high | lower bound ≥ 0.5 | ● |
 
 ## 6. From statistics to findings (`findings.py`)
 
-Setup, early-Operator and attack findings are emitted only if they clear the evidence bar: at least 4 rounds and medium or high confidence. The Operator-usage summary is shown whenever the team held an Operator in at least 4 rounds of a side, whatever its confidence, because it states a rate rather than a habit. Its text is a fixed template filled with the numbers above; no language model writes or edits it. Counters are rule-based per utility class and are labelled "Rule-based suggestion. Validate in scrims."
+Setup, early-Operator and attack findings are emitted only if they clear the evidence bar: at least 4 rounds and a frequency label of Often or Most rounds (lower bound at least 25%). The Operator-usage summary is shown whenever the team held an Operator in at least 4 rounds of a side, whatever its label, because it states a rate rather than a habit. Its text is a fixed template filled with the numbers above; no language model writes or edits it. Counters are rule-based per utility class and are labelled "Rule-based suggestion. Validate in scrims."
 
 **Ranking** rewards what a scout can act on:
 

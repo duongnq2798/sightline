@@ -30,8 +30,17 @@ export const ci = (r: Rate) => `${pct(r.lo)}–${pct(r.hi)}`
 export const frac = (r: Rate) => `${r.k}/${r.n}`
 export const metres = (cm: number | null | undefined) => (cm === null || cm === undefined ? '–' : `${Math.round(cm / 100)} m`)
 
+/** How often the habit happens, at worst: from the low end of the Wilson 95% interval (stats.confidence_label).
+ *  The API keys (high/medium/low/insufficient) stay; only the words a reader sees say what they measure. */
 export const CONF_LABEL: Record<string, string> = {
-  high: 'High confidence', medium: 'Medium confidence', low: 'Low confidence', insufficient: 'Too few rounds',
+  high: 'Most rounds', medium: 'Often', low: 'Sometimes', insufficient: 'Too few rounds',
+}
+
+export const CONF_HINT: Record<string, string> = {
+  high: 'In at least half of the rounds, even at the low end of the 95% interval',
+  medium: 'In at least a quarter of the rounds, even at the low end of the 95% interval',
+  low: 'The low end of the 95% interval is under a quarter of the rounds',
+  insufficient: 'Fewer than 6 rounds: shown, never ranked',
 }
 
 /** A time range in the round: "buy −15s to −6s", "0:04–0:12", or "buy −3s to 0:05". */

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { Confidence, Rate, Side } from '../api'
-import { CONF_LABEL, ci, frac, pct, sideShort } from '../format'
+import { CONF_HINT, CONF_LABEL, ci, frac, pct, sideShort } from '../format'
 
 export const sideColor = (s: Side | null | undefined) => (s === 'attacker' ? 'var(--atk)' : 'var(--def)')
 
@@ -8,11 +8,12 @@ export function SideTag({ side }: { side: Side }) {
   return <span className={`side-tag ${side}`}>{sideShort(side)}</span>
 }
 
-/** Confidence is shape + label, never colour alone: ● high, ◐ medium, ○ low, ◌ too few rounds. */
+/** How often, at worst (low end of the 95% interval), as shape + label, never colour alone:
+ *  ● most rounds, ◐ often, ○ sometimes, ◌ too few rounds. */
 export function ConfGlyph({ c, withLabel = true }: { c: Confidence; withLabel?: boolean }) {
   const r = 5
   return (
-    <span className="conf" title={CONF_LABEL[c]}>
+    <span className="conf" title={CONF_HINT[c]}>
       <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
         {c === 'high' && <circle cx="6" cy="6" r={r} fill="var(--ink)" />}
         {c === 'medium' && (<><circle cx="6" cy="6" r={r} fill="none" stroke="var(--ink)" strokeWidth="1.4" /><path d="M6 1 A5 5 0 0 1 6 11 Z" fill="var(--ink)" /></>)}

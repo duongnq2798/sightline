@@ -90,7 +90,7 @@ export function MapView({ geom, children, showSites = true, showSpawns = true, l
   )
 }
 
-/** An aim ray: the product's mark. Solid = high confidence, dashed = medium, hollow end = low.
+/** An aim ray: the product's mark. Solid = near-identical aim (R > 0.85), dashed = R > 0.6, dotted = looser.
  *  Start and end are world points (start + direction × length in cm), each put through the map projection,
  *  so the ray turns with the map instead of reusing a screen angle. */
 export function Sightline({ p, wx, wy, dx, dy, lengthCm, color, confidence = 'high', width = 2 }: {

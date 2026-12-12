@@ -22,7 +22,7 @@ Scouting Cloud9 itself switches to **self-scout** mode: the same findings, phras
 ## Trust model
 
 - **No invented data.** Every statement is a fixed template filled with counts from the GRID feed. There is no language model in the analysis path.
-- **Uncertainty is always shown.** Rates carry Wilson 95% intervals and a confidence glyph (● high, ◐ medium, ○ low). Patterns from fewer than 6 rounds are never ranked.
+- **Uncertainty is always shown.** Rates carry Wilson 95% intervals and a frequency glyph read from the interval's low end (● most rounds, ◐ often, ○ sometimes). Patterns from fewer than 6 rounds are never ranked.
 - **Habit vs. map standard.** Each utility finding is compared to what other teams do in comparable rounds. Habits the whole league shares are labelled *Map-standard* and ranked down; habits that are 2× the league or more are labelled *Team-specific*.
 - **Correlation is labelled as correlation.** Win-rate differences come with their interval and a note.
 - **Limits are one click away.** "What it can't see →" in the top line lists them; see also [KNOWN_LIMITATIONS](docs/judging/KNOWN_LIMITATIONS.md).
