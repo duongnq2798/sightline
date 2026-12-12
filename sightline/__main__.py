@@ -55,12 +55,34 @@ def main(argv: list[str] | None = None) -> None:
             db.close()
         try:
             staged = subprocess.run(["git", "ls-files"], capture_output=True, text=True, cwd=config.PROJECT_ROOT).stdout.splitlines()
-            bad = [f for f in staged if f.endswith((".zst", ".jsonl", ".sqlite", ".parquet", ".duckdb")) or "stl-hackathon-2026-grid-starter" in f]
+            bad = licensed_paths(staged)
             print(f"git      : {'OK, no licensed data tracked' if not bad else 'DATA FILES TRACKED: ' + ', '.join(bad)}")
             ok = ok and not bad
         except FileNotFoundError:
             print("git      : not available")
         sys.exit(0 if ok else 1)
+
+
+# Tracked paths that would redistribute the licensed data or something derived from it (AGENTS.md).
+DATA_SUFFIXES = (".zst", ".jsonl", ".sqlite", ".parquet", ".duckdb")
+DATA_DIRS = (
+    ".cache/",                   # the analysis store and the result cache
+    ".idea/httpRequests/",       # PyCharm HTTP Client response logs: API output
+    "video/public/captures/",    # app captures showing counted rounds
+    "video/public/audio/",
+    "video/out/",
+)
+DATA_REPO = "stl-hackathon-2026-grid-starter"
+
+
+def licensed_paths(files: list[str]) -> list[str]:
+    """The git-tracked paths in ``files`` that hold licensed data or output derived from it."""
+    bad = []
+    for f in files:
+        p = f.replace("\\", "/")
+        if p.endswith(DATA_SUFFIXES) or p.startswith(DATA_DIRS) or DATA_REPO in p:
+            bad.append(f)
+    return bad
 
 
 def warm(n_opponents: int) -> None:
