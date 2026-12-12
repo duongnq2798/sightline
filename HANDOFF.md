@@ -73,7 +73,7 @@ Last updated 2026-12-12. Read this first when picking the project up in a new se
 
    After the analysis changes, bump `ANALYSIS_VERSION` in `sightline/api/cache.py`.
 2. Keep recording each Air session in `docs/JETBRAINS.md` and `docs/air/PROMPTS.md`, and each statistical bug caught by review in `AI_SHOWCASE.md`.
-3. ~~Demo video script and Devpost text~~ drafted 2026-12-12 in `docs/submission/`. The owner records the video and fills in the repo and YouTube links.
+3. ~~Demo video script and Devpost text~~ drafted 2026-12-12 in `docs/submission/`. The video itself was built on 2026-12-12 from [`video/`](video/): captures of the real app, ElevenLabs voice (Eric, `eleven_v3`) and Eleven Music, composed in Remotion, 2:40. The captures, audio and MP4 are git-ignored because they show GRID-derived numbers or are generated media; rebuild them with `npm run capture`, `python scripts/tts.py <key file>`, `python scripts/music.py <key file>`, `node scripts/timeline.mjs` and `npm run render` in `video/` (the store must be built and `sightline serve` running). The owner uploads it to YouTube and fills in the YouTube link in `DEVPOST.md`.
 4. The repo was made public on 2026-12-12 at the owner's request; GitHub detects the MIT licence. Push and submit on Devpost **only when the owner asks**.
 5. Re-score the table at the top of `docs/judging/SELF_REVIEW.md`: it still says Stage 1 "Fails today".
 

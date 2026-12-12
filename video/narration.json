@@ -1,0 +1,52 @@
+{
+  "voice": "Eric - Smooth, Trustworthy (cjVigY5qzO86Huf0OWal)",
+  "model": "eleven_v3",
+  "note": "Every number below was read from the built store on 2026-12-12 (ANALYSIS_VERSION 21). 'say' is the text sent to the voice when a name needs a spelling it can pronounce; captions use 'text'.",
+  "scenes": [
+    {
+      "id": "hook",
+      "text": "It's Monday night. On Thursday, your team plays NRG. You could spend three nights scrubbing VODs, hoping to catch what they repeat. Or you could ask the data."
+    },
+    {
+      "id": "intro",
+      "text": "This is Sightline. It reads official GRID match data, 856 series and 42,556 rounds, and counts what a team does again and again. No AI guesswork: every sentence is filled with counted rounds, and every rate carries its interval."
+    },
+    {
+      "id": "haven",
+      "text": "Pick NRG, then Haven. The board ranks their habits by evidence. At the top: s0m's Viper throws Toxic Screen from the same spot, right by B site, in 30 of 41 defense rounds, across three games. Other teams' Vipers? About five percent. That gap is why it ranks first.",
+      "say": "Pick NRG, then Haven. The board ranks their habits by evidence. At the top: Som's Viper throws Toxic Screen from the same spot, right by B site, in 30 of 41 defense rounds, across three games. Other teams' Vipers? About five percent. That gap is why it ranks first."
+    },
+    {
+      "id": "evidence",
+      "text": "Don't take my word for it. Every finding lists its rounds, and each round replays from the recorded events. There's the wall, going up in the buy phase."
+    },
+    {
+      "id": "honest",
+      "text": "Sightline also says what it can't promise. NRG actually won fewer of those rounds, 63 percent against 82, but the interval is wide, so that's a correlation, not proof. Then it suggests a counter, and you pin it to your match sheet."
+    },
+    {
+      "id": "operator",
+      "text": "Operator players get the same treatment. On Ascent, NRG's Operator plays further forward than 97 percent of 67 teams. The counter: bait it early, or flash it before first contact."
+    },
+    {
+      "id": "selfscout",
+      "text": "Now flip the lens. Pick Cloud9, and Sightline becomes a self-scout. On Lotus attack, Xeppaa's Shear watches the flank by spawn in 50 of 79 rounds, where other teams sit at four percent. That's a tell an opponent could read, and Sightline flags it first."
+    },
+    {
+      "id": "matchday",
+      "text": "Rosters change, so every view can be cut to the last ten games. On match day, your pinned findings become one printable page for the players, each call with its evidence."
+    },
+    {
+      "id": "anyteam",
+      "text": "And it doesn't stop at this hackathon. Any team can build Sightline from their own GRID files. It runs on your machine, and the data never leaves it."
+    },
+    {
+      "id": "jetbrains",
+      "text": "I built it in PyCharm. Working inside JetBrains Air, the Claude Agent fixed sixteen issues from skeptical reviews, one commit each, and every commit was checked against the real data."
+    },
+    {
+      "id": "close",
+      "text": "Sightline. What they repeat, with the rounds to prove it."
+    }
+  ]
+}

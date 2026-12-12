@@ -116,12 +116,12 @@ Ranking by how *often* a team does something is not enough. The useful question 
 
 ## Built with
 
-python, fastapi, sqlite, numpy, scikit-learn, react, typescript, vite, pycharm, jetbrains-air, claude
+python, fastapi, sqlite, numpy, scikit-learn, react, typescript, vite, pycharm, jetbrains-air, claude; demo video: remotion, playwright, elevenlabs (voice and music)
 
 ## Try it
 
 The GRID licence does not allow hosting the data or anything derived from it, so judges run Sightline locally against the official data repository. The steps are in the README (about 10 minutes to build the store on 8 cores, 5 GB of disk).
 
-- Repository: <add the public GitHub URL>
+- Repository: https://github.com/duongnq2798/sightline
 - Demo video: <add the YouTube URL>
 - AI workflow story (bonus): `AI_SHOWCASE.md` in the repository

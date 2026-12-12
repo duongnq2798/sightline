@@ -41,3 +41,8 @@ web/.impeccable/
 *.stackdump
 .coverage
 htmlcov/
+
+# Demo video: captures and audio show GRID-derived numbers or are generated media; render output
+video/public/captures/
+video/public/audio/
+video/out/

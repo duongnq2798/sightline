@@ -1,44 +1,41 @@
 # Demo video script (under 3:00)
 
 Rules this follows (from `docs/competition/SUBMISSION_REQUIREMENTS.md`):
-- under 3 minutes;
+- under 3 minutes: the video runs 2:40;
 - public on YouTube;
-- shows the product working;
+- shows the product working: every app shot is a capture of the real app on the real store;
 - English;
 - no third-party music.
 
-Record the real app against the real store at 1440×900, with the browser zoom at 100%. Every number below was read from the store on 2026-12-12 (`ANALYSIS_VERSION` 18). If the store is rebuilt, re-read them before recording.
+**How the video is made.** The source is in [`video/`](../../video/), and every step can be re-run:
+- `video/scripts/capture.mjs` drives the real app (Edge, 1440×900 at 2× pixel density) and saves each shot with the positions of the elements the video points at. The captures show numbers derived from GRID data, so they are git-ignored.
+- `video/scripts/tts.py` voices `video/narration.json` with ElevenLabs (voice Eric, model `eleven_v3`); each clip was transcribed back with ElevenLabs speech-to-text to check the words.
+- The music is an instrumental generated with Eleven Music for this video (`video/scripts/music.py`). There is no game audio and no Riot or Cloud9 music.
+- `video/scripts/timeline.mjs` times each scene to its voice clip; Remotion composes and renders it (`npm run render` in `video/`).
 
-**Narration:** about 375 words; no shot needs more than about 150 words a minute. The table ends at 2:55, leaving 5 seconds of buffer.
-**Sound:** voice only, or a royalty-free track at low volume. No game audio, no Riot or Cloud9 music.
+Every number below was read from the store on 2026-12-12 (`ANALYSIS_VERSION` 21). If the store is rebuilt, re-read them, re-run the capture and the voice, and render again.
 
-## Before recording
-
-1. Run `python -m sightline warm`, so no view shows a loading state on camera.
-2. In the app, clear pins (Match sheet → Clear sheet) and set the recency switch to **All**.
-3. Open the app on NRG. It opens on the team Cloud9 met most: NRG, 8 games in the data.
+**Narration:** 360 words over 2:40. The use cases are illustrations of how a team could use Sightline in its week, not reports of real use.
 
 ## Script
 
 | Time | On screen | Narration |
 |---|---|---|
-| 0:00–0:14 | The Tendencies board for NRG on Lotus. Slow push-in on a sightline drawn on the map. | Before a match, a coach watches hours of VOD to find what the other team repeats. Sightline does that counting for you, from official GRID match data, and shows every round it counted. |
-| 0:14–0:30 | Hover the top line: "Built from 856 official GRID series · 42,556 rounds". Then click "What it can't see →", hold for 2 s, and close it. | It is built from 856 GRID series and 42,556 rounds. There is no language model in the analysis: every sentence is a template filled with counted rounds, every rate carries a 95% interval, and the limits are one click away. |
-| 0:30–0:38 | Click the map chip **Haven**. The board re-ranks. | Here is NRG, the team Cloud9 met most often in this data, on Haven. |
-| 0:38–1:05 | Select the top finding, "Toxic Screen lineup at A Sewer". The map draws the cast spot and its aim ray. Zoom on the evidence panel: 30/41, seen in 3 of 4 games, league 5% (66/1458), Team-specific. Then highlight the context line: won 63% (19/30) with it, 82% (9/11) without, 95% CI −41 to +15. | s0m's Viper puts up Toxic Screen from the same spot at A Sewer, 14 metres from B site, in 30 of 41 defense rounds across 3 games. Other teams' Vipers: about 5%. That gap ranks it first, a team habit, not a map standard. NRG won fewer of those rounds, 63 percent against 82, but the interval is wide: a correlation, not proof. |
-| 1:05–1:22 | Scroll the evidence list and click one round. The replay opens; scrub to the buy phase and stop on the cast. | Every finding lists its rounds. Open one, and the round replays from the recorded events: here is the wall going up during the buy phase. |
-| 1:22–1:35 | Close the replay. Highlight the "Suggested counter" box, then click the pin icon. | Each finding comes with a counter written as a starting point for the coach, and the pin sends it to the match sheet. |
-| 1:35–1:50 | Operator tab, still NRG on Haven, Defense. Point at "Rounds with an Operator 24/76", "Who holds it: mada 92%" and the "How far forward" bar. | The Operator view: NRG held an Operator in 24 of 76 defense rounds, mada in 22. Their median spot is ahead of 65% of 106 teams, too close to call as a finding. |
-| 1:50–2:02 | Attack tab: the site table with the Chance and League columns. | The Attack view calls a site lean only when it beats both chance and the league in the same economy, and says so when there is none. |
-| 2:02–2:22 | Open the team picker and choose **Cloud9** from the "Cloud9 (self-scout)" group, then **Lotus**. Select "Shear at attacker spawn": 50/79, league 4% (148/3601). Highlight the Self-scout note. | Pick Cloud9 itself for a self-scout. On Lotus attack, Xeppaa's Shear watches the flank by the attacker spawn in 50 of 79 rounds; other teams, about 4%. An opponent would see that. The note looks for a flank spot other teams use instead, and says none clears the bar. |
-| 2:22–2:32 | Recency switch → **Last 10**. The top line updates the game count and dates. | Teams change, so every view can be cut to the last 10 or 20 games, and the top line says which games are in scope. |
-| 2:32–2:40 | Match sheet tab, then the browser's print preview. | The match sheet turns the pinned findings into one printable page, with the evidence line on each call. |
-| 2:40–2:50 | PyCharm with the Air tab open on the agent's summary. Then `docs/judging/SELF_REVIEW.md`. | Built in PyCharm: the Claude Agent in JetBrains Air fixed sixteen self-review issues, one commit each, each re-checked against the real data. |
-| 2:50–2:55 | The Sightline mark on the graphite background. | Sightline: what they repeat, with the rounds to prove it. |
+| 0:00–0:12 | Typography over a blurred capture of the app: "Monday · 21:00", "Thursday: your team plays NRG", three nights of VOD scrubbing, then "Or ask the data." as the app comes into focus. | It's Monday night. On Thursday, your team plays NRG. You could spend three nights scrubbing VODs, hoping to catch what they repeat. Or you could ask the data. |
+| 0:12–0:30 | The Sightline mark draws its sightline; counters run to 856 series and 42,556 rounds. Then the app on NRG Lotus, the proof line highlighted, and the "What it can't see" panel. | This is Sightline. It reads official GRID match data, 856 series and 42,556 rounds, and counts what a team does again and again. No AI guesswork: every sentence is filled with counted rounds, and every rate carries its interval. |
+| 0:30–0:53 | Chapter: *Use case 1 · Monday 21:00 · Match prep vs NRG*. The cursor clicks **Haven**; the top finding "Toxic Screen lineup at A Sewer" is highlighted, then the evidence rows (30/41, seen in 3 of 4 games). A card compares 73% (30/41) with other teams' Vipers at 4.5% (66/1,458). | Pick NRG, then Haven. The board ranks their habits by evidence. At the top: s0m's Viper throws Toxic Screen from the same spot, right by B site, in 30 of 41 defense rounds, across three games. Other teams' Vipers? About five percent. That gap is why it ranks first. |
+| 0:53–1:04 | The evidence list; the cursor opens the first round, Cloud9 vs NRG, Haven R23. The replay plays through the buy phase and zooms in as s0m's Toxic Screen goes up at B. | Don't take my word for it. Every finding lists its rounds, and each round replays from the recorded events. There's the wall, going up in the buy phase. |
+| 1:04–1:22 | The context line is highlighted: won 63% (19/30) with the setup, 82% (9/11) without, 95% CI −41 to +15, "Correlation, not proof". Then the suggested counter, and the pin. | Sightline also says what it can't promise. NRG actually won fewer of those rounds, 63 percent against 82, but the interval is wide, so that's a correlation, not proof. Then it suggests a counter, and you pin it to your match sheet. |
+| 1:22–1:36 | Chapter: *Operator profile · NRG on Ascent*. The cursor clicks **Ascent**; "Operator plays further forward on defense" (97% of 67 teams; 14 of 16 rounds, 3 games), then its counter. | Operator players get the same treatment. On Ascent, NRG's Operator plays further forward than 97 percent of 67 teams. The counter: bait it early, or flash it before first contact. |
+| 1:36–1:55 | Chapter: *Use case 2 · Scrim block · Self-scout Cloud9*. Team picker → **Cloud9**. "Shear at attacker spawn": 50/79 rounds across 7 games, league 4% (148/3,601), then the self-scout note (no counted alternative clears the bar). | Now flip the lens. Pick Cloud9, and Sightline becomes a self-scout. On Lotus attack, Xeppaa's Shear watches the flank by spawn in 50 of 79 rounds, where other teams sit at four percent. That's a tell an opponent could read, and Sightline flags it first. |
+| 1:55–2:08 | The cursor clicks **Last 10**; the proof line shows "last 10 of 13 games". Chapter: *Use case 3 · Match day*. The match sheet with the two pinned NRG findings, and **Print**. | Rosters change, so every view can be cut to the last ten games. On match day, your pinned findings become one printable page for the players, each call with its evidence. |
+| 2:08–2:19 | Chapter: *Use case 4 · After the hackathon*. A terminal types `python -m sightline build --feeds ./our-grid-files` and `python -m sightline serve`; badges: runs on your machine, no trackers or cookies, GRID data never leaves it. | And it doesn't stop at this hackathon. Any team can build Sightline from their own GRID files. It runs on your machine, and the data never leaves it. |
+| 2:19–2:32 | PyCharm running the tests with coverage, and two Air sessions (`docs/jetbrains/`). Cards: 16 issues fixed in JetBrains Air, 18 commits re-checked on real data, 195 tests passing. | I built it in PyCharm. Working inside JetBrains Air, the Claude Agent fixed sixteen issues from skeptical reviews, one commit each, and every commit was checked against the real data. |
+| 2:32–2:40 | The mark and the line "What they repeat, with the rounds to prove it.", the repository URL, and the event credit. | Sightline. What they repeat, with the rounds to prove it. |
 
 ## Shot notes
 
-- Keep the cursor still while narration reads a number, so judges can read it too.
+- The cursor holds still while the narration reads a number, so judges can read it too.
 - Site letters and place names come from a published callout table (valorant-api.com, unofficial); the GRID feed itself does not name them. Read the titles as shown.
-- If the NRG Haven finding moves after a rebuild, use whichever finding ranks first and update the numbers in this table first.
+- If the NRG Haven finding moves after a rebuild, update `video/narration.json` and the scene that shows it before rendering again.
 - Credits card (optional, 2 s): "Data: official GRID VALORANT data, Cloud9 × JetBrains Sky's The Limit Hackathon 2026. Floor plans are drawn from position data, not Riot artwork."
