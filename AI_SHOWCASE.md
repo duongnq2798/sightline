@@ -49,7 +49,7 @@ Recorded because they show where AI output needs checking.
 
 - Unit tests for the statistics and analysis helpers, the feed parser and the store build (synthetic inputs only; `tests/feedkit.py` builds feeds in the GRID event format with invented IDs).
 - Mutation checks: new tests that pass on the first run are checked by breaking the rule they guard and watching them fail (done for the league exclusion and the holding-until-death rule).
-- Coverage measured with `coverage run --source=sightline -m pytest`: `sightline/` 88%, each analysis module 82–100%, the API 46% (re-measured 2026-12-12).
+- Coverage measured with `coverage run --source=sightline -m pytest`: `sightline/` 93%, each analysis module 87–100%, the API 97% (re-measured 2026-12-13; the API was 46% before issue 30).
 - Invariant checks on the real store after each build (one row per player per round, ten players per round, no duplicate events).
 - Type-checked production build of the frontend on every change.
 - Every screen was opened in a real browser against the full store; findings were cross-checked by opening their rounds in the replay.

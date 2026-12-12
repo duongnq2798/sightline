@@ -14,7 +14,7 @@ Sightline turns official GRID VALORANT match data into opponent tendencies with 
 - Every rate carries its count and a Wilson 95% interval; small samples are labelled, not hidden.
 - Correlation is called correlation ("rounds with this setup were won X% of the time"), never cause.
 - After changing analysis code, bump `ANALYSIS_VERSION` in `sightline/api/cache.py` so cached results are recomputed.
-- Run the tests (`python -m pytest`) and the frontend type-check (`cd web && npm run build`) before calling work done.
+- Run the tests (`python -m pytest`), the frontend type-check (`cd web && npm run build`) and the frontend tests (`cd web && npm test`) before calling work done.
 - Docs state numbers read from the built store, not from memory.
 
 ## Layout

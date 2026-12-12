@@ -94,6 +94,7 @@ More detail: [TECHNICAL_ARCHITECTURE](docs/judging/TECHNICAL_ARCHITECTURE.md), [
 ```bash
 python -m pytest          # parser, build, own-data import, statistics, analysis (synthetic feeds only, no GRID data needed)
 cd web && npm run build   # type-checks the whole frontend
+cd web && npm test        # Vitest: number formatting and the rate bar's printed text
 ```
 
 ## Data and license

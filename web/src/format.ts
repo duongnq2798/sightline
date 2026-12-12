@@ -1,8 +1,16 @@
 import type { Rate, Side } from './api'
 
-/** Whole percent; a non-zero rate under 1% keeps one decimal so it never reads as 0%. */
-export const pct = (p: number | null | undefined) =>
-  p === null || p === undefined ? '–' : p > 0 && p < 0.0095 ? `${(p * 100).toFixed(1)}%` : `${Math.round(p * 100)}%`
+/** Whole percent; a non-zero rate under 1% keeps one decimal so it never reads as 0%, and a rate short of 1 that
+ *  would round to 100% keeps one decimal, rounded down, so it never reads as 100% (199/200 is "99.5%"). Beyond one
+ *  decimal: "<0.1%" and ">99.9%". */
+export function pct(p: number | null | undefined): string {
+  if (p === null || p === undefined) return '–'
+  if (p > 0 && p < 0.001) return '<0.1%'
+  if (p > 0 && p < 0.0095) return `${(p * 100).toFixed(1)}%`
+  if (p < 1 && p > 0.999) return '>99.9%'
+  if (p < 1 && p >= 0.995) return `${(Math.floor(p * 1000 + 1e-9) / 10).toFixed(1)}%`
+  return `${Math.round(p * 100)}%`
+}
 export const sideShort = (s: Side | null | undefined) => (s === 'attacker' ? 'ATK' : s === 'defender' ? 'DEF' : '–')
 export const sideLabel = (s: Side | null | undefined) => (s === 'attacker' ? 'Attack' : s === 'defender' ? 'Defense' : 'Both sides')
 export const title = (s: string | null | undefined) => (s ? s.replace(/(^|[\s-/])\w/g, (m) => m.toUpperCase()) : '–')
@@ -43,7 +51,7 @@ export const CONF_HINT: Record<string, string> = {
   insufficient: 'Fewer than 6 rounds: shown, never ranked',
 }
 
-/** A time range in the round: "buy −15s to −6s", "0:04–0:12", or "buy −3s to 0:05". */
+/** A time range in the round: "buy −15s to −6s", "0:04 to 0:12", or "buy −3s to 0:05". */
 export function clockRange(a: number | null | undefined, b: number | null | undefined): string {
   if (a === null || a === undefined || b === null || b === undefined) return '–'
   if (a < 0 && b < 0) return `buy −${Math.abs(Math.round(a))}s to −${Math.abs(Math.round(b))}s`
