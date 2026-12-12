@@ -39,3 +39,5 @@ Thumbs.db
 .pytest_cache/
 web/.impeccable/
 *.stackdump
+.coverage
+htmlcov/
