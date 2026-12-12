@@ -141,6 +141,7 @@ The verified open issues in [docs/judging/SELF_REVIEW.md](judging/SELF_REVIEW.md
 | ~~Totals next to capped evidence lists (issue 14)~~ | Done in Air, `4f26ff0` |
 | ~~Last-N-games filter in the UI (issue 9)~~ | Done in Air, `731ec8b` |
 | ~~Forwardness spawn axis (issue 15)~~ | Done in Air, `7a983c7`; store rebuilt |
+| Checked requests for every `/api` route, shape and invariants only, no data ([`api.http`](../api.http)) | HTTP Client; written by the agent in Air, which could not run it; the owner runs it in PyCharm |
 | Store inspection while verifying the fixes | Database tool window on `.cache/sightline.sqlite`, read-only |
 
 ## Evidence to keep

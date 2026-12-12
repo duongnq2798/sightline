@@ -1,0 +1,281 @@
+# Sightline API: one request per /api route, each with a response handler that checks the status and the
+# fields the web app (web/src/api.ts) relies on. Run with PyCharm's HTTP Client, environment "local"
+# (http-client.env.json), against `python -m sightline serve`.
+#
+# The handlers check shape and invariants only (k <= n, lo <= p <= hi, evidence_total >= evidence.length …),
+# never a number from the data, so this file contains no GRID data. Example scope: team 97 on Haven, defense.
+# The round-replay request takes its game and round from the first finding's evidence, set at run time.
+
+### Health
+GET {{host}}/api/health
+
+> {%
+    client.test("health: 200 and a built store", function () {
+        client.assert(response.status === 200, "status " + response.status);
+        client.assert(response.body.ok === true, "store not built: run python -m sightline build");
+        client.assert(typeof response.body.version === "string", "version");
+    });
+%}
+
+### Meta: build, teams, maps, Cloud9 and its opponents
+GET {{host}}/api/meta
+
+> {%
+    client.test("meta: 200 and the header's fields", function () {
+        const b = response.body;
+        client.assert(response.status === 200, "status " + response.status);
+        client.assert(["starter", "own"].indexOf(b.build.source) >= 0, "build.source");
+        client.assert(Number.isInteger(b.build.series) && b.build.series >= 0, "build.series");
+        client.assert(typeof b.home.label === "string", "home.label");
+        client.assert(Array.isArray(b.maps) && b.maps.length > 0, "maps");
+        b.maps.forEach(function (m) { client.assert(typeof m.map === "string" && m.games > 0, "map row"); });
+        client.assert(Array.isArray(b.teams) && b.teams.length > 0, "teams");
+        b.teams.forEach(function (t) {
+            client.assert(typeof t.team_id === "string" && typeof t.name === "string", "team id/name");
+            client.assert(typeof t.is_cloud9 === "boolean" && Number.isInteger(t.games), "team flags");
+        });
+        client.assert(b.cloud9.length > 0, "cloud9 teams");
+        b.cloud9_opponents.forEach(function (o) { client.assert(o.games > 0 && typeof o.vs === "string", "opponent row"); });
+        ["games", "rounds", "casts", "kills"].forEach(function (k) { client.assert(b.totals[k] >= 0, "totals." + k); });
+        client.assert(b.totals.rounds >= b.totals.games, "at least one round per game");
+        client.assert(typeof b.utility_classes === "object", "utility_classes");
+    });
+%}
+
+### Team overview
+GET {{host}}/api/teams/{{team}}
+
+> {%
+    client.test("team: 200, maps, players, recent games", function () {
+        const b = response.body;
+        client.assert(response.status === 200, "status " + response.status);
+        client.assert(typeof b.team.team_id === "string" && typeof b.team.name === "string", "team id and name");
+        client.assert(typeof b.team.is_cloud9 === "boolean", "is_cloud9");
+        let sum = 0;
+        b.maps.forEach(function (m) {
+            client.assert(m.wins >= 0 && m.wins <= m.games, "wins <= games on " + m.map);
+            sum += m.games;
+        });
+        client.assert(sum === b.games, "map games add up to games");
+        client.assert(b.recent.length <= 20 && b.recent.length <= b.games, "recent games");
+        b.recent.forEach(function (g) { client.assert(typeof g.won === "boolean" && typeof g.game_id === "string", "recent row"); });
+        b.players.forEach(function (p) { client.assert(p.games > 0 && p.agents.length > 0, "player row"); });
+    });
+%}
+
+### Map geometry (floor plan, spawns, sites)
+GET {{host}}/api/map/{{map}}
+
+> {%
+    client.test("map: 200, a raster that matches its size, spawns and sites inside the frame", function () {
+        const b = response.body;
+        client.assert(response.status === 200, "status " + response.status);
+        client.assert(b.orientation === "minimap", "orientation");
+        client.assert(b.width > 0 && b.height > 0 && b.cell_cm > 0, "size");
+        // base64 length of width*height bytes
+        client.assert(b.cells_b64.length === 4 * Math.ceil(b.width * b.height / 3), "raster length matches width x height");
+        function inFrame(x, y) {
+            const u = (y - b.origin.y) / b.cell_cm / b.width, v = (b.origin.x - x) / b.cell_cm / b.height;
+            return u >= 0 && u <= 1 && v >= 0 && v <= 1;
+        }
+        Object.keys(b.spawns).forEach(function (s) {
+            client.assert(["attacker", "defender"].indexOf(s) >= 0, "spawn side " + s);
+            client.assert(inFrame(b.spawns[s].x, b.spawns[s].y), s + " spawn inside the frame");
+        });
+        b.sites.forEach(function (s) {
+            client.assert(/^S\d+$/.test(s.id) && typeof s.label === "string" && s.radius > 0, "site " + s.id);
+            client.assert(inFrame(s.x, s.y), "site " + s.label + " inside the frame");
+        });
+    });
+%}
+
+### Findings (opponent view)
+GET {{host}}/api/findings?team={{team}}&map={{map}}
+
+> {%
+    function rate(r, what) {
+        client.assert(Number.isInteger(r.k) && Number.isInteger(r.n) && r.k >= 0 && r.k <= r.n, what + ": 0 <= k <= n");
+        client.assert(r.lo <= r.p + 1e-9 && r.p <= r.hi + 1e-9 && r.lo >= 0 && r.hi <= 1, what + ": 0 <= lo <= p <= hi <= 1");
+        client.assert(["high", "medium", "low", "insufficient"].indexOf(r.confidence) >= 0, what + ": confidence");
+        if (r.games_k !== undefined) client.assert(r.games_k <= r.games_n && r.games_k <= r.k, what + ": games_k <= games_n, k");
+    }
+    client.test("findings: 200, ranked, every rate with its count and interval", function () {
+        const fs = response.body.findings;
+        client.assert(response.status === 200, "status " + response.status);
+        client.assert(Array.isArray(fs), "findings array");
+        const kinds = ["utility_setup", "operator_usage", "operator_position", "operator_forwardness", "attack_site"];
+        fs.forEach(function (f, i) {
+            client.assert(kinds.indexOf(f.kind) >= 0, f.id + ": kind");
+            client.assert(["attacker", "defender"].indexOf(f.side) >= 0, f.id + ": side");
+            client.assert(f.title && f.statement, f.id + ": title and statement");
+            rate(f.rate, f.id);
+            if (f.baseline) rate(f.baseline, f.id + " baseline");
+            if (f.games) client.assert(f.games.k >= 3 && f.games.k <= f.games.n, f.id + ": ranked findings rest on 3+ games");
+            client.assert(f.evidence_total >= f.evidence.length, f.id + ": evidence_total >= evidence.length");
+            client.assert(f.counter === null || typeof f.counter === "string", f.id + ": counter");
+            client.assert(f.self_scout_note === null, f.id + ": no self-scout note in the opponent view");
+            if (i > 0) client.assert(fs[i - 1].score >= f.score, f.id + ": sorted by score");
+            client.assert(["setup", "operator", "operator_cluster", "plants"].indexOf(f.layer.type) >= 0, f.id + ": layer");
+        });
+    });
+    const withRound = response.body.findings.filter(function (f) { return f.evidence.length > 0; })[0];
+    if (withRound) {
+        client.global.set("game_id", withRound.evidence[0].game_id);
+        client.global.set("round_no", String(withRound.evidence[0].round_no));
+    }
+%}
+
+### Findings (self-scout view, last 10 games)
+GET {{host}}/api/findings?team={{team}}&map={{map}}&self_scout=true&last_n=10
+
+> {%
+    client.test("self-scout findings: 200, no counters, consistent counts", function () {
+        client.assert(response.status === 200, "status " + response.status);
+        response.body.findings.forEach(function (f) {
+            client.assert(f.counter === null, f.id + ": no counter in self-scout");
+            client.assert(f.rate.k <= f.rate.n && f.evidence_total >= f.evidence.length, f.id + ": counts");
+        });
+    });
+%}
+
+### Scope: the games a scoped analysis uses
+GET {{host}}/api/scope?team={{team}}&map={{map}}&last_n=10
+
+> {%
+    client.test("scope: 200, last 10 is at most all games", function () {
+        const b = response.body;
+        client.assert(response.status === 200, "status " + response.status);
+        client.assert(b.games <= 10 && b.games <= b.games_all, "games <= min(10, games_all)");
+        client.assert(b.last_n === 10, "last_n echoed");
+        client.assert(b.games === 0 || (b.first <= b.last), "first <= last");
+    });
+%}
+
+### Utility setups, defense
+GET {{host}}/api/setups?team={{team}}&map={{map}}&side=defender
+
+> {%
+    client.test("setups: 200, each setup's rates and evidence are consistent", function () {
+        const b = response.body;
+        client.assert(response.status === 200, "status " + response.status);
+        client.assert(Object.keys(b.sides).every(function (s) { return s === "defender"; }), "only the side asked for");
+        const d = b.sides.defender;
+        if (!d) return;
+        d.setups.forEach(function (s) {
+            const r = s.rate_side;
+            client.assert(r.k <= r.n && r.n <= d.rounds, s.id + ": k <= n <= side rounds");
+            client.assert(r.lo <= r.p + 1e-9 && r.p <= r.hi + 1e-9, s.id + ": lo <= p <= hi");
+            if (s.rate_agent) client.assert(s.rate_agent.k <= s.rate_agent.n, s.id + ": agent rate k <= n");
+            client.assert(s.games_with <= s.games_total, s.id + ": games_with <= games_total");
+            client.assert(s.side === "defender" && s.radius > 0, s.id + ": side, radius");
+            client.assert(s.aim.consistency >= 0 && s.aim.consistency <= 1 + 1e-9, s.id + ": aim consistency in [0, 1]");
+            client.assert(typeof s.place === "string" && typeof s.place_detail === "string", s.id + ": place words");
+            client.assert(s.evidence_total >= s.evidence.length, s.id + ": evidence_total >= evidence.length");
+        });
+    });
+%}
+
+### Operator profile, defense
+GET {{host}}/api/operator?team={{team}}&map={{map}}&side=defender
+
+> {%
+    client.test("operator: 200, every spot rate over all Operator rounds", function () {
+        const b = response.body;
+        client.assert(response.status === 200, "status " + response.status);
+        const d = b.sides.defender;
+        if (!d) return;
+        client.assert(d.op_rate.k <= d.op_rate.n && d.op_rate.n === d.rounds, "op_rate over the side's rounds");
+        client.assert(d.op_rounds <= d.rounds, "op_rounds <= rounds");
+        client.assert(d.op_rate_evidence_total >= d.op_rate_evidence.length, "op_rate evidence");
+        client.assert(d.time_buckets.length === 3, "three time windows");
+        d.time_buckets.forEach(function (tb) {
+            client.assert(tb.op_rounds === d.op_rounds, tb.label + ": spot denominator is all Operator rounds");
+            client.assert(tb.rounds <= tb.op_rounds, tb.label + ": coverage <= Operator rounds");
+            tb.clusters.forEach(function (c) {
+                client.assert(c.rate.n === d.op_rounds && c.rate.k <= c.rate.n, tb.label + ": spot k <= n = op_rounds");
+                client.assert(c.evidence_total >= c.evidence.length, tb.label + ": spot evidence");
+                if (c.presence) client.assert(c.presence.before.k === c.rate.k && c.presence.op_rounds === d.op_rounds,
+                    tb.label + ": early spot agrees with the early-Operator count");
+            });
+        });
+        const h = d.holders.reduce(function (a, x) { return a + x.share; }, 0);
+        client.assert(d.holders.length === 0 || h >= 1 - 1e-9, "holder shares cover every Operator round");
+        if (d.opening_kill_rate) client.assert(d.opening_kill_rate.n === d.op_rounds && d.opening_kills <= d.kills, "opening kills");
+        if (d.aggression && d.aggression.percentile !== null)
+            client.assert(d.aggression.percentile >= 0 && d.aggression.percentile <= 100, "percentile in [0, 100]");
+    });
+%}
+
+### Attack patterns by economy
+GET {{host}}/api/attack?team={{team}}&map={{map}}
+
+> {%
+    client.test("attack: 200, plant shares and leans consistent", function () {
+        const b = response.body;
+        client.assert(response.status === 200, "status " + response.status);
+        const ids = b.sites.map(function (s) { return s.id; });
+        let total = 0;
+        Object.keys(b.by_economy).forEach(function (e) {
+            const x = b.by_economy[e];
+            client.assert(["pistol", "eco", "half", "full"].indexOf(e) >= 0, "economy " + e);
+            client.assert(x.planted + x.no_plant <= x.rounds, e + ": planted + no plant <= rounds");
+            let k = 0;
+            ids.forEach(function (s) {
+                const r = x.sites[s];
+                client.assert(r.n === x.planted && r.k <= r.n, e + "/" + s + ": share over plants");
+                client.assert(r.lo <= r.p + 1e-9 && r.p <= r.hi + 1e-9, e + "/" + s + ": lo <= p <= hi");
+                k += r.k;
+            });
+            client.assert(k <= x.planted, e + ": site plants <= plants");
+            x.leans.forEach(function (s) { client.assert(ids.indexOf(s) >= 0, e + ": lean on a known site"); });
+            Object.keys(x.evidence).forEach(function (s) {
+                client.assert(x.evidence_total[s] >= x.evidence[s].length, e + "/" + s + ": evidence_total >= evidence.length");
+            });
+            total += x.rounds;
+        });
+        client.assert(total === b.rounds, "economy rounds add up to attack rounds");
+    });
+%}
+
+### Round replay (game and round from the first finding with evidence; run "Findings (opponent view)" first)
+GET {{host}}/api/round/{{game_id}}/{{round_no}}
+
+> {%
+    client.test("round: 200, one round with its players, casts, kills and positions", function () {
+        const b = response.body;
+        client.assert(response.status === 200, "status " + response.status + " (run the findings request first)");
+        client.assert(b.game.game_id === client.global.get("game_id"), "the requested game");
+        client.assert(String(b.round.round_no) === client.global.get("round_no"), "the requested round");
+        client.assert(b.round.att_team !== b.round.def_team, "attacker and defender differ");
+        client.assert([b.round.att_team, b.round.def_team].indexOf(b.round.winner) >= 0, "the winner played the round");
+        client.assert(b.players.length > 0, "players");
+        b.players.forEach(function (p) { client.assert(["attacker", "defender"].indexOf(p.side) >= 0, "player side"); });
+        for (let i = 1; i < b.casts.length; i++) client.assert(b.casts[i - 1].t <= b.casts[i].t, "casts in time order");
+        for (let i = 1; i < b.kills.length; i++) client.assert(b.kills[i - 1].t <= b.kills[i].t, "kills in time order");
+        client.assert(b.kills.filter(function (k) { return k.opening; }).length <= 1, "at most one opening kill");
+    });
+%}
+
+### Ability catalog
+GET {{host}}/api/catalog/abilities
+
+> {%
+    client.test("catalog: 200, each ability named and classed", function () {
+        client.assert(response.status === 200, "status " + response.status);
+        client.assert(response.body.length > 0, "abilities");
+        response.body.forEach(function (a) {
+            client.assert(typeof a.ability === "string" && typeof a.name === "string" && typeof a.class === "string", "ability row");
+            client.assert(Object.keys(a.agents).length > 0, a.ability + ": agents");
+        });
+    });
+%}
+
+### A bad side is rejected
+GET {{host}}/api/operator?team={{team}}&map={{map}}&side=middle
+
+> {%
+    client.test("bad side: 400 with a reason", function () {
+        client.assert(response.status === 400, "status " + response.status);
+        client.assert(typeof response.body.detail === "string", "detail");
+    });
+%}

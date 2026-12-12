@@ -68,6 +68,8 @@ If the data repository lives somewhere else, set `STL_DATA_DIR` to its path. `py
 
 For frontend work, run `npm run dev` in `web/` while `python -m sightline serve` runs; Vite proxies `/api` to it.
 
+In PyCharm, [`api.http`](api.http) calls every `/api` route with the HTTP Client (environment `local` in `http-client.env.json`) and checks each response's shape and invariants, such as k ≤ n and lo ≤ p ≤ hi.
+
 ### With your own GRID data
 
 The hackathon data may be used only for the hackathon. A team with its own GRID access can keep using Sightline: download your series files from GRID's File Download API into a folder and run `python -m sightline build --feeds <folder>`. Set `SIGHTLINE_HOME_TEAMS` to make Sightline self-scout your team instead of Cloud9. The game list, maps, teams and players are read from the feeds themselves. Step by step: [docs/OWN_DATA.md](docs/OWN_DATA.md).
