@@ -26,12 +26,18 @@ GRID_MAX = 320  # cells along the longer axis
 
 
 def _points(map_name: str) -> np.ndarray:
+    """Every recorded position on the map: event positions, casts, and each player's round-start position.
+
+    Few events happen in a spawn room, so without the round-start positions the spawn rooms (where the
+    spawn markers sit) are not drawn as floor."""
     sql = """
       SELECT x, y FROM samples WHERE map = ?
       UNION ALL
       SELECT x, y FROM casts WHERE map = ?
+      UNION ALL
+      SELECT spawn_x, spawn_y FROM round_players WHERE map = ? AND spawn_x IS NOT NULL AND spawn_y IS NOT NULL
     """
-    cur = store.connect().execute(sql, (map_name, map_name))
+    cur = store.connect().execute(sql, (map_name, map_name, map_name))
     arr = np.array(cur.fetchall(), dtype=np.float64)
     return arr.reshape(-1, 2)
 

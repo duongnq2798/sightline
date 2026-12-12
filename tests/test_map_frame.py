@@ -49,3 +49,28 @@ def test_the_orientation_is_unchanged(geom):
     # Attacker spawn at larger y: further right. The site at larger x: higher up than the cloud's centre.
     assert _frame_units(geom, *ATT)[0] > _frame_units(geom, *DEF)[0]
     assert _frame_units(geom, *PLANT)[1] < _frame_units(geom, 2500.0, 2500.0)[1]
+
+
+# --- issue 28: spawn rooms are drawn from round-start positions ------------------------------------------------
+
+def _cell_value(g, x, y):
+    import base64
+    col, row = maps.to_cell(g, x, y)
+    return base64.b64decode(g["cells_b64"])[int(row) * g["width"] + int(col)]
+
+
+def test_a_region_with_only_round_start_positions_is_drawn_as_floor(synth_store):
+    s = synth_store
+    s.game("G0", "testmap", "T1", "OPP")
+    for r in range(1, 13):
+        s.round("G0", r, "T1", "OPP", "T1")
+        for p in range(8):  # round-start positions are the only points in the attacker spawn region
+            s.player("G0", r, f"a{r}-{p}", "T1", "attacker", spawn=ATT)
+    for i in range(50):
+        for j in range(50):
+            s.sample("G0", 1, "p", "T1", "attacker", 1.0, 100.0 * i, 100.0 * j)
+    s.finish()
+    g = maps.raster("testmap")
+    assert _cell_value(g, *ATT) > 0  # drawn floor under the spawn marker
+    assert _cell_value(g, 2500.0, 2500.0) > 0  # the event-position cloud is still drawn
+    assert _cell_value(g, 2500.0, 7000.0) == 0  # nothing invented between them

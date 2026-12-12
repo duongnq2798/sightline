@@ -1,6 +1,6 @@
 # Devpost submission text
 
-Paste each section into the matching Devpost field. Numbers were read from the built store on 2026-12-12 (`ANALYSIS_VERSION` 23); re-read them if the store is rebuilt. Test and coverage figures were measured the same day.
+Paste each section into the matching Devpost field. Numbers were read from the built store on 2026-12-12 (`ANALYSIS_VERSION` 25); re-read them if the store is rebuilt. Test and coverage figures were measured the same day.
 
 **Project name:** Sightline
 
@@ -57,7 +57,7 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
 - **API (FastAPI)** with a versioned result cache, so a changed method never serves a stale answer.
 - **App (React + TypeScript, Vite).** The floor plans are drawn from position data rather than Riot artwork. Each repeated setup is drawn as its cast spot and aim ray, the "sightline" the product is named after.
 - **Tests.**
-  - 198 pytest tests on synthetic feeds and synthetic stores; 88% line coverage of `sightline/` and 82–100% of each analysis module.
+  - 201 pytest tests on synthetic feeds and synthetic stores; 88% line coverage of `sightline/` and 82–100% of each analysis module.
   - Invariant checks on the real store: one row per player per round, ten players per round, and others.
   - A check that fails if any licensed data file is tracked by Git.
 
@@ -68,7 +68,7 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
   - Shared run configurations for serve, tests, check and cache warm-up, committed in `.idea/runConfigurations/`.
   - The test runner with coverage, which first measured how thin the analysis tests were: 10–22% on the analysis modules.
 - **Claude Agent in JetBrains Air (inside PyCharm)**
-  - It fixed eighteen issues from the project's skeptical self-reviews, each as its own commit made from Air:
+  - It fixed twenty issues from the project's skeptical self-reviews, each as its own commit made from Air:
     - thrown-trap utility classed as placed devices;
     - site leans tested against zero instead of chance and the league;
     - an early-Operator finding with a hidden denominator;
@@ -86,7 +86,8 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
     - self-scout alternatives that did a different job;
     - an Operator view whose position ranking never became a finding;
     - Operator map spots counted over fewer rounds than the card above them;
-    - a floor-plan frame that cut off both spawns on Ascent.
+    - a floor-plan frame that cut off both spawns on Ascent, and spawn rooms not drawn as floor;
+    - finding cards whose rate did not say what it counted.
   - The prompts are in the repository word for word (`docs/air/PROMPTS.md`), and the session log with screenshots is in `docs/JETBRAINS.md`.
   - Every Air commit was then reviewed outside the IDE against the real store.
 
