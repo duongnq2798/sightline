@@ -114,3 +114,48 @@ Read AGENTS.md again, then do three things in order, committing after each. Same
 Finish with a short summary of the commits (hashes and one line each), the coverage figures, and anything you
 could not verify. Do not push.
 ```
+
+---
+
+## Issues 15 and 9: the fourth prompt, sent 2026-12-12
+
+The agent made commits `7a983c7` and `731ec8b` from it.
+
+```
+Your commits 28a33fc, 4f26ff0 and 881625d were reviewed outside the IDE: 131 tests pass, the build and
+sightline check pass, and coverage re-measured to your figures. The views were opened in a browser on the real
+store: the "How far forward" card reads "further forward than 77% of 79 other teams", and capped evidence
+shows its total (e.g. 60 of 70). Your defender-forwardness report is now issue 15 in
+docs/judging/SELF_REVIEW.md, confirmed on the store: on Haven the median freeze-end positions of attackers and
+defenders are only 34 m apart and the plant sites lie beyond the defender spawn. The Operator view's spot panel
+prints the raw value as a percentage, e.g. "Forwardness -4%".
+
+Read AGENTS.md again, then do two things in order, committing after each. Same commit rules as before:
+- Run python -m pytest, cd web && npm run build, and python -m sightline check first. All must pass.
+- Stage only the files you changed, by name. Never git add -A. Never stage .cache/, .venv/, web/dist/,
+  *.sqlite, *.zst, *.jsonl, .claude/.
+- One-line subject, short body, then "Made with Claude Agent in JetBrains Air (PyCharm)." before trailers.
+- Bump ANALYSIS_VERSION in sightline/api/cache.py once per analysis change.
+- Mark the issue Fixed in docs/judging/SELF_REVIEW.md with today's date and one line on what changed.
+
+1. Issue 15. First find out, read-only, what the recorded spawn position is: sightline/ingest/feed.py takes it
+   from the player position in the state at the freeze_end event. Check on the real store (read-only queries,
+   nothing written to the repo) whether those positions sit at the spawn or somewhere else, for example by
+   comparing them with each side's earliest engagement positions, per map. Then fix the axis so that
+   forwardness means what the docs say, or, if no reliable spawn point exists in the data, change the measure
+   to something defensible (for example distance toward the enemy side's median early positions) and document
+   it. Either way: the Operator view must not print a raw value that has no stated scale; the league rank stays.
+   Report before and after numbers for two maps in the commit body, as measured. Tests with synthetic inputs.
+   Update ANALYTICAL_METHODOLOGY.md, KNOWN_LIMITATIONS.md (the line about forwardness being a rank) and
+   AI_SHOWCASE.md mistake 12 only with what you verified. Commit.
+
+2. Issue 9: no recency or roster scope. Scope already has last_n_games, and /api/setups, /api/operator and
+   /api/attack already accept last_n; /api/findings and findings.findings() do not (they take only since). Thread
+   last_n through findings and check that every endpoint includes it in the cache key; add chips in the header for "All games", "Last 10" and "Last 20" that apply to
+   every view, and show the resulting games count and date range in the top line. League baselines stay on all
+   games; say so once in the UI. Tests with synthetic inputs (API with FastAPI's TestClient on a synthetic store,
+   if practical). Commit.
+
+Finish with a short summary of the commits (hashes and one line each) and anything you could not verify. Do
+not push.
+```

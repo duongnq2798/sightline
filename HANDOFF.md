@@ -52,6 +52,7 @@ Last updated 2026-12-12. Read this first when picking the project up in a new se
 - **Workflow that works:** the Air agent fixes one issue, runs pytest, the web build and `sightline check`, and commits (stating "Made with Claude Agent in JetBrains Air (PyCharm)."). Claude Code then reviews each commit: diff, tests, and numbers re-counted on the store.
 - Issues 3, 4 and 5 were done this way: commits `2fde701`, `56ab9b7`, `6b95d9a`. After review, a survivorship caveat was added to the early-Operator finding. 100 tests pass and `ANALYSIS_VERSION` is 8.
 - Second Air prompt: issues 7, 14 and 8 (`28a33fc`, `4f26ff0`, `881625d`), reviewed: 131 tests pass, coverage 79% overall and 94–100% per analysis module, `ANALYSIS_VERSION` 10. The agent reported a forwardness-scale bug, now issue 15 (open).
+- Third Air prompt: issues 15 and 9 (`7a983c7`, `731ec8b`). The spawn now comes from the round-start state; the store was rebuilt (856 series, 42,556 rounds, all invariants OK). Recency chips cover every view. 142 tests pass and `ANALYSIS_VERSION` is 12.
 - On the store, the stricter tests cut attack findings from 380 to 14 and early-Operator findings from 9 to 3, over the 159 team-maps with at least 60 attack rounds. Cloud9 keeps 2–16 findings per map.
 
 ## Next work, in order
@@ -63,8 +64,8 @@ Last updated 2026-12-12. Read this first when picking the project up in a new se
    - ~~Issue 5~~ done 2026-12-12 in Air (`6b95d9a`).
    - ~~Issue 6~~ done 2026-12-12 (Newcombe interval, hidden below 10 rounds).
    - ~~Issue 7~~, ~~Issue 8~~, ~~Issue 14~~ done 2026-12-12 in Air.
-   - **Issue 15:** the forwardness spawn axis (see SELF_REVIEW).
-   - **Issue 9:** add a last-N-games filter. **Issue 10:** callouts.
+   - ~~Issue 15~~, ~~Issue 9~~ done 2026-12-12 in Air.
+   - **Issue 10:** callouts (needs hand-checked site letters; do not guess them).
 
    After the analysis changes, bump `ANALYSIS_VERSION` in `sightline/api/cache.py`.
 2. Keep recording each Air session in `docs/JETBRAINS.md` and `docs/air/PROMPTS.md`, and each statistical bug caught by review in `AI_SHOWCASE.md`.

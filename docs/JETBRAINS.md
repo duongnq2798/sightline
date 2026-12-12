@@ -1,6 +1,6 @@
 # JetBrains usage
 
-**Status (2026-12-12): PyCharm and JetBrains Air in use.** Self-review issues 3, 4, 5, 7, 8 and 14 were fixed by the Claude Agent inside Air and committed from there. Before 2026-12-12 nothing in this repository was produced in a JetBrains tool. The shared run configurations in `.idea/runConfigurations/` and `AGENTS.md` were written outside the IDE, to prepare the project for it. This file records what actually happened, with evidence, and never claims usage that did not happen.
+**Status (2026-12-12): PyCharm and JetBrains Air in use.** Self-review issues 3, 4, 5, 7, 8, 9, 14 and 15 were fixed by the Claude Agent inside Air and committed from there. Before 2026-12-12 nothing in this repository was produced in a JetBrains tool. The shared run configurations in `.idea/runConfigurations/` and `AGENTS.md` were written outside the IDE, to prepare the project for it. This file records what actually happened, with evidence, and never claims usage that did not happen.
 
 ## Log
 
@@ -54,6 +54,20 @@
   - On the store it counted 11–106 qualifying league teams per map and side, except Summit (2 per side) and Sunset attack (8), which correctly get no percentile.
   - The spawn bug was traced to the spawn axis: on Haven the two recorded spawns are 34 m apart and the sites lie beyond the defender spawn.
 
+### 2026-12-12: third Air session (issues 15 and 9)
+
+- **Prompt.** The fourth prompt in [air/PROMPTS.md](air/PROMPTS.md) asked the agent to first find out, read-only, what the recorded spawn was, then fix forwardness and add a recency scope.
+- **What the agent found.** The "spawn" was the position at the end of the buy phase, when defenders have already walked to their sites. The round-start full state holds the real spawns.
+- **What it did.** It changed the parser and rebuilt the store locally: 856 series, 0 errors; the store is not in the repo. Then it committed:
+  - `7a983c7`: spawns taken from the round-start state; the Operator view states the scale (issue 15).
+  - `731ec8b`: "All games / Last 10 / Last 20" chips across every view; `last_n` is in the findings cache key; a new `/api/scope` endpoint; API tests with FastAPI's TestClient (issue 9).
+- **Review outside the IDE**, by Claude Code:
+  - 142 tests passed; `npm run build` passed.
+  - `sightline check` passed every store invariant on the rebuilt store: 42,556 rounds, no player without a spawn.
+  - On the new store, spawns are 99–140 m apart on ten maps (Fracture 56 m). Every team median is now non-negative. The demo example is unchanged: Shear 48/79 against 133/3,601, lift 16.5.
+  - In a browser on the real store, the spot panel reads "38% of the way from their spawn to the enemy spawn". "Last 10" narrows NRG on Lotus to 10 of 11 games, and the top line says league baselines use all games.
+  - The review also caught an error of its own: the docs had said the league ranking was unaffected by the bad axis. It was not (NRG's Lotus defense went from 77% to 61%); corrected in `AI_SHOWCASE.md` and `SELF_REVIEW.md`.
+
 ## Setup
 
 1. Install the **JetBrains Toolbox App** from jetbrains.com/toolbox-app, then install **PyCharm** from it. Since 2025.1 PyCharm is one product: the core features are free, and Pro features need a subscription (the hackathon's JetBrains codes arrive by email within 5 business days of registering).
@@ -73,7 +87,8 @@ The verified open issues in [docs/judging/SELF_REVIEW.md](judging/SELF_REVIEW.md
 | ~~Tests for setups, attack, Operator and findings (issue 8)~~ | Done in Air, `881625d`; coverage measured |
 | ~~Operator percentile against team medians (issue 7)~~ | Done in Air, `28a33fc` |
 | ~~Totals next to capped evidence lists (issue 14)~~ | Done in Air, `4f26ff0` |
-| Last-N-games filter in the UI (issue 9) | Air agent task across `sightline/api` and `web/src` |
+| ~~Last-N-games filter in the UI (issue 9)~~ | Done in Air, `731ec8b` |
+| ~~Forwardness spawn axis (issue 15)~~ | Done in Air, `7a983c7`; store rebuilt |
 | Store inspection while verifying the fixes | Database tool window on `.cache/sightline.sqlite`, read-only |
 
 ## Evidence to keep
