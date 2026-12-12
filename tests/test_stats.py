@@ -65,3 +65,12 @@ def test_two_proportion_diff_stays_in_range_at_the_extremes():
     d = stats.two_proportion_diff(0, 12, 0, 15)
     assert d["diff"] == 0.0 and d["lo"] < 0.0 < d["hi"]
 
+
+
+def test_small_rates_never_read_as_zero_percent():
+    from sightline.analysis.findings import _pct
+    assert _pct(6 / 1458) == "0.4%"
+    assert _pct(0.0) == "0%"
+    assert _pct(0.0096) == "1%"
+    assert _pct(0.613) == "61%"
+    assert _pct(None) == "–"

@@ -1,6 +1,8 @@
 import type { Rate, Side } from './api'
 
-export const pct = (p: number | null | undefined) => (p === null || p === undefined ? '–' : `${Math.round(p * 100)}%`)
+/** Whole percent; a non-zero rate under 1% keeps one decimal so it never reads as 0%. */
+export const pct = (p: number | null | undefined) =>
+  p === null || p === undefined ? '–' : p > 0 && p < 0.0095 ? `${(p * 100).toFixed(1)}%` : `${Math.round(p * 100)}%`
 export const sideShort = (s: Side | null | undefined) => (s === 'attacker' ? 'ATK' : s === 'defender' ? 'DEF' : '–')
 export const sideLabel = (s: Side | null | undefined) => (s === 'attacker' ? 'Attack' : s === 'defender' ? 'Defense' : 'Both sides')
 export const title = (s: string | null | undefined) => (s ? s.replace(/(^|[\s-/])\w/g, (m) => m.toUpperCase()) : '–')

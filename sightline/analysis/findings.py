@@ -22,7 +22,10 @@ SIDE_LABEL = {"attacker": "attack", "defender": "defense"}
 
 
 def _pct(p: float | None) -> str:
-    return "–" if p is None else f"{round(p * 100)}%"
+    """Whole percent, except a non-zero rate under 1%, which keeps one decimal so it never reads as 0%."""
+    if p is None:
+        return "–"
+    return f"{p * 100:.1f}%" if 0 < p < 0.0095 else f"{round(p * 100)}%"
 
 
 def _clock(t: float | None) -> str:
