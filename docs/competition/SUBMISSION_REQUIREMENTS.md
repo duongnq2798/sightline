@@ -4,8 +4,8 @@ Deadline: **2027-01-12 11:00 PT / 2027-01-13 02:00 Vietnam time**. Drafts can be
 
 | # | Requirement | Plan | Done |
 |---|---|---|---|
-| 1 | Public repo on GitHub, GitLab or Bitbucket with all source, assets and run instructions | GitHub public repo | ☐ |
-| 2 | OSI license file at the repo root, detected in the GitHub "About" section | MIT `LICENSE` | ☐ |
+| 1 | Public repo on GitHub, GitLab or Bitbucket with all source, assets and run instructions | github.com/duongnq2798/sightline, public since 2026-12-12; README install steps tested from a clean clone | ☑ |
+| 2 | OSI license file at the repo root, detected in the GitHub "About" section | MIT `LICENSE`, detected by GitHub as MIT | ☑ |
 | 3 | `.idea` / `.junie` / `.air` committed (encouraged) | Commit `.idea` (no workspace secrets) and `.junie/guidelines.md` | ☐ |
 | 4 | Working project: a demo link if it is a website, otherwise a judge-accessible build | One-command local build against the official data repo (see COMPETITION_VERIFICATION, open point) | ☐ |
 | 5 | Text description: features, functionality, **which JetBrains tools and what each did** | Devpost text + `docs/JETBRAINS.md` | ☐ |

@@ -12,7 +12,7 @@ Last updated 2026-12-12. Read this first when picking the project up in a new se
 - **The owner's goal:** win, and also have real users after the contest. The own-GRID-data path (`docs/OWN_DATA.md`) is what lets teams keep using it.
 - **The owner's decision on how to work:** do whatever gives the best chance to win. The owner writes in Vietnamese; reply in Vietnamese.
 
-## Done (all committed on `main`, pushed to the private repo github.com/duongnq2798/sightline)
+## Done (all committed on `main`, pushed to github.com/duongnq2798/sightline, public since 2026-12-12)
 
 | Commit | What |
 |---|---|
@@ -72,7 +72,7 @@ Last updated 2026-12-12. Read this first when picking the project up in a new se
    After the analysis changes, bump `ANALYSIS_VERSION` in `sightline/api/cache.py`.
 2. Keep recording each Air session in `docs/JETBRAINS.md` and `docs/air/PROMPTS.md`, and each statistical bug caught by review in `AI_SHOWCASE.md`.
 3. ~~Demo video script and Devpost text~~ drafted 2026-12-12 in `docs/submission/`. The owner records the video and fills in the repo and YouTube links.
-4. The repo is private on GitHub (pushed 2026-12-12 at the owner's request). The owner makes it public before the deadline; the rules require a public repo. Submit on Devpost **only when the owner asks**.
+4. The repo was made public on 2026-12-12 at the owner's request; GitHub detects the MIT licence. Push and submit on Devpost **only when the owner asks**.
 5. Re-score the table at the top of `docs/judging/SELF_REVIEW.md`: it still says Stage 1 "Fails today".
 
 **Clean-install test, 2026-12-12.** A fresh clone from GitHub, installed by the README on Windows (Python 3.14.0, Node 24, 8 cores), with `STL_DATA_DIR` pointing at the official data checkout (made with the README's sparse command):
