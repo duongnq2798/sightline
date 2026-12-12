@@ -2,7 +2,8 @@
 
 A *setup* is a spot where a team repeatedly uses the same ability. It is found by density clustering
 (DBSCAN) the precise cast positions of one ability for one team, map and side. The cluster fixes a circle:
-its median position and the 80th-percentile distance of its casts (at least 1.5 m). A round counts as
+its median position and the 80th-percentile distance of its casts, but never tighter than the clustering
+distance (eps) of the ability's class. A round counts as
 using the setup when a cast of the ability lands inside that circle, for the scouted team and for the
 league baseline alike, so the two rates are counted by one rule. For each setup we report:
 
@@ -144,7 +145,11 @@ def detect_setups(scope: Scope, classes: tuple[str, ...] = cat.DEVICE_CLASSES, m
                 pts = np.array([[m["x"], m["y"]] for m in members])
                 cx, cy = (float(v) for v in np.median(pts, axis=0))
                 d = np.hypot(pts[:, 0] - cx, pts[:, 1] - cy)
-                radius = float(max(150.0, np.percentile(d, 80)))
+                # Floor the circle at eps, the distance that formed the cluster: a cast that close to the centre
+                # is one DBSCAN would have linked to this spot, so it does the same job. A tighter floor (it was
+                # 1.5 m) let a very tight team cluster shrink the league's circle below that distance and inflate
+                # the lift. Team and league are still counted by this one circle.
+                radius = float(max(eps, np.percentile(d, 80)))
                 # Count the team's rounds by the same circle rule as the league baseline (not by cluster
                 # membership), so the two rates and the lift between them are comparable.
                 rkeys = rounds_in_circle(all_xy, all_keys, cx, cy, radius)

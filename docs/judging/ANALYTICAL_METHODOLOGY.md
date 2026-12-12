@@ -13,7 +13,7 @@ A scope is one team, one map, optionally one side and a date window (`scope.py`)
 1. Take every cast of one ability by the team on that map and side, with the caster's position at the cast.
 2. Cluster positions with DBSCAN: `eps` = 3.2 m for placeable devices (they sit at the caster), 2.6 m otherwise, including thrown traps (Nanoswarm, Razorvine, Barrier Mesh), whose cast position is the throw spot; `min_samples` = 3. A cluster must cover at least 3 distinct rounds.
 3. For each cluster, report:
-   - **centre** (median) and **radius** (80th percentile of distance to centre, at least 1.5 m);
+   - **centre** (median) and **radius** (80th percentile of distance to centre, but never less than the class's clustering distance eps: 2.6 m, or 3.2 m for placeables, so a very tight team cluster cannot shrink the circle the league is counted in);
    - **rate per side-round** and **rate per agent-round** (rounds where that agent was fielded), each as a Wilson rate;
    - **timing**: median, 25th and 75th percentile of cast time, and the share cast in the buy phase (t < 0);
    - **aim**: mean view direction and its mean resultant length *R* (1 = identical aim every time, 0 = random). R separates a practised lineup from a loose habit;
