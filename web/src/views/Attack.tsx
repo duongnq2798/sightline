@@ -24,7 +24,7 @@ export function Attack({ team, map, lastN, geom, onRound }: {
     <div className="workspace">
       <section className="col" aria-labelledby="at-h">
         <div className="col-head"><h2 id="at-h">Where they hit</h2><span className="ledger muted" style={{ fontSize: 11 }}>{a?.rounds ?? '–'} attack rounds</span></div>
-        <div className="chips" style={{ padding: '0 16px 10px' }} role="group" aria-label="Economy">
+        <div className="seg" style={{ margin: '0 16px 12px' }} role="group" aria-label="Economy">
           {econKeys.map((k) => <button key={k} className="chip" aria-pressed={econ === k} onClick={() => setEcon(k)}>{ECON_LABEL[k]} <span className="n">{a!.by_economy[k]!.rounds}</span></button>)}
         </div>
         <div className="col-scroll" style={{ padding: '0 12px 16px', display: 'grid', gap: 12, alignContent: 'start' }}>

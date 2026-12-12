@@ -27,12 +27,12 @@ export function Tendencies({ findings, geom, pinned, togglePin, onRound, selfSco
           <h2 id="tb-h">{selfScout ? 'Your tells' : 'Tendency board'}</h2>
           <span className="ledger muted" style={{ fontSize: 11 }}>{list.length} findings · ranked by evidence</span>
         </div>
-        <div className="chips" style={{ padding: '0 16px 6px' }} role="group" aria-label="Filter by side">
+        <div className="seg" style={{ margin: '0 16px 8px' }} role="group" aria-label="Filter by side">
           {(['all', 'attacker', 'defender'] as const).map((s) => (
             <button key={s} className="chip" aria-pressed={side === s} onClick={() => setSide(s)}>{s === 'all' ? 'Both sides' : s === 'attacker' ? 'Attack' : 'Defense'}</button>
           ))}
         </div>
-        <div className="chips" style={{ padding: '0 16px 10px' }} role="group" aria-label="Filter by kind">
+        <div className="seg" style={{ margin: '0 16px 12px' }} role="group" aria-label="Filter by kind">
           {(['all', 'utility', 'operator', 'attack'] as const).map((k) => (
             <button key={k} className="chip" aria-pressed={kind === k} onClick={() => setKind(k)}>{k === 'all' ? 'All' : k[0].toUpperCase() + k.slice(1)}</button>
           ))}

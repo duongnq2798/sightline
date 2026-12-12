@@ -62,7 +62,7 @@ export function FindingLayer({ f, p, cell, geom }: { f: Finding; p: Project; cel
     const [cx, cy] = p(c.x, c.y)
     return (
       <g>
-        <circle cx={cx} cy={cy} r={Math.max(c.radius / cell, 4)} fill="rgba(124,184,255,.10)" stroke="var(--accent)" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+        <circle cx={cx} cy={cy} r={Math.max(c.radius / cell, 4)} fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth={2} vectorEffect="non-scaling-stroke" />
         <circle cx={cx} cy={cy} r={3.2} fill="var(--ink)" />
       </g>
     )

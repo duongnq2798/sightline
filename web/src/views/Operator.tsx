@@ -37,7 +37,7 @@ export function Operator({ team, map, lastN, geom, onRound }: {
     <div className="workspace">
       <section className="col" aria-labelledby="op-h">
         <div className="col-head"><h2 id="op-h">Operator profile</h2><span className="ledger muted" style={{ fontSize: 11 }}>{res.data?.games ?? '–'} games</span></div>
-        <div className="chips" style={{ padding: '0 16px 10px' }} role="group" aria-label="Side">
+        <div className="seg" style={{ margin: '0 16px 12px' }} role="group" aria-label="Side">
           {(['defender', 'attacker'] as const).map((s) => <button key={s} className="chip" aria-pressed={side === s} onClick={() => { setSide(s); setSel(null) }}>{s === 'attacker' ? 'Attack' : 'Defense'}</button>)}
         </div>
         <div className="col-scroll" style={{ padding: '0 12px 16px', display: 'grid', gap: 12, alignContent: 'start' }}>
@@ -133,7 +133,7 @@ export function Operator({ team, map, lastN, geom, onRound }: {
                       const active = sel === c
                       return (
                         <g key={i} style={{ cursor: 'pointer' }} onClick={() => setSel(c)} role="button" aria-label={`Spot ${i + 1}: ${pct(c.rate.p)} of rounds`}>
-                          <circle cx={x} cy={y} r={Math.max(c.radius / cell, 3)} fill="rgba(124,184,255,.10)" stroke="var(--accent)" strokeWidth={active ? 2.4 : 1.4}
+                          <circle cx={x} cy={y} r={Math.max(c.radius / cell, 3)} fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth={active ? 2.4 : 1.4}
                             strokeDasharray={c.rate.confidence === 'high' ? undefined : '5 4'} vectorEffect="non-scaling-stroke" />
                           <text x={x} y={y - Math.max(c.radius / cell, 3) - 2} textAnchor="middle" style={{ font: `${Math.max(7, 260 / cell)}px var(--f-ledger)` }} fill="var(--ink)">{pct(c.rate.p)}</text>
                         </g>

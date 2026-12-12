@@ -26,7 +26,8 @@ function rasterToDataUrl(g: MapGeom, rgb: string): string {
     img.data[i * 4] = r
     img.data[i * 4 + 1] = gg
     img.data[i * 4 + 2] = b
-    img.data[i * 4 + 3] = Math.round(v * 0.62)
+    // Flat floor with soft edges: a plan, not a heat map. Density only shapes the edge.
+    img.data[i * 4 + 3] = Math.round(Math.min(1, v / 90) * 120)
   }
   ctx.putImageData(img, 0, 0)
   const url = canvas.toDataURL('image/png')

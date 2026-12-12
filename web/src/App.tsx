@@ -72,12 +72,15 @@ function Shell({ meta }: { meta: Meta }) {
       <header className="topbar">
         <a className="wordmark" href="/" aria-label="Sightline home">
           <Wordmark />
-          <span><span className="name">Sightline</span><br /><span className="tag">Opponent tendencies from official match data</span></span>
+          <span><span className="name">Sightline</span><span className="tag">Opponent tendencies from official match data</span></span>
         </a>
         <div className="scope">
-          <span className="scope-label">{selfScout ? 'Self-scout' : 'Scouting'}</span>
-          <TeamPicker teams={meta.teams} opponents={meta.cloud9_opponents} home={meta.home.label} value={team} onChange={(id) => setTeamId(id)} />
-          <span className="scope-label" style={{ marginLeft: 6 }}>Map</span>
+          <div className="field">
+            <span className="scope-label">{selfScout ? 'Self-scout' : 'Scouting'}</span>
+            <TeamPicker teams={meta.teams} opponents={meta.cloud9_opponents} home={meta.home.label} value={team} onChange={(id) => setTeamId(id)} />
+          </div>
+          <div className="field maps">
+          <span className="scope-label">Map</span>
           <div className="chips" role="group" aria-label="Map">
             {overview.loading && <Skeleton h={32} style={{ width: 260, borderRadius: 999 }} />}
             {teamMaps.map((m) => (
@@ -86,15 +89,11 @@ function Shell({ meta }: { meta: Meta }) {
               </button>
             ))}
           </div>
-          <span className="scope-label" style={{ marginLeft: 6 }}>Games</span>
-          <div className="chips" role="group" aria-label="Recency">
-            {([[null, 'All games'], [10, 'Last 10'], [20, 'Last 20']] as [LastN, string][]).map(([n, l]) => (
-              <button key={l} className="chip" aria-pressed={lastN === n} onClick={() => setLastN(n)}>{l}</button>
-            ))}
           </div>
         </div>
       </header>
 
+      <div className="tabbar">
       <nav className="tabs" role="tablist" aria-label="Views">
         {TABS.map(([k, l]) => (
           <button key={k} role="tab" className="tab" aria-selected={tab === k} onClick={() => setTab(k)}>
@@ -103,6 +102,17 @@ function Shell({ meta }: { meta: Meta }) {
           </button>
         ))}
       </nav>
+        {tab !== 'sheet' && (
+          <div className="recency">
+            <span className="scope-label" id="recency-l">Games</span>
+            <div className="seg" role="group" aria-labelledby="recency-l">
+              {([[null, 'All'], [10, 'Last 10'], [20, 'Last 20']] as [LastN, string][]).map(([n, l]) => (
+                <button key={l} className="chip" aria-pressed={lastN === n} onClick={() => setLastN(n)}>{l}</button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
 
       <main>
         {overview.error ? <div style={{ padding: 16 }}><ErrorBox error={overview.error} onRetry={overview.reload} /></div> : !map && !overview.loading ? (

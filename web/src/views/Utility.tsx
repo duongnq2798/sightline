@@ -29,7 +29,7 @@ export function Utility({ team, map, lastN, geom, onRound }: {
       <section className="col" aria-labelledby="ut-h">
         <div className="col-head"><h2 id="ut-h">Utility setups</h2><span className="ledger muted" style={{ fontSize: 11 }}>{rounds} {side === 'attacker' ? 'attack' : 'defense'} rounds</span></div>
         <div style={{ padding: '0 16px 10px', display: 'grid', gap: 8 }}>
-          <div className="chips" role="group" aria-label="Side">
+          <div className="seg" role="group" aria-label="Side">
             {(['defender', 'attacker'] as const).map((s) => <button key={s} className="chip" aria-pressed={side === s} onClick={() => { setSide(s); setSelId(null) }}>{s === 'attacker' ? 'Attack' : 'Defense'}</button>)}
           </div>
           <div className="chips" role="group" aria-label="Utility class">

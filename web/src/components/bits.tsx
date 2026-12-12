@@ -84,10 +84,13 @@ export function PinIcon({ filled }: { filled: boolean }) {
 
 export function Wordmark() {
   return (
-    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
-      <circle cx="7" cy="23" r="3.2" fill="var(--ink)" />
-      <line x1="7" y1="23" x2="25" y2="5" stroke="var(--accent)" strokeWidth="2.2" strokeLinecap="round" />
-      <polyline points="18,5 25,5 25,12" fill="none" stroke="var(--accent)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+      {/* A cast spot and its aim ray: the same mark the map draws for every repeated setup. */}
+      <rect x="0.5" y="0.5" width="33" height="33" rx="8" fill="var(--surface-2)" stroke="var(--line)" />
+      <circle cx="10" cy="24" r="6.5" fill="none" stroke="var(--line-strong)" strokeWidth="1" strokeDasharray="2 2.4" />
+      <circle cx="10" cy="24" r="2.6" fill="var(--ink)" />
+      <line x1="10" y1="24" x2="26" y2="8" stroke="var(--accent)" strokeWidth="2.4" strokeLinecap="round" />
+      <circle cx="26" cy="8" r="2" fill="var(--accent)" />
     </svg>
   )
 }
