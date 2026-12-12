@@ -29,6 +29,8 @@ web/dist/
 .idea/usage.statistics.xml
 .idea/shelf/
 .idea/dataSources.local.xml
+# PyCharm HTTP Client response logs: API output derived from GRID data
+.idea/httpRequests/
 
 # OS / env
 .env
