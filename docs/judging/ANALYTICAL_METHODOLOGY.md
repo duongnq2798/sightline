@@ -27,7 +27,7 @@ A scope is one team, one map, optionally one side and a date window (`scope.py`)
 - **Economy bucket** from the team's total loadout value at round start: pistol (rounds 1 and 13), eco < 6,000, half < 18,000, full otherwise.
 - **Positions** of the Operator holder at recorded events, split by round time (0–20 s, 20–40 s, 40 s+), clustered with DBSCAN (`eps` = 4.5 m).
 - **Early spot**: for each 0–20 s cluster, the share of the side's Operator rounds (bought or picked up) with an engagement inside the cluster's circle before 0:20, and, over the same rounds, after 0:20. Both are counted directly, so a spot that is used later but forms no mid-round cluster is not reported as 0%.
-- **Forwardness** of a position: its projection on the axis from the team's own spawn (0) to the enemy spawn (1). Spawns are the median spawn positions recorded on that map. The team's median forwardness is ranked against every other team's Operator positions on the same map and side (a percentile).
+- **Forwardness** of a position: its projection on the axis from the team's own spawn (0) to the enemy spawn (1). Spawns are the median spawn positions recorded on that map. The team's median forwardness is ranked against the median of every other team on the same map and side, each computed from the same event sources and holding rules (valid, full-rate games). Only teams with at least 20 positions are ranked, the percentile states how many teams it is over, and none is given when fewer than 10 other teams qualify.
 
 ## 4. Attack patterns (`attack.py`)
 

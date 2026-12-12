@@ -9,11 +9,14 @@ positions*: where the Operator player actually fought from. This is the most tac
 it is not a full positional trace, and the product says so.
 
 Forwardness: each position is projected on the axis from the holder's own spawn (0) to the enemy spawn (1).
-The scouted player's median is compared with every other Operator holder on the same map and side, giving a
-league percentile ("plays more forward than 84% of Operator players on Lotus defense").
+The scouted team's median is ranked against the medians of every other team on the same map and side, each
+computed from the same sample sources and the same holding rules (``is_held``). A percentile is reported only
+when at least MIN_LEAGUE_TEAMS other teams have MIN_TEAM_SAMPLES positions or more, and it states how many
+teams it is over ("further forward than 84% of 23 teams' Operator players on Lotus defense").
 """
 from __future__ import annotations
 
+import functools
 from collections import Counter, defaultdict
 
 import numpy as np
@@ -24,6 +27,47 @@ from sightline.analysis.scope import Scope, ScopeData, round_ref, team_games
 
 TIME_BUCKETS = [(0, 20, "0–20s"), (20, 40, "20–40s"), (40, 200, "40s+")]
 OP = "operator"
+# Event sources that record a holder's position. One list for the scouted team and the league.
+SAMPLE_SOURCES = ("damage_dealt", "damage_taken", "kill", "death", "ability", "plant_snapshot")
+MIN_TEAM_SAMPLES = 20
+MIN_LEAGUE_TEAMS = 10
+
+
+def holding_window(weapon: str | None, op_pickup_t: float | None, death_t: float | None) -> dict | None:
+    """When a player held the Operator in a round: from the buy phase (bought) or the pickup, until death."""
+    if weapon != OP and op_pickup_t is None:
+        return None
+    return {"from_t": 0.0 if weapon == OP else op_pickup_t, "death_t": death_t}
+
+
+def is_held(s: dict, h: dict) -> bool:
+    """The holding rule for an engagement position ``s`` of a holder with window ``h``."""
+    if s["t"] is None or s["t"] < 0 or s["src"] not in SAMPLE_SOURCES:
+        return False
+    if h["from_t"] is not None and s["t"] < h["from_t"]:
+        return False
+    return h["death_t"] is None or s["t"] <= h["death_t"] + 0.01
+
+
+def rank_forwardness(team_values: list[float], league_medians: dict[str, tuple[float, int]]) -> dict | None:
+    """Rank the team's median forwardness against other teams' medians (team id -> (median, samples)).
+
+    Only league teams with MIN_TEAM_SAMPLES positions count. No percentile is given when the team itself has
+    fewer than MIN_TEAM_SAMPLES positions or fewer than MIN_LEAGUE_TEAMS league teams qualify."""
+    if not team_values:
+        return None
+    med = float(np.median(team_values))
+    eligible = sorted(m for m, n in league_medians.values() if n >= MIN_TEAM_SAMPLES)
+    enough = len(team_values) >= MIN_TEAM_SAMPLES and len(eligible) >= MIN_LEAGUE_TEAMS
+    return {
+        "median": med, "samples": len(team_values),
+        "league_teams": len(eligible),
+        "league_median": float(np.median(eligible)) if eligible else None,
+        # Share of league teams whose median is behind (percentile) or ahead of (forward_of_team) the team's.
+        "percentile": float(sum(1 for m in eligible if m < med) / len(eligible) * 100) if enough else None,
+        "forward_of_team": float(sum(1 for m in eligible if m > med) / len(eligible) * 100) if enough else None,
+        "min_team_samples": MIN_TEAM_SAMPLES, "min_league_teams": MIN_LEAGUE_TEAMS,
+    }
 
 
 def economy_bucket(round_no: int, team_loadout: int | None) -> str:
@@ -83,21 +127,32 @@ def _op_rounds(sd: ScopeData) -> dict[tuple[str, int], dict]:
             e["start_holder"] = p["player_id"]
         if p["op_pickup_t"] is not None and p["weapon"] != OP:
             e["pickups"].append({"player_id": p["player_id"], "t": p["op_pickup_t"]})
-        e["holders"].append({"player_id": p["player_id"], "agent": p["agent"], "death_t": p["death_t"],
-                             "from_t": 0.0 if p["weapon"] == OP else p["op_pickup_t"]})
+        e["holders"].append({"player_id": p["player_id"], "agent": p["agent"],
+                             **holding_window(p["weapon"], p["op_pickup_t"], p["death_t"])})
     return out
 
 
-def _league_forwardness(map_name: str, side: str, exclude_team: str) -> np.ndarray:
-    rs = store.rows("""
-        SELECT s.x, s.y FROM round_players rp
+@functools.lru_cache(maxsize=64)
+def league_team_medians(map_name: str, side: str) -> dict[str, tuple[float, int]]:
+    """team id -> (median forwardness, positions) of its Operator holders on this map and side, over valid,
+    full-rate games, using the same sources and holding rules as the scouted team's own positions."""
+    q = ",".join("?" * len(SAMPLE_SOURCES))
+    rs = store.rows(f"""
+        SELECT rp.team_id, rp.weapon, rp.op_pickup_t, rp.death_t, s.t, s.x, s.y, s.src
+        FROM round_players rp JOIN games g ON g.game_id = rp.game_id
         JOIN samples s ON s.game_id = rp.game_id AND s.round_no = rp.round_no AND s.player_id = rp.player_id
-        WHERE rp.map = ? AND rp.side = ? AND rp.weapon = ? AND rp.team_id != ? AND rp.game_id IN (SELECT game_id FROM games WHERE valid = 1)
-          AND s.t >= 0 AND (rp.death_t IS NULL OR s.t <= rp.death_t)
-          AND s.src IN ('damage_dealt', 'damage_taken', 'kill', 'death', 'ability')""",
-                    (map_name, side, OP, exclude_team))
-    vals = [maps.forwardness(map_name, side, r["x"], r["y"]) for r in rs]
-    return np.array([v for v in vals if v is not None])
+        WHERE rp.map = ? AND rp.side = ? AND g.valid = 1 AND g.low_rate = 0
+          AND (rp.weapon = ? OR rp.op_pickup_t IS NOT NULL) AND s.t >= 0 AND s.src IN ({q})""",
+                    (map_name, side, OP, *SAMPLE_SOURCES))
+    vals: dict[str, list[float]] = defaultdict(list)
+    for r in rs:
+        h = holding_window(r["weapon"], r["op_pickup_t"], r["death_t"])
+        if h is None or not is_held(r, h):
+            continue
+        v = maps.forwardness(map_name, side, r["x"], r["y"])
+        if v is not None:
+            vals[r["team_id"]].append(v)
+    return {t: (float(np.median(v)), len(v)) for t, v in vals.items()}
 
 
 def profile(scope: Scope) -> dict:
@@ -131,22 +186,17 @@ def profile(scope: Scope) -> dict:
         samples = []
         if op_keys:
             q = ",".join("?" * len(sd.game_ids))
+            qs = ",".join("?" * len(SAMPLE_SOURCES))
             srows = store.rows(f"""SELECT * FROM samples WHERE team_id = ? AND game_id IN ({q}) AND t >= 0
-                                   AND src IN ('damage_dealt','damage_taken','kill','death','ability','plant_snapshot')""",
-                               [scope.team_id, *sd.game_ids])
+                                   AND src IN ({qs})""", [scope.team_id, *sd.game_ids, *SAMPLE_SOURCES])
             hold_idx = {}
             for k in op_keys:
                 for h in ops[k]["holders"]:
                     hold_idx[(k[0], k[1], h["player_id"])] = h
             for s in srows:
                 h = hold_idx.get((s["game_id"], s["round_no"], s["player_id"]))
-                if not h:
-                    continue
-                if h["from_t"] is not None and s["t"] < h["from_t"]:
-                    continue
-                if h["death_t"] is not None and s["t"] > h["death_t"] + 0.01:
-                    continue
-                samples.append(s)
+                if h and is_held(s, h):
+                    samples.append(s)
 
         buckets = []
         for lo, hi, label in TIME_BUCKETS:
@@ -183,15 +233,11 @@ def profile(scope: Scope) -> dict:
             buckets.append({"label": label, "from": lo, "to": hi, "samples": len(bs), "rounds": len(b_rounds),
                             "clusters": clusters})
 
-        # Forwardness vs league.
+        # Forwardness: the team's median ranked against other teams' medians.
         fw_team = [maps.forwardness(scope.map, side, s["x"], s["y"]) for s in samples]
         fw_team = [v for v in fw_team if v is not None]
-        league = _league_forwardness(scope.map, side, scope.team_id) if fw_team else np.array([])
-        aggr = None
-        if fw_team and len(league) >= 30:
-            med = float(np.median(fw_team))
-            aggr = {"median": med, "league_median": float(np.median(league)),
-                    "percentile": float((league < med).mean() * 100), "samples": len(fw_team), "league_samples": int(len(league))}
+        league = {t: v for t, v in league_team_medians(scope.map, side).items() if t != scope.team_id} if fw_team else {}
+        aggr = rank_forwardness(fw_team, league)
         early = [v for s, v in zip(samples, [maps.forwardness(scope.map, side, s["x"], s["y"]) for s in samples]) if v is not None and s["t"] < 20]
 
         # Operator kills and deaths.

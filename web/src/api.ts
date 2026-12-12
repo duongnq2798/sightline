@@ -71,7 +71,11 @@ export interface OpSide {
   holders: { player_id: string; name: string; rounds: number; share: number; agents: Record<string, number> }[]
   possession_shifts: (RoundRef & { player: string; t: number })[]
   time_buckets: { label: string; from: number; to: number; samples: number; rounds: number; clusters: OpCluster[] }[]
-  aggression: { median: number; league_median: number; percentile: number; samples: number; league_samples: number } | null
+  /** Team median forwardness ranked against other teams' medians; percentile is null below the league minimums. */
+  aggression: {
+    median: number; samples: number; league_teams: number; league_median: number | null
+    percentile: number | null; forward_of_team: number | null; min_team_samples: number; min_league_teams: number
+  } | null
   engagement_histogram: { t: number; samples: number }[]
   kills: number; opening_kills: number; opening_kill_rate: Rate | null
   opening_kill_points: (RoundRef & { x: number; y: number; vx: number; vy: number; t: number })[]

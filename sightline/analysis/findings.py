@@ -141,11 +141,12 @@ def early_operator_finding(side: str, s: dict, self_scout: bool) -> dict | None:
     where = _where(c["near_site"], c["site_distance_cm"])
     aggr = s.get("aggression")
     style = ""
-    if aggr:
+    if aggr and aggr.get("percentile") is not None:
+        teams = f"{aggr['league_teams']} other teams' Operator players on this map and side (median positions)"
         if aggr["percentile"] >= 70:
-            style = f" Plays more forward than {round(aggr['percentile'])}% of Operator holders on this map and side."
-        elif aggr["percentile"] <= 30:
-            style = f" More passive than {round(100 - aggr['percentile'])}% of Operator holders on this map and side."
+            style = f" Their median Operator position is further forward than {round(aggr['percentile'])}% of {teams}."
+        elif aggr["forward_of_team"] >= 70:
+            style = f" Their median Operator position is further back than {round(aggr['forward_of_team'])}% of {teams}."
     stmt = (f"In {before['k']} of the {n} {side_l} rounds in which they held an Operator, bought or picked up "
             f"({_pct(before['p'])}), it fought {where} before {split}. "
             f"After {split} it fought there in {after['k']} of the same {n} rounds ({_pct(after['p'])}).{style}")

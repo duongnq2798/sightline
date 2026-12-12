@@ -68,19 +68,30 @@ export function Operator({ team, map, geom, onRound }: {
                   </table>
                 )}
               </div>
-              {d.aggression && (
-                <div className="card">
-                  <h4>How far forward</h4>
-                  <div className="gauge" role="img" aria-label={`Operator positions sit further forward than ${Math.round(d.aggression.percentile)}% of league Operator positions on this side`}>
-                    <div className="league" style={{ left: '50%' }} />
-                    <div className="mark" style={{ left: `calc(${d.aggression.percentile}% - 1.5px)` }} />
+              {d.aggression && (() => {
+                const ag = d.aggression
+                return (
+                  <div className="card">
+                    <h4>How far forward</h4>
+                    {ag.percentile === null ? (
+                      <p className="muted" style={{ margin: 0, fontSize: 13 }}>
+                        No league ranking: it needs {ag.min_team_samples}+ positions for this team ({ag.samples} recorded) and at least {ag.min_league_teams} other teams with {ag.min_team_samples}+ positions each ({ag.league_teams} on this map and side).
+                      </p>
+                    ) : (
+                      <>
+                        <div className="gauge" role="img" aria-label={`Median Operator position further forward than ${Math.round(ag.percentile)}% of ${ag.league_teams} other teams`}>
+                          <div className="league" style={{ left: '50%' }} />
+                          <div className="mark" style={{ left: `calc(${ag.percentile}% - 1.5px)` }} />
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', font: '11px var(--f-ledger)', color: 'var(--muted)' }}><span>Passive</span><span>League median</span><span>Aggressive</span></div>
+                        <p style={{ margin: '10px 0 0', fontSize: 13 }}>
+                          Their median Operator position is further forward than {Math.round(ag.percentile)}% of {ag.league_teams} other teams' medians on this side. <span className="muted">{ag.samples} positions; teams ranked need {ag.min_team_samples}+ positions.</span>
+                        </p>
+                      </>
+                    )}
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', font: '11px var(--f-ledger)', color: 'var(--muted)' }}><span>Passive</span><span>League median</span><span>Aggressive</span></div>
-                  <p style={{ margin: '10px 0 0', fontSize: 13 }}>
-                    Their median Operator position is further forward than {Math.round(d.aggression.percentile)}% of league Operator positions on this side. <span className="muted">{d.aggression.samples} positions vs {d.aggression.league_samples.toLocaleString()} league.</span>
-                  </p>
-                </div>
-              )}
+                )
+              })()}
               <div className="card">
                 <h4>Round outcome</h4>
                 <HBar label="With OP" r={d.round_win.with_op} />
