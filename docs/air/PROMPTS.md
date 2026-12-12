@@ -480,3 +480,57 @@ number or claim changes; read every number from the store.
 Finish with the commit hashes, one line each, the measured numbers asked for above, and anything you could not
 verify. Do not push.
 ```
+
+## Issues 29 and 28: the tenth prompt, sent 2026-12-12
+
+```
+Your commits 3be4aac, 1f686e6, 2d422da and bf727a8 (issue 27, issue 17, api.http) were reviewed outside the IDE:
+198 tests, the build and sightline check pass; NRG Haven defense spots read 2/24 and 1/24 on the store and in a
+browser; every spawn and site centre on all 13 maps lies within 0.08-0.92 of the frame (Bind is 0.085, so the
+"0.09" in your row was corrected to 0.08). The fields api.http asserts exist in the live API. That review opened
+issue 28, and an earlier review noted a card label that is now issue 29. Read both rows in
+docs/judging/SELF_REVIEW.md first; Claude Code confirmed each in the store.
+
+Read AGENTS.md again, then fix them as two separate commits, in the order 29, 28. Same rules:
+- Before each commit run python -m pytest, cd web && npm run build, and python -m sightline check. All must pass.
+- Stage only the files you changed, by name. Never git add -A. Never stage .cache/, .venv/, web/dist/,
+  *.sqlite, *.zst, *.jsonl, .claude/, .impeccable/, social/.
+- One-line subject, short body, then "Made with Claude Agent in JetBrains Air (PyCharm)." before trailers.
+- Bump ANALYSIS_VERSION in sightline/api/cache.py in each commit that changes analysis output.
+- Mark the issue's row in SELF_REVIEW.md as fixed, with the date and what changed.
+- Tests use synthetic inputs only (tests/feedkit.py, tests/synthstore.py).
+- Never claim a tool ran when it did not.
+
+Issue 29: a finding card's rate bar does not say what it counts.
+The card (web/src/components/FindingViews.tsx, FindingCard) shows every finding's rate as "88% · 14/16" with
+no label, and the evidence panel says "Observed 14 of 16 rounds". For a utility setup the title makes that
+clear, but for the Operator position finding the 88% is the share of Operator rounds whose position was on the
+far side of the league median: NRG Ascent defense reads "Operator plays further forward on defense" with
+"88% · 14/16" under a statement that opens "further forward than 97% of 67 other teams". A reader sees two
+unrelated percentages and has to reach the statement's last clause to learn what 88% is.
+- Give the rate bar and the evidence panel's "Observed" row a short label that says what k and n count, per
+  finding kind: for example "Operator rounds further forward than the league median" for the position finding,
+  "defense rounds with the setup" for a utility setup, "plants on this site" for a site lean. Derive it from
+  data the API already returns, or add one field to the finding; do not change any number or the ranking.
+- Apply the same label on the match sheet (web/src/views/MatchSheet.tsx), which prints "14/16 rounds".
+- Report the label each finding kind now shows, and confirm a dump of findings for Cloud9 and NRG on every map
+  has the same ids, numbers and order before and after.
+
+Issue 28: on Ascent both spawn markers sit on blank space.
+Since issue 17 the frame contains both median spawns, but the floor plan is drawn only from event positions and
+casts (maps._points), and almost none are recorded in spawn rooms, so the spawn markers float outside the drawn
+floor. Every player's round-start position is already in the store (round_players.spawn_x, spawn_y), the same
+source as maps.spawns.
+- Add the round-start positions to the points the floor plan is drawn from, so spawn rooms appear as floor.
+  Keep the percentile trim and the anchors from issue 17. The floor plan carries no game artwork; this stays
+  true.
+- Check that the frame size and orientation change only where the new points make them, and report for all 13
+  maps the frame size before and after and whether each spawn marker now sits on drawn floor (an occupied cell
+  within 2 m of it).
+- Add a test with a synthetic store where spawn positions are the only points in a region.
+
+Then update DATA_METHODOLOGY.md (floor plan row) and DEVPOST.md only where a stated fact changes.
+
+Finish with the two commit hashes, one line each, the measured numbers asked for above, and anything you could
+not verify. Do not push.
+```
