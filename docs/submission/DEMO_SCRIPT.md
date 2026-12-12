@@ -33,7 +33,7 @@ Record the real app against the real store at 1440×900, with the browser zoom a
 | 2:02–2:22 | Open the team picker and choose **Cloud9** from the "Cloud9 (self-scout)" group, then **Lotus**. Select "Shear at attacker spawn": 50/79, league 4% (148/3601). Highlight the Self-scout note. | Pick Cloud9 itself for a self-scout. On Lotus attack, Xeppaa's Shear watches the flank by the attacker spawn in 50 of 79 rounds; other teams, about 4%. An opponent would see that. The note looks for a flank spot other teams use instead, and says none clears the bar. |
 | 2:22–2:32 | Recency switch → **Last 10**. The top line updates the game count and dates. | Teams change, so every view can be cut to the last 10 or 20 games, and the top line says which games are in scope. |
 | 2:32–2:40 | Match sheet tab, then the browser's print preview. | The match sheet turns the pinned findings into one printable page, with the evidence line on each call. |
-| 2:40–2:50 | PyCharm with the Air tab open on the agent's summary. Then `docs/judging/SELF_REVIEW.md`. | Built in PyCharm: the Claude Agent in JetBrains Air fixed thirteen self-review issues, one commit each, each re-checked against the real data. |
+| 2:40–2:50 | PyCharm with the Air tab open on the agent's summary. Then `docs/judging/SELF_REVIEW.md`. | Built in PyCharm: the Claude Agent in JetBrains Air fixed sixteen self-review issues, one commit each, each re-checked against the real data. |
 | 2:50–2:55 | The Sightline mark on the graphite background. | Sightline: what they repeat, with the rounds to prove it. |
 
 ## Shot notes

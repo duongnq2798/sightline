@@ -68,7 +68,7 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
   - Shared run configurations for serve, tests, check and cache warm-up, committed in `.idea/runConfigurations/`.
   - The test runner with coverage, which first measured how thin the analysis tests were: 10–22% on the analysis modules.
 - **Claude Agent in JetBrains Air (inside PyCharm)**
-  - It fixed thirteen issues from the project's skeptical self-reviews, each as its own commit made from Air:
+  - It fixed sixteen issues from the project's skeptical self-reviews, each as its own commit made from Air:
     - thrown-trap utility classed as placed devices;
     - site leans tested against zero instead of chance and the league;
     - an early-Operator finding with a hidden denominator;
@@ -81,7 +81,10 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
     - sites numbered S1/S2 instead of named A/B/C, and no callouts;
     - a league baseline circle that could be tighter than the clustering distance, which inflated the demo's own headline lift elevenfold;
     - a "confidence" label that measured frequency;
-    - template sentences that said more than was counted (a flank watch everywhere, "consider varying" with no alternative).
+    - template sentences that said more than was counted (a flank watch everywhere, "consider varying" with no alternative);
+    - rates that never said how many games they came from;
+    - self-scout alternatives that did a different job;
+    - an Operator view whose position ranking never became a finding.
   - The prompts are in the repository word for word (`docs/air/PROMPTS.md`), and the session log with screenshots is in `docs/JETBRAINS.md`.
   - Every Air commit was then reviewed outside the IDE against the real store.
 

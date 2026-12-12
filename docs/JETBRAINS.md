@@ -1,6 +1,6 @@
 # JetBrains usage
 
-**Status (2026-12-12): PyCharm and JetBrains Air in use.** Self-review issues 3, 4, 5, 7, 8, 9, 10, 14, 15, 16, 18, 19 and 20, and the place wording, were fixed by the Claude Agent inside Air and committed from there (14 commits). Before 2026-12-12 nothing in this repository was produced in a JetBrains tool. The shared run configurations in `.idea/runConfigurations/` and `AGENTS.md` were written outside the IDE, to prepare the project for it. This file records what actually happened, with evidence, and never claims usage that did not happen.
+**Status (2026-12-12): PyCharm and JetBrains Air in use.** Self-review issues 3, 4, 5, 7, 8, 9, 10, 14, 15, 16, 18, 19, 20, 23, 24 and 25, and the place wording, were fixed by the Claude Agent inside Air and committed from there (18 commits). Before 2026-12-12 nothing in this repository was produced in a JetBrains tool. The shared run configurations in `.idea/runConfigurations/` and `AGENTS.md` were written outside the IDE, to prepare the project for it. This file records what actually happened, with evidence, and never claims usage that did not happen.
 
 ## Log
 
@@ -104,6 +104,21 @@
   - Read from the store: NRG Haven 30/41 against 66/1,458; Cloud9 Lotus Shear 50/79 against 148/3,601, self-scout alternative "B Pillars: 100 of 3601 comparable rounds (3%), by 22 teams".
   - In a browser at 1440 px: the new frequency labels, the "How often, at worst" heading, the correlation sentence and the self-scout alternative render on NRG Haven and Cloud9 Lotus.
   - Worth knowing: the Haven context now shows NRG won fewer rounds with the wall, 63% (19/30) against 82% (9/11), an interval of −41 to +15 points that includes zero.
+
+### 2026-12-12: seventh Air session (issues 23, 24 and 25 from the second re-score)
+
+- **Prompt.** The eighth prompt in [air/PROMPTS.md](air/PROMPTS.md) asked for three commits, in the order 24, 25, 23.
+- **What it did.**
+  - `cf8f85a` (issue 24): every finding states how many games its rounds came from, and a habit seen in fewer than 3 games is never ranked. This took 242 of 608 findings off the board for the ten warmed teams; 35 of 95 team-maps now show none. Both demo findings keep rank 1.
+  - `0624603` (issue 25): a self-scout alternative must do the same job (a flank device for a flank device, otherwise the same site) and reach 10% of comparable rounds. 11 of 52 Cloud9 notes still name one; Cloud9's Lotus Shear now says none clears the bar.
+  - `8514845` (issue 23): a new Operator-position finding, emitted only when a distribution-free 95% interval for the team's median position lies clear of the league median and the rounds come from 3 or more games. It fires on 3 team-maps (NRG Ascent forward; G2 Sunset and Evil Geniuses Corrode back). NRG Haven does not qualify.
+  - `1db09b2`: the demo's game count corrected to "3 of 4 games".
+- **Review outside the IDE**, by Claude Code:
+  - 195 tests passed; `npm run build` and `sightline check` passed.
+  - `stats.median_ci` gives the same order-statistic ranks as the textbook interval computed with scipy for n = 6, 10, 16, 30 and 76.
+  - A dump of every finding for the ten warmed teams matches the agent's figures: 608 → 369 findings (307 setups, 54 Operator-usage, 5 attack, 3 Operator-position), 35 empty team-maps, 11 of 52 Cloud9 alternatives.
+  - In a browser at 1440 px: the "Games: seen in 7 of the 7 games" row on Cloud9 Lotus, the new self-scout note, and NRG Ascent's "Operator plays further forward on defense" with its counter.
+  - Worth knowing: the Operator-position card's big number (88%) is the share of rounds further forward than the league median, which the statement explains but the card does not.
 
 ## Setup
 

@@ -337,3 +337,73 @@ Issue 20: three template sentences say more than the data does.
 Finish with the three commit hashes, one line each, the measured numbers asked for above, and anything you could
 not verify. Do not push.
 ```
+
+## Issues 23, 24 and 25: the eighth prompt, sent 2026-12-12
+
+The agent made commits `cf8f85a`, `0624603`, `8514845` and `1db09b2` from it.
+
+```
+Your commits a728a81, 0fcae89 and ea9391b (issues 18, 19, 20) were reviewed outside the IDE: 177 tests, the build
+and sightline check pass; a dump of 608 findings matches your figures (548 -> 608, top 3 changed on 55 of 95
+team-maps, 71 flank statements); NRG Haven 30/41 against 66/1458 and Cloud9 Shear 50/79 against 148/3601 read
+from the store; the new labels, the correlation sentence and the self-scout alternative render in a browser.
+
+A second fresh reviewer then re-scored the project. Its findings are open issues 23, 24 and 25 in
+docs/judging/SELF_REVIEW.md; read those rows first. Claude Code confirmed each in the store.
+
+Read AGENTS.md again, then fix the three issues as three separate commits, in the order 24, 25, 23. Same rules:
+- Before each commit run python -m pytest, cd web && npm run build, and python -m sightline check. All must pass.
+- Stage only the files you changed, by name. Never git add -A. Never stage .cache/, .venv/, web/dist/,
+  *.sqlite, *.zst, *.jsonl, .claude/.
+- One-line subject, short body, then "Made with Claude Agent in JetBrains Air (PyCharm)." before trailers.
+- Bump ANALYSIS_VERSION in sightline/api/cache.py in each commit that changes analysis output.
+- Mark the issue's row in SELF_REVIEW.md as fixed, with the date and what changed.
+- Tests use synthetic inputs only (tests/feedkit.py, tests/synthstore.py).
+
+Issue 24: say how many games a habit was seen in.
+Rounds of one game share a line-up and a plan, so 30 rounds from 3 games are fewer independent samples than the
+interval suggests. NRG's top Haven finding takes its 30 rounds from 3 games (9, 10 and 11).
+- Count the distinct games behind every rate a finding states (the k rounds, and the n rounds), and show it:
+  in the statement ("in 30/41 defense rounds across 3 games"), and in the evidence panel.
+- A habit seen in fewer than 3 distinct games is shown but never ranked as a tendency, the same way patterns
+  under 6 rounds are treated now. State the rule next to the existing evidence bar and in
+  ANALYTICAL_METHODOLOGY.md, and keep KNOWN_LIMITATIONS.md's line on independent rounds accurate.
+- Report how many findings this removes from the ranking across Cloud9, Cloud9 GC and the eight opponents warm
+  covers, on every map they played, and whether NRG's Haven and Cloud9's Lotus Shear findings keep their rank.
+
+Issue 25: a self-scout alternative must do the same job.
+alternative_spot takes other teams' most-used spot for the ability whatever it is for: Cloud9's flank-watch
+Shear by the attacker spawn is offered B Pillars, a site spot, used in 3% of comparable rounds.
+- Only name an alternative that has the same role as the team's spot: for a placeable, the same flank-watch
+  status (is_flank_watch); for every other class, the same nearest plant site. Define the rule in a comment.
+- Require a minimum league share as well as the 20 rounds by 3 teams, so a 3% spot is not offered as "what
+  other teams do"; choose the share, state it next to ALT_MIN_ROUNDS with one line on why.
+- When nothing qualifies, keep the existing plain "no counted alternative" sentence.
+- Report how many self-scout notes still name an alternative, and Cloud9's Lotus Shear note as it now reads.
+
+Issue 23: the Operator half of the category produces almost no findings.
+Of 608 findings for the ten warmed teams, 92 are one-line Operator-usage summaries and none is an early-Operator
+finding: early_operator_finding needs the spot in at least 25% of Operator rounds at the interval's low end, which
+almost never happens. The Operator view already ranks a team's median Operator position against other teams'
+medians (aggression: percentile, league_teams, samples).
+- Add an Operator-style finding from that ranking when the team plays the Operator clearly further forward or
+  further back than the league. Do not use the percentile alone: require that a distribution-free 95% interval
+  for the team's median forwardness (for example from order statistics, over one value per Operator round so
+  rounds are not double-counted) lies entirely on one side of the league median, and that the Operator rounds
+  come from at least 3 games. State the sample (rounds, games, teams compared) in the statement, and keep the
+  wording descriptive ("their Operator usually plays further forward than N% of teams"), never causal.
+- Give it a counter that follows from the position (an aggressive Operator can be baited or flashed early; a
+  passive one concedes space), labelled like the other rule-based counters, and a self-scout note.
+- Rank it with the others by the same kind of score; it must not jump above a strong setup finding by default.
+  Do not loosen the early-Operator rule to make findings appear.
+- Report how many teams and maps get the new finding across the ten warmed teams, and the NRG Haven defense
+  statement as it reads (Claude Code measured 24 of 76 rounds with an Operator, mada 92%, median further forward
+  than 65% of 106 teams, so it may well not qualify; say so if it does not).
+
+Then update docs/submission/DEMO_SCRIPT.md and DEVPOST.md where a shown number or note changes; read every number
+from the store. Keep the demo's timing: no shot above about 150 words a minute, ending at 2:55. Do not change
+which examples the demo uses.
+
+Finish with the three commit hashes, one line each, the measured numbers asked for above, and anything you could
+not verify. Do not push.
+```
