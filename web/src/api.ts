@@ -118,7 +118,7 @@ export type Layer =
   | { type: 'plants'; site: string }
 
 export interface Finding {
-  id: string; kind: 'utility_setup' | 'operator_usage' | 'operator_position' | 'attack_site'; class: string; side: Side
+  id: string; kind: 'utility_setup' | 'operator_usage' | 'operator_position' | 'operator_forwardness' | 'attack_site'; class: string; side: Side
   title: string; statement: string; context: string | null; counter: string | null; self_scout_note: string | null
   rate: Rate; baseline?: Rate | null; lift?: number | null; score: number; layer: Layer
   /** Distinct games behind the rate's k rounds and n rounds. */

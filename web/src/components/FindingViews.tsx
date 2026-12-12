@@ -4,7 +4,7 @@ import { ConfGlyph, Lift, PinIcon, RateBar, SideTag, sideColor } from './bits'
 import { Sightline, type Project } from './MapView'
 
 const KIND_LABEL: Record<Finding['kind'], string> = {
-  utility_setup: 'Utility', operator_usage: 'Operator', operator_position: 'Operator', attack_site: 'Attack',
+  utility_setup: 'Utility', operator_usage: 'Operator', operator_position: 'Operator', operator_forwardness: 'Operator', attack_site: 'Attack',
 }
 
 export function FindingCard({ f, active, pinned, onSelect, onPin }: {

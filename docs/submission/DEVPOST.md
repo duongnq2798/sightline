@@ -25,7 +25,7 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
 
 - **Tendencies.** Ranked findings. Each one is a sentence filled with counted rounds, a 95% Wilson interval, the rate other teams show in comparable rounds, and a suggested counter. A habit the whole league shares is labelled *map-standard* and ranked down. A habit at twice the league rate or more is labelled *team-specific*.
 - **Utility.** Repeated setups found by clustering every cast of an ability, with timing, aim consistency and the round-win difference with and without the setup (stated as correlation, with a Newcombe interval, and hidden below 10 rounds on either side).
-- **Operator.** Who holds it, on which buys, and where it fights in the first 20 seconds. Its median position is ranked against the medians of the other teams on the same map and side.
+- **Operator.** Who holds it, on which buys, and where it fights in the first 20 seconds. Its median position is ranked against the medians of the other teams on the same map and side, and becomes a finding only when a distribution-free 95% interval for it lies clear of the league median.
 - **Attack.** Plant-site share for each economy (pistol, eco, half buy, full buy). A site lean is called only when its 95% lower bound beats both chance and the league's share in that economy.
 - **Round replay.** Every finding lists its rounds, and any round replays from the recorded casts, kills, plants and positions.
 - **Match sheet.** Pinned findings become one printable page for the players.

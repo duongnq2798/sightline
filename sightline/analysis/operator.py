@@ -245,6 +245,27 @@ def profile(scope: Scope) -> dict:
         fw_team = [v for v in fw_team if v is not None]
         league = {t: v for t, v in league_team_medians(scope.map, side).items() if t != scope.team_id} if fw_team else {}
         aggr = rank_forwardness(fw_team, league)
+        if aggr:
+            # One value per Operator round (the median of that round's held positions), so a round with many
+            # recorded fights does not count more than a quiet one; the interval for the team's median is
+            # distribution-free (order statistics) over those per-round values.
+            per_round: dict[tuple[str, int], list[float]] = defaultdict(list)
+            for s in samples:
+                v = maps.forwardness(scope.map, side, s["x"], s["y"])
+                if v is not None:
+                    per_round[(s["game_id"], s["round_no"])].append(v)
+            rv = [float(np.median(v)) for v in per_round.values()]
+            ci = stats.median_ci(rv)
+            lm = aggr["league_median"]
+            aggr.update({
+                "rounds": len(rv), "games": stats.game_count(per_round),
+                "round_median": float(np.median(rv)) if rv else None,
+                "round_median_ci": list(ci) if ci else None,
+                "rounds_forward": sum(1 for v in rv if lm is not None and v > lm),
+                "rounds_back": sum(1 for v in rv if lm is not None and v < lm),
+                "round_evidence": [round_ref(sd, g, r) for g, r in sorted(per_round)][:MAX_EVIDENCE],
+                "round_evidence_total": len(per_round),
+            })
         early = [v for s, v in zip(samples, [maps.forwardness(scope.map, side, s["x"], s["y"]) for s in samples]) if v is not None and s["t"] < 20]
 
         # Operator kills and deaths.

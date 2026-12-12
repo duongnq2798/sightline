@@ -231,6 +231,62 @@ def early_operator_finding(side: str, s: dict, self_scout: bool) -> dict | None:
     }
 
 
+def _share_of_axis(v: float) -> str:
+    return f"{round(v * 100)}%"
+
+
+def operator_forwardness_finding(side: str, s: dict, self_scout: bool) -> dict | None:
+    """Their Operator plays clearly further forward (or further back) than the league, from the ranking the
+    Operator view already shows.
+
+    Emitted only when (1) the percentile exists (at least 10 other teams with 20+ positions, the team with 20+),
+    (2) the distribution-free 95% interval for the team's median, over one value per Operator round, lies
+    entirely above or entirely below the league median of team medians, and (3) those rounds come from at
+    least ``stats.MIN_GAMES`` games. The percentile alone is not enough: it has no interval."""
+    a = s.get("aggression")
+    if not a or a.get("percentile") is None or not a.get("round_median_ci") or a.get("league_median") is None:
+        return None
+    lo, hi = a["round_median_ci"]
+    lm = a["league_median"]
+    if a["games"] < stats.MIN_GAMES or not (lo > lm or hi < lm):
+        return None
+    forward = lo > lm
+    n, side_l = a["rounds"], SIDE_LABEL[side]
+    k = a["rounds_forward"] if forward else a["rounds_back"]
+    r = stats.rate(k, n).as_dict()
+    share = round(a["percentile"] if forward else a["forward_of_team"])
+    word = "further forward" if forward else "further back"
+    stmt = (f"Their Operator usually plays {word} than {share}% of {a['league_teams']} other teams' Operator players "
+            f"on this map in {side_l} (team medians). Taking one position per round, the median over their {n} "
+            f"{side_l} Operator rounds across {a['games']} games is {_share_of_axis(a['round_median'])} of the way from "
+            f"their spawn to the enemy spawn (95% interval {_share_of_axis(lo)}–{_share_of_axis(hi)}), against a "
+            f"league median of {_share_of_axis(lm)}; in {k} of those {n} rounds it was {word} than that.")
+    if forward:
+        counter = ("Their Operator takes early forward fights: bait it with a quick peek or flash it before the first "
+                   "contact, and keep a trade ready for the first pick.")
+        tell = "expect early forward Operator fights and plan to bait or flash them"
+    else:
+        counter = ("Their Operator holds deep and concedes space: take early map control in the areas it does not "
+                   "watch, and avoid long sightlines into its usual angles.")
+        tell = "expect the space in front of it to be free and take it early"
+    return {
+        "id": f"op:{side}:forwardness", "kind": "operator_forwardness", "class": "operator", "side": side,
+        "title": f"Operator plays {word} on {side_l}",
+        "statement": stmt,
+        "context": "Positions are recorded at events (damage, kills, abilities, plants), not as a continuous path.",
+        "counter": None if self_scout else counter,
+        "self_scout_note": (f"This is a tell: an opponent scouting you would see your Operator {word} than {share}% "
+                            f"of teams and {tell}.") if self_scout else None,
+        "rate": r, "games": {"k": a["games"], "n": a["games"]},
+        # The same kind of score as the other findings (the rate's lower bound), weighted like the Operator-usage
+        # summary, so it cannot rise above a strong setup by default.
+        "score": r["lo"] * 0.8,
+        "layer": {"type": "operator", "side": side},
+        "evidence": a.get("round_evidence", []), "evidence_total": a.get("round_evidence_total", n),
+        "player": (s["holders"][0]["name"] if s.get("holders") else None),
+    }
+
+
 def _operator_findings(team_id: str, map_name: str, since: str | None, self_scout: bool,
                        last_n: int | None = None) -> list[dict]:
     prof = operator.profile(Scope(team_id=team_id, map=map_name, since=since, last_n_games=last_n))
@@ -257,6 +313,9 @@ def _operator_findings(team_id: str, map_name: str, since: str | None, self_scou
             "player": holder["name"] if holder else None,
         })
         f = early_operator_finding(side, s, self_scout)
+        if f:
+            out.append(f)
+        f = operator_forwardness_finding(side, s, self_scout)
         if f:
             out.append(f)
     return out

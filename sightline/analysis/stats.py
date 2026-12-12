@@ -55,6 +55,26 @@ def rate(k: int, n: int) -> Rate:
     return Rate(k=k, n=n, p=(k / n if n else 0.0), lo=lo, hi=hi, confidence=confidence_label(k, n))
 
 
+def median_ci(values, conf: float = 0.95) -> tuple[float, float] | None:
+    """Distribution-free interval for a median from order statistics.
+
+    With n sorted values, the number below the true median is Binomial(n, 1/2). The interval is
+    [x_(r), x_(n-r+1)] for the largest r with P(B <= r - 1) <= (1 - conf) / 2, so its coverage is at least
+    ``conf`` whatever the distribution. None below 6 values, where no such r exists at 95%."""
+    xs = sorted(values)
+    n = len(xs)
+    alpha = (1.0 - conf) / 2
+    cdf, r = 0.0, 0
+    for i in range(n + 1):  # cdf = P(B <= i)
+        cdf += math.comb(n, i) * 0.5 ** n
+        if cdf > alpha:
+            break
+        r = i + 1
+    if r < 1:
+        return None
+    return xs[r - 1], xs[n - r]
+
+
 # Rounds of one game share a line-up and a plan, so they are not independent samples. A habit seen in fewer
 # than 3 distinct games is shown but never ranked as a tendency (like patterns under 6 rounds).
 MIN_GAMES = 3
