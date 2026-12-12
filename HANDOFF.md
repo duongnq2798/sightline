@@ -51,6 +51,7 @@ Last updated 2026-12-12. Read this first when picking the project up in a new se
 - The Air Claude Terminal first failed with "401 Invalid API key", because the User environment variables `ANTHROPIC_BASE_URL` (a third-party proxy) and `ANTHROPIC_API_KEY` overrode the login. With the owner's OK both were deleted; Air then ran on Opus 5.5.
 - **Workflow that works:** the Air agent fixes one issue, runs pytest, the web build and `sightline check`, and commits (stating "Made with Claude Agent in JetBrains Air (PyCharm)."). Claude Code then reviews each commit: diff, tests, and numbers re-counted on the store.
 - Issues 3, 4 and 5 were done this way: commits `2fde701`, `56ab9b7`, `6b95d9a`. After review, a survivorship caveat was added to the early-Operator finding. 100 tests pass and `ANALYSIS_VERSION` is 8.
+- Second Air prompt: issues 7, 14 and 8 (`28a33fc`, `4f26ff0`, `881625d`), reviewed: 131 tests pass, coverage 79% overall and 94–100% per analysis module, `ANALYSIS_VERSION` 10. The agent reported a forwardness-scale bug, now issue 15 (open).
 - On the store, the stricter tests cut attack findings from 380 to 14 and early-Operator findings from 9 to 3, over the 159 team-maps with at least 60 attack rounds. Cloud9 keeps 2–16 findings per map.
 
 ## Next work, in order
@@ -61,9 +62,9 @@ Last updated 2026-12-12. Read this first when picking the project up in a new se
    - ~~Issue 4~~ done 2026-12-12 in Air (`56ab9b7`).
    - ~~Issue 5~~ done 2026-12-12 in Air (`6b95d9a`).
    - ~~Issue 6~~ done 2026-12-12 (Newcombe interval, hidden below 10 rounds).
-   - **Issue 7:** compute the Operator forwardness percentile against per-team medians.
-   - **Issue 8:** add tests for setups, attack, Operator and findings.
-   - **Issue 9:** add a last-N-games filter. **Issue 14:** fix the cap on evidence lists.
+   - ~~Issue 7~~, ~~Issue 8~~, ~~Issue 14~~ done 2026-12-12 in Air.
+   - **Issue 15:** the forwardness spawn axis (see SELF_REVIEW).
+   - **Issue 9:** add a last-N-games filter. **Issue 10:** callouts.
 
    After the analysis changes, bump `ANALYSIS_VERSION` in `sightline/api/cache.py`.
 2. Keep recording each Air session in `docs/JETBRAINS.md` and `docs/air/PROMPTS.md`, and each statistical bug caught by review in `AI_SHOWCASE.md`.

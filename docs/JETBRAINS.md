@@ -1,6 +1,6 @@
 # JetBrains usage
 
-**Status (2026-12-12): PyCharm and JetBrains Air in use.** Self-review issues 3, 4 and 5 were fixed by the Claude Agent inside Air and committed from there. Before 2026-12-12 nothing in this repository was produced in a JetBrains tool. The shared run configurations in `.idea/runConfigurations/` and `AGENTS.md` were written outside the IDE, to prepare the project for it. This file records what actually happened, with evidence, and never claims usage that did not happen.
+**Status (2026-12-12): PyCharm and JetBrains Air in use.** Self-review issues 3, 4, 5, 7, 8 and 14 were fixed by the Claude Agent inside Air and committed from there. Before 2026-12-12 nothing in this repository was produced in a JetBrains tool. The shared run configurations in `.idea/runConfigurations/` and `AGENTS.md` were written outside the IDE, to prepare the project for it. This file records what actually happened, with evidence, and never claims usage that did not happen.
 
 ## Log
 
@@ -33,6 +33,27 @@
   - It re-counted the findings on the real store, comparing the code before and after (figures in `AI_SHOWCASE.md`, mistake 10).
   - It found one gap: a holder killed before 0:20 cannot be counted after it, so the later share is not a rotation measure. That caveat was added to the finding's context and to `KNOWN_LIMITATIONS.md` by Claude Code, not by the Air agent.
 
+### 2026-12-12: second Air session (issues 7, 14, 8)
+
+- **Same agent and set-up.** The third prompt in [air/PROMPTS.md](air/PROMPTS.md) asked for issues 7, 14 and 8 in that order, committing after each.
+- **Commits made by the agent in Air:**
+  - `28a33fc`: Operator forwardness ranked against other teams' medians, using the same sources and holding rule (`operator.is_held`). No percentile is given below 10 teams (issue 7).
+  - `4f26ff0`: each capped evidence list now carries its total, and the app says "showing 40 of 79 rounds". Operator-usage findings now list their rounds (issue 14).
+  - `881625d`: end-to-end tests on small synthetic stores (`tests/synthstore.py`, `tests/test_analysis_store.py`) (issue 8).
+- **Checking that the tests can fail.** The new tests all passed on their first run, so the agent broke two rules on purpose and saw three tests fail:
+  - the league baseline no longer excluded the scouted team;
+  - positions were counted after the holder died.
+
+  It then restored both files.
+- **A new bug it reported.** The agent also reported a bug it had not been asked about: defender forwardness comes out negative. That is now self-review issue 15, confirmed on the store.
+- **Screenshot** of the agent's summary: [jetbrains/2026-12-12-air-session-issues-7-14-8.png](jetbrains/2026-12-12-air-session-issues-7-14-8.png).
+- **Review outside the IDE**, by Claude Code in the Claude desktop app:
+  - It read each diff and ran the suite: 131 passed.
+  - `npm run build` and `sightline check` passed.
+  - It re-ran coverage and got the same figures the agent reported: attack 100%, findings 97%, operator 98%, setups 94%, `sightline/` 79%.
+  - On the store it counted 11–106 qualifying league teams per map and side, except Summit (2 per side) and Sunset attack (8), which correctly get no percentile.
+  - The spawn bug was traced to the spawn axis: on Haven the two recorded spawns are 34 m apart and the sites lie beyond the defender spawn.
+
 ## Setup
 
 1. Install the **JetBrains Toolbox App** from jetbrains.com/toolbox-app, then install **PyCharm** from it. Since 2025.1 PyCharm is one product: the core features are free, and Pro features need a subscription (the hackathon's JetBrains codes arrive by email within 5 business days of registering).
@@ -49,7 +70,9 @@ The verified open issues in [docs/judging/SELF_REVIEW.md](judging/SELF_REVIEW.md
 | ~~Reclassify thrown utility (issue 3)~~ | Done in Air, `2fde701` |
 | ~~Site preference against chance; timing per economy (issue 4)~~ | Done in Air, `56ab9b7` |
 | ~~Early-Operator denominator and rotation claim (issue 5)~~ | Done in Air, `6b95d9a` |
-| Tests for setups, attack, Operator and findings (issue 8) | Test runner, coverage |
+| ~~Tests for setups, attack, Operator and findings (issue 8)~~ | Done in Air, `881625d`; coverage measured |
+| ~~Operator percentile against team medians (issue 7)~~ | Done in Air, `28a33fc` |
+| ~~Totals next to capped evidence lists (issue 14)~~ | Done in Air, `4f26ff0` |
 | Last-N-games filter in the UI (issue 9) | Air agent task across `sightline/api` and `web/src` |
 | Store inspection while verifying the fixes | Database tool window on `.cache/sightline.sqlite`, read-only |
 

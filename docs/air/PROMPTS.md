@@ -70,3 +70,47 @@ Commit rules for every commit:
 Finish with a short summary of the three commits (hashes and one line each) and anything you could not
 verify. Do not push.
 ```
+
+---
+
+## Issues 7, 14 and 8: the third prompt, sent 2026-12-12
+
+The agent made commits `28a33fc`, `4f26ff0` and `881625d` from it.
+
+```
+Your commits 2fde701, 56ab9b7 and 6b95d9a were reviewed outside the IDE: 100 tests pass, the build and
+sightline check pass, and the store re-count is recorded in AI_SHOWCASE.md (mistake 10). One follow-up was
+committed in 140230d (a survivorship caveat in the early-Operator context; ANALYSIS_VERSION is now 8).
+Read AGENTS.md again, then do three things in order, committing after each. Same commit rules as before:
+- Run python -m pytest, cd web && npm run build, and python -m sightline check first. All must pass.
+- Stage only the files you changed, by name. Never git add -A. Never stage .cache/, .venv/, web/dist/,
+  *.sqlite, *.zst, *.jsonl.
+- One-line subject, short body, then "Made with Claude Agent in JetBrains Air (PyCharm)." before trailers.
+- Bump ANALYSIS_VERSION in sightline/api/cache.py once per analysis change.
+- Mark the issue Fixed in docs/judging/SELF_REVIEW.md with today's date and one line on what changed.
+
+1. Issue 7 (sightline/analysis/operator.py, "aggression"): the forwardness percentile compares the team's
+   median forwardness with individual league samples, and the league samples come from different sources
+   than the team's. Rank the team's median against the per-team medians of every other team on the same map
+   and side, computed from the same sample sources and the same holding rules as the team's own samples.
+   Report how many league teams the percentile is over, and do not report a percentile when fewer than 10
+   other teams have at least 20 samples. Update the finding text and the Operator view if they depend on it.
+   Add tests with synthetic inputs only. Commit.
+
+2. Issue 14: "every number opens its rounds" overstates, because evidence lists are capped (40-60 rounds)
+   and Operator-usage findings list none. Wherever a list is capped, return the total count next to the list
+   (e.g. evidence_total) and make the UI say "showing 40 of 79 rounds" when it is cut. Give Operator-usage
+   findings their rounds as evidence. Do not remove the caps. Tests with synthetic inputs. Commit.
+
+3. Issue 8: tests for setups, attack, Operator and findings. Coverage was measured in PyCharm at operator.py
+   10%, attack.py 16% (before your test_attack.py), findings.py 21%, setups.py 22%. Add focused tests with
+   synthetic inputs only (tests/feedkit.py or small in-memory stores; never the real .cache store) for the
+   paths a judge would question: detect_setups on a tiny synthetic store, operator.profile buckets and
+   presence, and findings() ranking and wording. Measure with python -m coverage run --source=sightline -m pytest
+   then python -m coverage report (coverage is installed; pytest-cov is not) and put the before and after
+   per-module figures in the commit body, as measured, not estimated. Mark issue 8 Fixed only if each of the
+   four modules is at least 60%; otherwise mark it In progress with the figures. Commit.
+
+Finish with a short summary of the commits (hashes and one line each), the coverage figures, and anything you
+could not verify. Do not push.
+```
