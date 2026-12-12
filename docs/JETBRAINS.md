@@ -1,6 +1,6 @@
 # JetBrains usage
 
-**Status (2026-12-12): PyCharm and JetBrains Air in use.** Self-review issues 3, 4, 5, 7, 8, 9, 10, 14, 15 and 16, and the place wording, were fixed by the Claude Agent inside Air and committed from there (11 commits). Before 2026-12-12 nothing in this repository was produced in a JetBrains tool. The shared run configurations in `.idea/runConfigurations/` and `AGENTS.md` were written outside the IDE, to prepare the project for it. This file records what actually happened, with evidence, and never claims usage that did not happen.
+**Status (2026-12-12): PyCharm and JetBrains Air in use.** Self-review issues 3, 4, 5, 7, 8, 9, 10, 14, 15, 16, 18, 19 and 20, and the place wording, were fixed by the Claude Agent inside Air and committed from there (14 commits). Before 2026-12-12 nothing in this repository was produced in a JetBrains tool. The shared run configurations in `.idea/runConfigurations/` and `AGENTS.md` were written outside the IDE, to prepare the project for it. This file records what actually happened, with evidence, and never claims usage that did not happen.
 
 ## Log
 
@@ -90,6 +90,20 @@
   - 167 tests passed; `npm run build` and `sightline check` passed.
   - The agent had not checked that rankings were unchanged. Claude Code dumped every finding for Cloud9, Cloud9 GC and the eight opponents `warm` covers (95 team-maps, 548 findings) at the commit before and after: order, scores, counts and titles are identical; 57 statements changed, all setup findings, and the only change in each is the added "(N m from X site)". That matches the agent's 57 of 450.
   - In a browser, the Haven finding and its counter read "at A Sewer (14 m from B site)", and the Operator spot panel reads "Where: on B site".
+
+### 2026-12-12: sixth Air session (issues 18, 19 and 20 from the re-score)
+
+- **Prompt.** The seventh prompt in [air/PROMPTS.md](air/PROMPTS.md) asked for three separate commits. The issues came from a fresh reviewer's re-score.
+- **What it did.**
+  - `a728a81` (issue 18): the setup circle is never tighter than the clustering distance, so the league baseline counts other teams' casts that do the same job. NRG's Haven Toxic Screen went from 6 of 1,458 league rounds (lift 177.8) to 66 of 1,458 (lift 16.2) and is still NRG's top Haven finding.
+  - `0fcae89` (issue 19): the "confidence" words now say what the rule measures: "Most rounds", "Often", "Sometimes", "Too few rounds".
+  - `ea9391b` (issue 20): "covers the flank" only when the device is nearer the attackers' spawn than any site; self-scout notes name a counted alternative spot; the win rate with and without a setup is shown as correlation.
+- **Review outside the IDE**, by Claude Code:
+  - 177 tests passed; `npm run build` and `sightline check` passed.
+  - A dump of every finding for Cloud9, Cloud9 GC and the eight warmed opponents, compared with the one taken before the session, matches the agent's figures: 548 → 608 findings, top 3 changed on 55 of 95 team-maps (membership on 41), 71 flank statements, no "Consider varying" left.
+  - Read from the store: NRG Haven 30/41 against 66/1,458; Cloud9 Lotus Shear 50/79 against 148/3,601, self-scout alternative "B Pillars: 100 of 3601 comparable rounds (3%), by 22 teams".
+  - In a browser at 1440 px: the new frequency labels, the "How often, at worst" heading, the correlation sentence and the self-scout alternative render on NRG Haven and Cloud9 Lotus.
+  - Worth knowing: the Haven context now shows NRG won fewer rounds with the wall, 63% (19/30) against 82% (9/11), an interval of −41 to +15 points that includes zero.
 
 ## Setup
 

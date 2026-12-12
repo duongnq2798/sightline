@@ -10,7 +10,7 @@ Written 2026-12-10, before submission, so the weak points are fixed rather than 
 
 | Criterion | 2026-12-10 | 2026-12-12 | Main reason now |
 |---|---|---|---|
-| Stage 1: theme and JetBrains tools | Fails | **Pass, weak** | PyCharm run configurations are committed and 11 commits were made from Air with the prompts logged word for word. All of it happened on one day, after the product was built in the Claude desktop app; the honest log is what carries it. |
+| Stage 1: theme and JetBrains tools | Fails | **Pass, weak** | PyCharm run configurations are committed and 14 commits were made from Air with the prompts logged word for word. All of it happened on one day, after the product was built in the Claude desktop app; the honest log is what carries it. |
 | Technological implementation | 7 | **8** | Streaming parser, store invariants that caught real bugs, versioned cache, Wilson and Newcombe intervals, 167 tests at 87% coverage. Lost: the baseline circle can be 1.5 m (issue 18); "confidence" measures frequency, not certainty (issue 19); no frontend tests. |
 | Design | 6.5 | **6.5** | The board, map and evidence layout holds together and works on a phone; maps now match the game. Floor plans are still blocky rasters, and titles such as "Trapwire 53 m from C site" read poorly. |
 | Potential impact | 6 | **6** | Insights are mostly utility placement; counters are one sentence per utility class and self-scout notes do not say what to vary (issue 20). The own-data path is a real plus. |

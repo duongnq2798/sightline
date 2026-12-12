@@ -68,6 +68,7 @@ Last updated 2026-12-12. Read this first when picking the project up in a new se
    - ~~Issue 10~~, ~~Issue 16~~ done 2026-12-12 in Air (`e37acdf` callouts from valorant-api.com; `0dab0e7` maps drawn in the minimap's orientation instead of mirrored).
    - **Issue 17:** Ascent's floor plan cuts off both spawns.
    - ~~A Sewer wording~~ done 2026-12-12 in Air (`d7ac512`): statements add "(N m from B site)" when a site is within 25 m; rankings checked unchanged on 548 findings.
+   - Issues 18, 19, 20 (from the 2026-12-12 re-score) done in Air (`a728a81`, `0fcae89`, `ea9391b`), reviewed: Haven is now 30/41 against 66/1,458 (lift 16.2), Shear 50/79 against 148/3,601. The Haven context shows NRG won fewer rounds with the wall (63% vs 82%, CI includes zero); the narration does not mention it yet. Issue 21 (README screenshots) waits for the owner.
 
    After the analysis changes, bump `ANALYSIS_VERSION` in `sightline/api/cache.py`.
 2. Keep recording each Air session in `docs/JETBRAINS.md` and `docs/air/PROMPTS.md`, and each statistical bug caught by review in `AI_SHOWCASE.md`.

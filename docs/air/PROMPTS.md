@@ -271,3 +271,69 @@ Then:
 
 Finish with the commit hash and one line, and anything you could not verify. Do not push.
 ```
+
+## Issues 18, 19 and 20: the seventh prompt, sent 2026-12-12
+
+The agent made commits `a728a81`, `0fcae89` and `ea9391b` from it.
+
+```
+Your commit d7ac512 (place wording) was reviewed outside the IDE: 167 tests, the build and sightline check pass.
+A before/after dump of 548 findings (Cloud9, Cloud9 GC and the eight opponents warm covers, 95 team-maps) shows
+identical order, scores, counts and titles; the 57 changed statements differ only by the added site distance.
+In a browser the Haven finding reads "at A Sewer (14 m from B site)" and the Operator spot panel reads correctly.
+
+A fresh reviewer then re-scored the project as a skeptical judge. Three of its findings are now open issues 18, 19
+and 20 in docs/judging/SELF_REVIEW.md; read those rows first. The first one touches the demo's headline number,
+so it matters most.
+
+Read AGENTS.md again, then fix the three issues as three separate commits, in this order. Same commit rules:
+- Before each commit run python -m pytest, cd web && npm run build, and python -m sightline check. All must pass.
+- Stage only the files you changed, by name. Never git add -A. Never stage .cache/, .venv/, web/dist/,
+  *.sqlite, *.zst, *.jsonl, .claude/.
+- One-line subject, short body, then "Made with Claude Agent in JetBrains Air (PyCharm)." before trailers.
+- Bump ANALYSIS_VERSION in sightline/api/cache.py in each commit that changes analysis output.
+- Mark the issue's row in SELF_REVIEW.md as fixed, with the commit's date and what changed.
+
+Issue 18: the league baseline circle can be tighter than the clustering distance.
+detect_setups gives a setup radius = max(1.5 m, 80th percentile of member distances), and both the team's rate
+and the league baseline are counted inside that circle. The team's own cluster is found with DBSCAN eps 2.6 m
+(3.2 m for placeables), so a tight cluster gets a 1.5 m circle, and other teams' casts 2 m away, which do the
+same job, are not counted. Measured in the store for NRG's Haven Toxic Screen (defense, Viper, denominator
+1,458 other-team rounds): 6 rounds at 1.5 m, 70 at 3 m, 120 at 5 m.
+- Floor the comparison radius at the eps of the setup's class, so the circle is never tighter than the distance
+  that formed the cluster. Keep counting the team and the league by the same circle, so the lift stays fair.
+  If you think a different floor is more defensible, choose it and say why in a comment.
+- This changes counts, lifts and rankings. That is expected. Report, as measured, before and after: the NRG
+  Haven Toxic Screen finding (team k/n, league k/n, lift, rank), Cloud9's Lotus Shear finding, and how many
+  top-3 findings changed across Cloud9, Cloud9 GC and the eight opponents warm covers, on every map they played.
+- Update every number that changed in docs/submission/DEMO_SCRIPT.md, DEVPOST.md, README.md and docs/judging/
+  (search for 6/1458, 6 of 1,458, 0.4%, 177, 48/79, 133/3601, 3.7%, 16.5). Read each new number from the store.
+  If the Haven example is no longer the strongest team-specific finding, say so in your report; do not change
+  which example the demo uses.
+
+Issue 19: "confidence" names a frequency, not a certainty.
+stats.confidence_label sets high/medium/low from the Wilson lower bound (at least 50% / at least 25%), so a
+precise 24 of 76 reads "Low confidence". Keep the rule and the internal keys (they gate which findings appear,
+so nothing should appear or disappear in this commit), but make every word a user reads say what it measures:
+how often the habit happens, at worst, given the sample. For example "Most rounds", "Often", "Sometimes" and
+"Too few rounds", or your own better words. Change the label text, the legend, the "Confidence" heading in the
+evidence panel, the map legend's line about medium confidence, and the docs that describe the scale
+(ANALYTICAL_METHODOLOGY.md, KNOWN_LIMITATIONS.md, README.md, DEMO_SCRIPT.md if it says "high confidence").
+Report a before/after dump showing that no finding was added or removed.
+
+Issue 20: three template sentences say more than the data does.
+- "covers the flank": every placeable set on attack is called a flank watch. Use the neutral placeable wording
+  unless you can define a measurable rule for a flank (for example, the device sits nearer the team's own
+  spawn than the site it attacks). If you add a rule, state it in a comment and test it.
+- Self-scout notes end "Consider varying the setup" without saying how. Replace that with something counted.
+  One option: where other teams on the same map and side most often use the same ability, with its count, as
+  the alternative. If no alternative clears the evidence bar, say so plainly instead of naming one.
+- Each setup already carries "outcome", the win rate with and without it (two_proportion_diff). Show it in the
+  finding's context when it is reportable, worded as correlation ("rounds with this setup were won X% of the
+  time (k/n), against Y% without (k/n); difference D points, 95% CI lo to hi"), never as cause. When it is not
+  reportable, leave it out.
+- Tests with synthetic inputs for each change. Do not touch the counters' advice beyond these three points.
+
+Finish with the three commit hashes, one line each, the measured numbers asked for above, and anything you could
+not verify. Do not push.
+```
