@@ -407,3 +407,76 @@ which examples the demo uses.
 Finish with the three commit hashes, one line each, the measured numbers asked for above, and anything you could
 not verify. Do not push.
 ```
+
+## Issues 27 and 17, HTTP Client and inspections: the ninth prompt, sent 2026-12-12
+
+```
+Your commits cf8f85a, 0624603, 8514845 and 1db09b2 (issues 24, 25, 23) were reviewed outside the IDE: 195 tests,
+the build and sightline check pass; NRG Haven 30/41 across 3 of 4 games and Cloud9's Lotus Shear across 7 of 7
+read from the store; the Operator position finding renders on NRG Ascent defense. The project has since been
+submitted on Devpost; it can still be edited until the deadline, so this work still counts.
+
+Two open issues remain in docs/judging/SELF_REVIEW.md: 27 (new) and 17. Read those rows first. Claude Code
+confirmed both in the store. Then this session also uses two PyCharm features the project has not used yet.
+
+Read AGENTS.md again, then make four separate commits, in the order 27, 17, HTTP client, inspections. Same rules:
+- Before each commit run python -m pytest, cd web && npm run build, and python -m sightline check. All must pass.
+- Stage only the files you changed, by name. Never git add -A. Never stage .cache/, .venv/, web/dist/,
+  *.sqlite, *.zst, *.jsonl, .claude/, .impeccable/, social/.
+- One-line subject, short body, then "Made with Claude Agent in JetBrains Air (PyCharm)." before trailers.
+- Bump ANALYSIS_VERSION in sightline/api/cache.py in each commit that changes analysis output.
+- Mark the issue's row in SELF_REVIEW.md as fixed, with the date and what changed.
+- Tests use synthetic inputs only (tests/feedkit.py, tests/synthstore.py).
+- Never claim a tool ran when it did not. If something below needs the IDE window and you cannot drive it, say so.
+
+Issue 27: the Operator map's spot percentages use a different denominator from the card above them.
+NRG Haven defense has 24 Operator rounds (the "Rounds with an Operator" card). In the 0-20 s tab only 7 of them
+have a recorded Operator position, and each spot's rate is counted over those 7 (operator.py, the time-bucket
+clusters: stats.rate(len(mr), len(b_rounds))). The map prints "29%" for 2 of 7, the legend says
+"Repeated spot (% of OP rounds)", and the spot panel says "held the Operator here in 2 of 7 Operator rounds",
+next to a card that says 24. The early-Operator finding counts the same kind of spot over all Operator rounds
+(spot_presence over op_keys), so the view and the finding disagree.
+- Count each spot's rate over the side's Operator rounds (24 here), the question a coach asks, and show the time
+  tab's coverage separately ("7 of 24 Operator rounds have a recorded position in 0-20 s").
+- Make the legend, the aria-labels, the map label and the spot panel sentence state the denominator, and make
+  them agree with the early-Operator finding's wording.
+- If you decide the per-window denominator is the right one instead, keep it but say so in every label and in
+  ANALYTICAL_METHODOLOGY.md, with one line on why. Either way no label may read "% of OP rounds" for a rate whose
+  denominator is not all Operator rounds.
+- Report NRG Haven defense's 0-20 s top spot before and after, and whether any finding's text or rank changed
+  across Cloud9, Cloud9 GC and the eight opponents warm covers.
+
+Issue 17: the Ascent floor plan cuts off both spawns.
+maps.raster trims the position cloud by percentile (_main_area), so on Ascent the median attacker spawn projects
+to 1.17 of the frame width and the defender spawn to -0.05 (frame 233 x 320 cells); their markers are clipped.
+- Make the frame always contain both median spawns and every plant site, with a margin, on every map, while
+  keeping the percentile trim for stray points elsewhere. Keep the minimap orientation (test_map_orientation.py)
+  unchanged.
+- Add a test with a synthetic store whose spawn sits outside the trimmed cloud.
+- Report, for all 13 maps, the frame size before and after and the position of both spawns and every site in
+  frame units, and confirm none falls outside [0, 1].
+
+PyCharm HTTP Client: a checked request file for the API.
+- Add api.http (with http-client.env.json, environment "local", host http://127.0.0.1:8765) covering every
+  /api route in sightline/api/app.py, with NRG (97) on Haven defense as the example scope, and a response
+  handler on each request (client.test) that checks the status and the fields the web app relies on. The
+  handlers must check shape and invariants (for example k <= n, lo <= p <= hi, evidence_total >= len(evidence)),
+  never a GRID-derived number, so the file contains no licensed data.
+- Mention the file in README.md's "Run it locally" section and in docs/JETBRAINS.md, one line each.
+- You cannot run these from the agent unless you can drive the IDE's HTTP Client; say whether you ran them. The
+  owner will run them in PyCharm and record the result.
+
+PyCharm inspections.
+- If your tools include the IDE's own inspections (for example a get_file_problems or inspect-code tool from
+  the JetBrains integration), run them on sightline/ and web/src/, fix the real problems in one commit, and list
+  what you fixed and what you left with one line of why. Analysis output must not change: dump the findings for
+  Cloud9 and NRG on every map before and after and confirm they are identical.
+- If you do not have the IDE's inspections, say so and skip this commit. Do not substitute another linter and
+  call it a PyCharm inspection.
+
+Then update docs/submission/DEVPOST.md, docs/submission/DEMO_SCRIPT.md and AI_SHOWCASE.md only where a shown
+number or claim changes; read every number from the store.
+
+Finish with the commit hashes, one line each, the measured numbers asked for above, and anything you could not
+verify. Do not push.
+```
