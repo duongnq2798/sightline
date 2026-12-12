@@ -1,6 +1,6 @@
 # JetBrains usage
 
-**Status (2026-12-12): PyCharm and JetBrains Air in use.** Self-review issues 3, 4, 5, 7, 8, 9, 10, 14, 15, 16, 18, 19, 20, 23, 24 and 25, and the place wording, were fixed by the Claude Agent inside Air and committed from there (18 commits). Before 2026-12-12 nothing in this repository was produced in a JetBrains tool. The shared run configurations in `.idea/runConfigurations/` and `AGENTS.md` were written outside the IDE, to prepare the project for it. This file records what actually happened, with evidence, and never claims usage that did not happen.
+**Status (2026-12-12): PyCharm and JetBrains Air in use.** Self-review issues 3, 4, 5, 7, 8, 9, 10, 14, 15, 16, 17, 18, 19, 20, 23, 24, 25 and 27, and the place wording, were fixed by the Claude Agent inside Air and committed from there (22 commits, including an HTTP Client request file). Before 2026-12-12 nothing in this repository was produced in a JetBrains tool. The shared run configurations in `.idea/runConfigurations/` and `AGENTS.md` were written outside the IDE, to prepare the project for it. This file records what actually happened, with evidence, and never claims usage that did not happen.
 
 ## Log
 
@@ -119,6 +119,23 @@
   - A dump of every finding for the ten warmed teams matches the agent's figures: 608 → 369 findings (307 setups, 54 Operator-usage, 5 attack, 3 Operator-position), 35 empty team-maps, 11 of 52 Cloud9 alternatives.
   - In a browser at 1440 px: the "Games: seen in 7 of the 7 games" row on Cloud9 Lotus, the new self-scout note, and NRG Ascent's "Operator plays further forward on defense" with its counter.
   - Worth knowing: the Operator-position card's big number (88%) is the share of rounds further forward than the league median, which the statement explains but the card does not.
+
+### 2026-12-12: eighth Air session (issues 27 and 17, HTTP Client)
+
+- **Prompt.** The ninth prompt in [air/PROMPTS.md](air/PROMPTS.md) asked for four commits: issues 27 and 17, an HTTP Client request file, and the IDE's inspections.
+- **What it did.**
+  - `3be4aac` (issue 27): each Operator map spot is counted over all of the side's Operator rounds, the same count as the early-Operator finding, and every label states the denominator. NRG Haven defense's top 0–20 s spot reads 2 of 24 (it read 29%, 2 of 7).
+  - `1f686e6` (issue 17): the floor-plan frame always contains both median spawns and every plant site, with an 8 m margin. Ascent went from 233 × 320 to 314 × 320 cells.
+  - `2d422da`: [`api.http`](../api.http) calls every `/api` route with a response handler that checks shape and invariants only, so it holds no data. The agent could not run it.
+  - `bf727a8`: the Devpost text and AI showcase updated (198 tests, eighteen issues).
+  - No inspections commit: the prompt allowed it only with the IDE's own inspections, and none was made.
+- **Review outside the IDE**, by Claude Code:
+  - 198 tests passed; `npm run build` and `sightline check` passed.
+  - On the store, every spawn and site centre on all 13 maps lies within 0.08–0.92 of the frame (Bind 0.085; the commit said 0.09, corrected in `DATA_METHODOLOGY.md` and `SELF_REVIEW.md`). NRG Haven defense 0–20 s: 7 of 24 Operator rounds have a position in the window; spots 2/24 on B site and 1/24, equal to the early-spot counts.
+  - The early-Operator finding picks its spot by the "before" count, which did not change, so the agent's "no finding changed" is consistent with the code.
+  - The fields `api.http` asserts exist in the live API (meta, team, findings, operator), and `side=middle` returns 400 as the file expects.
+  - In a browser: Haven's map shows "2/24" and "1/24" next to the "24 Operator rounds" card; Ascent shows both spawn markers inside the frame.
+  - Still open: on Ascent both spawn markers sit on blank space, because the floor plan is drawn from event positions and casts, and few are recorded in spawn rooms (issue 28).
 
 ## Setup
 
