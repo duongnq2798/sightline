@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { api, type Economy, type MapGeom, type RoundRef } from '../api'
+import { api, type LastN, type Economy, type MapGeom, type RoundRef } from '../api'
 import { Empty, ErrorBox, Skeleton } from '../components/bits'
 import { MapView } from '../components/MapView'
 import { clock, pct, roundsShown } from '../format'
@@ -9,10 +9,10 @@ import { HBar } from './Operator'
 const ECON_LABEL: Record<Economy, string> = { pistol: 'Pistol', eco: 'Eco', half: 'Half buy', full: 'Full buy' }
 const ECONS = Object.keys(ECON_LABEL) as Economy[]
 
-export function Attack({ team, map, geom, onRound }: {
-  team: string; map: string; geom: Async<MapGeom>; onRound: (r: RoundRef) => void
+export function Attack({ team, map, lastN, geom, onRound }: {
+  team: string; map: string; lastN: LastN; geom: Async<MapGeom>; onRound: (r: RoundRef) => void
 }) {
-  const res = useAsync(() => api.attack(team, map), [team, map])
+  const res = useAsync(() => api.attack(team, map, lastN), [team, map, lastN])
   const [picked, setEcon] = useState<Economy>('full')
   const [site, setSite] = useState<string | null>(null)
   const a = res.data

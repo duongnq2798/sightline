@@ -13,7 +13,7 @@ from fastapi.staticfiles import StaticFiles
 
 from sightline import __version__, config
 from sightline.analysis import attack, findings, maps, operator, setups, store
-from sightline.analysis.scope import Scope
+from sightline.analysis.scope import Scope, team_games
 from sightline.api.cache import cached
 from sightline.catalog import abilities as cat
 
@@ -132,10 +132,26 @@ def _scope(team: str, map_name: str, side: str | None, since: str | None, last_n
 
 
 @app.get("/api/findings")
-def get_findings(team: str, map: str, since: str | None = None, self_scout: bool = False):
+def get_findings(team: str, map: str, since: str | None = None, self_scout: bool = False,
+                 last_n: int | None = Query(None, ge=1, le=200)):
     _need_store()
-    return cached("findings", {"t": team, "m": map, "s": since, "self": self_scout},
-                  lambda: {"findings": findings.findings(team, map, since=since, self_scout=self_scout)})
+    return cached("findings", {"t": team, "m": map, "s": since, "self": self_scout, "n": last_n},
+                  lambda: {"findings": findings.findings(team, map, since=since, self_scout=self_scout, last_n=last_n)})
+
+
+@app.get("/api/scope")
+def get_scope(team: str, map: str, since: str | None = None, last_n: int | None = Query(None, ge=1, le=200)):
+    """The games a scoped analysis uses: count and date range, for the header's top line."""
+    _need_store()
+    sc = _scope(team, map, None, since, last_n, False)
+
+    def compute():
+        sd = team_games(sc)
+        dates = sorted(g["date"] for g in sd.games if g["date"])
+        total = len(team_games(Scope(team_id=team, map=map)).games)
+        return {"games": len(sd.games), "games_all": total, "first": dates[0] if dates else None,
+                "last": dates[-1] if dates else None, "last_n": last_n}
+    return cached("scope", sc.__dict__, compute)
 
 
 @app.get("/api/setups")

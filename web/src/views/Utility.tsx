@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { api, type MapGeom, type RoundRef, type Setup, type Side } from '../api'
+import { api, type LastN, type MapGeom, type RoundRef, type Setup, type Side } from '../api'
 import { ConfGlyph, Empty, ErrorBox, Lift, RateBar, SideTag, Skeleton, sideColor } from '../components/bits'
 import { MapView, Sightline } from '../components/MapView'
 import { clock, clockRange, metres, pct, roundsShown, title } from '../format'
@@ -9,12 +9,12 @@ const CLASSES = [
   ['placeable', 'Placeable'], ['thrown', 'Thrown traps'], ['recon', 'Recon'], ['smoke', 'Smokes'], ['stall', 'Stall'], ['flash', 'Flashes'],
 ] as const
 
-export function Utility({ team, map, geom, onRound }: {
-  team: string; map: string; geom: Async<MapGeom>; onRound: (r: RoundRef, player?: string | null) => void
+export function Utility({ team, map, lastN, geom, onRound }: {
+  team: string; map: string; lastN: LastN; geom: Async<MapGeom>; onRound: (r: RoundRef, player?: string | null) => void
 }) {
   const [side, setSide] = useState<Side>('defender')
   const [cls, setCls] = useState<string>('placeable')
-  const res = useAsync(() => api.setups(team, map, [cls], side), [team, map, cls, side])
+  const res = useAsync(() => api.setups(team, map, [cls], side, lastN), [team, map, cls, side, lastN])
   const setups = res.data?.sides[side]?.setups ?? []
   const rounds = res.data?.sides[side]?.rounds ?? 0
   const [selId, setSelId] = useState<string | null>(null)

@@ -125,6 +125,10 @@ export interface RoundReplay {
   samples: { player_id: string; side: Side; t: number; x: number; y: number; src: string }[]
 }
 
+/** Recency scope: the team's most recent N games on the map, or null for all games. */
+export type LastN = 10 | 20 | null
+export interface ScopeInfo { games: number; games_all: number; first: string | null; last: string | null; last_n: number | null }
+
 async function get<T>(path: string): Promise<T> {
   const r = await fetch(path)
   if (!r.ok) {
@@ -147,9 +151,10 @@ export const api = {
   meta: () => get<Meta>('/api/meta'),
   team: (id: string) => get<TeamOverview>(`/api/teams/${id}`),
   map: (m: string) => get<MapGeom>(`/api/map/${encodeURIComponent(m)}`),
-  findings: (team: string, map: string, selfScout: boolean) => get<{ findings: Finding[] }>(`/api/findings?${q({ team, map, self_scout: selfScout })}`),
-  setups: (team: string, map: string, classes: string[], side?: Side) => get<SetupsResult>(`/api/setups?${q({ team, map, classes: classes.join(','), side })}`),
-  operator: (team: string, map: string) => get<OperatorResult>(`/api/operator?${q({ team, map })}`),
-  attack: (team: string, map: string) => get<AttackResult>(`/api/attack?${q({ team, map })}`),
+  findings: (team: string, map: string, selfScout: boolean, lastN: LastN) => get<{ findings: Finding[] }>(`/api/findings?${q({ team, map, self_scout: selfScout, last_n: lastN })}`),
+  setups: (team: string, map: string, classes: string[], side: Side | undefined, lastN: LastN) => get<SetupsResult>(`/api/setups?${q({ team, map, classes: classes.join(','), side, last_n: lastN })}`),
+  operator: (team: string, map: string, lastN: LastN) => get<OperatorResult>(`/api/operator?${q({ team, map, last_n: lastN })}`),
+  attack: (team: string, map: string, lastN: LastN) => get<AttackResult>(`/api/attack?${q({ team, map, last_n: lastN })}`),
+  scope: (team: string, map: string, lastN: LastN) => get<ScopeInfo>(`/api/scope?${q({ team, map, last_n: lastN })}`),
   round: (game: string, no: number) => get<RoundReplay>(`/api/round/${game}/${no}`),
 }

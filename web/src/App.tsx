@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { api, type Finding, type Meta, type RoundRef, type Team } from './api'
+import { api, type Finding, type LastN, type Meta, type RoundRef, type Team } from './api'
 import { ErrorBox, Skeleton, Wordmark } from './components/bits'
 import { RoundReplay } from './components/RoundReplay'
 import { useAsync, useLocalStorage } from './hooks'
@@ -41,10 +41,13 @@ function Shell({ meta }: { meta: Meta }) {
   const [pins, setPins] = useLocalStorage<PinnedItem[]>('sl.pins', [])
   const [replay, setReplay] = useState<{ r: RoundRef; player?: string | null } | null>(null)
   const [limits, setLimits] = useState(false)
+  const [lastN, setLastN] = useLocalStorage<LastN>('sl.lastn', null)
   const selfScout = team.is_cloud9
 
   const geom = useAsync(() => (map ? api.map(map) : new Promise<never>(() => {})), [map])
-  const findings = useAsync(() => (map ? api.findings(team.team_id, map, selfScout) : new Promise<never>(() => {})), [team.team_id, map, selfScout])
+  const findings = useAsync(() => (map ? api.findings(team.team_id, map, selfScout, lastN) : new Promise<never>(() => {})), [team.team_id, map, selfScout, lastN])
+  const scope = useAsync(() => (map ? api.scope(team.team_id, map, lastN) : new Promise<never>(() => {})), [team.team_id, map, lastN])
+  const sc = scope.data
 
   const togglePin = (f: Finding) => {
     if (pins.some((p) => p.finding.id === f.id)) setPins(pins.filter((p) => p.finding.id !== f.id))
@@ -55,8 +58,14 @@ function Shell({ meta }: { meta: Meta }) {
   return (
     <div className="app">
       <div className="proofline" role="note">
-        <span className="wide">Built from {meta.build.series.toLocaleString()} official GRID series · {t.rounds.toLocaleString()} rounds · {meta.date_range.first.slice(0, 7)} to {meta.date_range.last.slice(0, 7)} · every finding lists its rounds</span>
+        <span className="wide">Built from {meta.build.series.toLocaleString()} official GRID series · {t.rounds.toLocaleString()} rounds · every finding lists its rounds</span>
         <span className="narrow">{meta.build.series} GRID series · {t.rounds.toLocaleString()} rounds</span>
+        {map && sc && (
+          <span className="scope-line" aria-live="polite">
+            {team.name} on {map}: {sc.last_n ? `last ${sc.games} of ${sc.games_all} games` : `all ${sc.games} games`}{sc.first ? ` · ${sc.first} to ${sc.last}` : ''}
+            <span className="wide"> · league baselines use all games</span>
+          </span>
+        )}
         <button onClick={() => setLimits(true)}>What it can't see →</button>
       </div>
 
@@ -75,6 +84,12 @@ function Shell({ meta }: { meta: Meta }) {
               <button key={m.map} className="chip map" aria-pressed={m.map === map} onClick={() => setMapPref({ ...mapPref, [team.team_id]: m.map })}>
                 {m.map} <span className="n">{m.games}</span>
               </button>
+            ))}
+          </div>
+          <span className="scope-label" style={{ marginLeft: 6 }}>Games</span>
+          <div className="chips" role="group" aria-label="Recency">
+            {([[null, 'All games'], [10, 'Last 10'], [20, 'Last 20']] as [LastN, string][]).map(([n, l]) => (
+              <button key={l} className="chip" aria-pressed={lastN === n} onClick={() => setLastN(n)}>{l}</button>
             ))}
           </div>
         </div>
@@ -96,9 +111,9 @@ function Shell({ meta }: { meta: Meta }) {
           <>
             {tab === 'tendencies' && <Tendencies findings={findings} geom={geom} pinned={pins.map((p) => p.finding.id)} togglePin={togglePin}
               onRound={(r, player) => setReplay({ r, player })} selfScout={selfScout} teamName={team.name} mapName={map} />}
-            {tab === 'utility' && <Utility team={team.team_id} map={map} geom={geom} onRound={(r, player) => setReplay({ r, player })} />}
-            {tab === 'operator' && <Operator team={team.team_id} map={map} geom={geom} onRound={(r, player) => setReplay({ r, player })} />}
-            {tab === 'attack' && <Attack team={team.team_id} map={map} geom={geom} onRound={(r) => setReplay({ r })} />}
+            {tab === 'utility' && <Utility team={team.team_id} map={map} lastN={lastN} geom={geom} onRound={(r, player) => setReplay({ r, player })} />}
+            {tab === 'operator' && <Operator team={team.team_id} map={map} lastN={lastN} geom={geom} onRound={(r, player) => setReplay({ r, player })} />}
+            {tab === 'attack' && <Attack team={team.team_id} map={map} lastN={lastN} geom={geom} onRound={(r) => setReplay({ r })} />}
           </>
         )}
         {tab === 'sheet' && <MatchSheet items={pins} unpin={(id) => setPins(pins.filter((p) => p.finding.id !== id))} clear={() => setPins([])} built={meta.build.built_at} source={meta.build.source} />}

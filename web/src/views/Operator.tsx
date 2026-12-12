@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { api, type MapGeom, type OpCluster, type Rate, type RoundRef, type Side } from '../api'
+import { api, type LastN, type MapGeom, type OpCluster, type Rate, type RoundRef, type Side } from '../api'
 import { ConfGlyph, Empty, ErrorBox, RateBar, Skeleton, sideColor } from '../components/bits'
 import { MapView } from '../components/MapView'
 import { ci, clock, frac, metres, pct, roundsShown, spawnAxis, title } from '../format'
@@ -23,10 +23,10 @@ export function HBar({ label, r, color }: { label: string; r: Rate | null | unde
   )
 }
 
-export function Operator({ team, map, geom, onRound }: {
-  team: string; map: string; geom: Async<MapGeom>; onRound: (r: RoundRef, player?: string | null) => void
+export function Operator({ team, map, lastN, geom, onRound }: {
+  team: string; map: string; lastN: LastN; geom: Async<MapGeom>; onRound: (r: RoundRef, player?: string | null) => void
 }) {
-  const res = useAsync(() => api.operator(team, map), [team, map])
+  const res = useAsync(() => api.operator(team, map, lastN), [team, map, lastN])
   const [side, setSide] = useState<Side>('defender')
   const [bucket, setBucket] = useState(0)
   const [sel, setSel] = useState<OpCluster | null>(null)

@@ -71,6 +71,7 @@ a { color: var(--accent); }
 .proofline .wide { display: inline; }
 .proofline .narrow { display: none; }
 .proofline button { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; }
+.proofline .scope-line { color: var(--ink); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 .topbar {
   display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px;

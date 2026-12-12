@@ -56,10 +56,11 @@ web/                  React 19 + TypeScript, Vite build served by the same proce
 | `GET /api/meta` | build stamp, totals, maps, teams, Cloud9 team IDs and their opponents |
 | `GET /api/teams/{id}` | maps played, roster with agents, recent games |
 | `GET /api/map/{map}` | floor-plan raster (base64 uint8), spawns, plant sites |
-| `GET /api/findings?team&map&self_scout` | ranked findings with evidence rounds |
+| `GET /api/findings?team&map&self_scout&last_n` | ranked findings with evidence rounds |
+| `GET /api/scope?team&map&last_n` | games in scope: count, total on the map and date range |
 | `GET /api/setups?team&map&side&classes` | all utility setups with baselines |
 | `GET /api/operator?team&map` | Operator profile per side |
-| `GET /api/attack?team&map` | plant patterns by economy |
+| `GET /api/attack?team&map&last_n` | plant patterns by economy |
 | `GET /api/round/{game}/{round}` | every event in one round, for the replay |
 | `GET /api/catalog/abilities` | ability → agent, name, utility class |
 

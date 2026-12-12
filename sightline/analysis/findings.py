@@ -72,8 +72,9 @@ def _distinctiveness(lift: float | None, base: dict | None) -> float:
     return 1.0 + 0.1 * min(math.log2(lift), 2)
 
 
-def _setup_findings(team_id: str, map_name: str, classes: tuple[str, ...], since: str | None, self_scout: bool) -> list[dict]:
-    res = setups.detect_setups(Scope(team_id=team_id, map=map_name, since=since), classes=classes)
+def _setup_findings(team_id: str, map_name: str, classes: tuple[str, ...], since: str | None, self_scout: bool,
+                    last_n: int | None = None) -> list[dict]:
+    res = setups.detect_setups(Scope(team_id=team_id, map=map_name, since=since, last_n_games=last_n), classes=classes)
     out = []
     for side, data in res["sides"].items():
         for s in data["setups"]:
@@ -169,8 +170,9 @@ def early_operator_finding(side: str, s: dict, self_scout: bool) -> dict | None:
     }
 
 
-def _operator_findings(team_id: str, map_name: str, since: str | None, self_scout: bool) -> list[dict]:
-    prof = operator.profile(Scope(team_id=team_id, map=map_name, since=since))
+def _operator_findings(team_id: str, map_name: str, since: str | None, self_scout: bool,
+                       last_n: int | None = None) -> list[dict]:
+    prof = operator.profile(Scope(team_id=team_id, map=map_name, since=since, last_n_games=last_n))
     out = []
     for side, s in prof["sides"].items():
         if s["op_rounds"] < 4:
@@ -202,8 +204,9 @@ def _operator_findings(team_id: str, map_name: str, since: str | None, self_scou
 ECON_LABEL = {"pistol": "pistol", "eco": "eco", "half": "half-buy", "full": "full-buy"}
 
 
-def _attack_findings(team_id: str, map_name: str, since: str | None, self_scout: bool) -> list[dict]:
-    ap = attack.attack_patterns(Scope(team_id=team_id, map=map_name, since=since))
+def _attack_findings(team_id: str, map_name: str, since: str | None, self_scout: bool,
+                     last_n: int | None = None) -> list[dict]:
+    ap = attack.attack_patterns(Scope(team_id=team_id, map=map_name, since=since, last_n_games=last_n))
     return attack_site_findings(ap["by_economy"], self_scout)
 
 
@@ -240,11 +243,14 @@ def attack_site_findings(by_economy: dict, self_scout: bool) -> list[dict]:
     return out
 
 
-def findings(team_id: str, map_name: str, since: str | None = None, self_scout: bool = False) -> list[dict]:
+def findings(team_id: str, map_name: str, since: str | None = None, self_scout: bool = False,
+             last_n: int | None = None) -> list[dict]:
+    """All findings for one team and map. ``last_n`` limits the team's games to its most recent N on this map;
+    league baselines always use every valid game."""
     fs = []
-    fs += _setup_findings(team_id, map_name, cat.DEVICE_CLASSES, since, self_scout)
-    fs += _setup_findings(team_id, map_name, ("recon", "smoke", "flash", "stall"), since, self_scout)
-    fs += _operator_findings(team_id, map_name, since, self_scout)
-    fs += _attack_findings(team_id, map_name, since, self_scout)
+    fs += _setup_findings(team_id, map_name, cat.DEVICE_CLASSES, since, self_scout, last_n)
+    fs += _setup_findings(team_id, map_name, ("recon", "smoke", "flash", "stall"), since, self_scout, last_n)
+    fs += _operator_findings(team_id, map_name, since, self_scout, last_n)
+    fs += _attack_findings(team_id, map_name, since, self_scout, last_n)
     fs.sort(key=lambda f: f["score"], reverse=True)
     return fs
