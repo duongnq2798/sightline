@@ -122,8 +122,8 @@ def test_self_scout_says_so_when_no_alternative_clears_the_bar(synth_store, monk
     _league_casts(synth_store, [(0.0, 0.0, 40, 4), (5000.0, 0.0, 18, 3), (9000.0, 0.0, 24, 2)])  # 18 rounds; 2 teams
     synth_store.finish()
     f = _finding(monkeypatch, _setup(0.0, 0.0, side="defender"), self_scout=True)
-    assert ("No other Test Placed spot on this map in defense clears the bar (20 other-team rounds by 3 or more teams), "
-            "so there is no counted alternative to name.") in f["self_scout_note"]
+    assert ("No other Test Placed spot on this map in defense that does the same job clears the bar (20 other-team rounds "
+            "by 3 or more teams, at least 10% of comparable rounds), so there is no counted alternative to name.") in f["self_scout_note"]
 
 
 def test_an_alternative_under_the_same_place_words_is_skipped(synth_store, monkeypatch, placed):
@@ -132,3 +132,58 @@ def test_an_alternative_under_the_same_place_words_is_skipped(synth_store, monke
     here = maps.place(MAP, 5000.0, 0.0)
     assert setups.alternative_spot(MAP, "defender", "T1", _setup(0.0, 0.0, side="defender", place=here)) is None
     assert setups.alternative_spot(MAP, "defender", "T1", _setup(0.0, 0.0, side="defender", place="elsewhere")) is not None
+
+
+# --- issue 25: the alternative must do the same job, and be common enough --------------------------------
+
+def _attack_league(s, spots):
+    """Other teams' attack casts: spots = [(x, y, rounds, teams)], on top of ``_geometry``'s spawns and sites."""
+    g = 0
+    for x, y, rounds, teams in spots:
+        for t in range(teams):
+            g += 1
+            gid, team = f"A{g}", f"AT{t}"
+            s.game(gid, MAP, team, "OPP")
+            for r in range(1, rounds // teams + 1):
+                s.round(gid, r, team, "OPP", team)
+                s.player(gid, r, f"{team}-p", team, "attacker", agent="testagent", spawn=(0.0, -8000.0))
+                s.cast(gid, r, f"{team}-p", team, "attacker", ABILITY, -10.0, x + r, y)
+
+
+def test_a_flank_device_is_only_replaced_by_another_flank_device(synth_store, monkeypatch, placed):
+    _geometry(synth_store)
+    # Most-used other spot is on S2 (a site device); the next is by the attacker spawn (a flank device).
+    _attack_league(synth_store, [(9000.0, 0.0, 60, 4), (3000.0, -7000.0, 30, 3)])
+    synth_store.finish()
+    own = _setup(-3000.0, -7000.0, place="here")  # the team's flank spot
+    alt = setups.alternative_spot(MAP, "attacker", "T1", own)
+    assert alt is not None and alt["x"] == pytest.approx(3000.0, abs=20) and alt["rounds"] == 30
+    site_device = _setup(1000.0, 0.0, place="there")  # on S1: neither the flank spot nor the S2 one does its job
+    assert setups.alternative_spot(MAP, "attacker", "T1", site_device) is None
+
+
+def test_other_classes_need_the_same_nearest_site(synth_store, monkeypatch):
+    monkeypatch.setattr(cat, "ABILITIES", {**cat.ABILITIES, ABILITY: ("testagent", "Test Smoke", "smoke")})
+    _geometry(synth_store)
+    _attack_league(synth_store, [(9000.0, 500.0, 60, 4), (1500.0, 1500.0, 30, 3)])  # near S2, then near S1
+    synth_store.finish()
+    own = {**_setup(-1500.0, 1500.0, place="here"), "class": "smoke"}  # nearest site S1
+    alt = setups.alternative_spot(MAP, "attacker", "T1", own)
+    assert alt is not None and alt["x"] == pytest.approx(1500.0, abs=20)
+
+
+def test_a_spot_under_the_minimum_share_is_not_offered(synth_store, monkeypatch, placed):
+    # 24 rounds by 3 teams clears the count bar, but the denominator is 24 + 240 = 264 rounds: 9% < 10%.
+    _league_casts(synth_store, [(0.0, 0.0, 240, 4), (5000.0, 0.0, 24, 3)])
+    synth_store.finish()
+    assert setups.alternative_spot(MAP, "defender", "T1", _setup(0.0, 0.0, side="defender")) is None
+    f = _finding(monkeypatch, _setup(0.0, 0.0, side="defender"), self_scout=True)
+    assert "no counted alternative to name" in f["self_scout_note"]
+
+
+def test_a_site_device_is_only_replaced_by_one_for_the_same_site(synth_store, monkeypatch, placed):
+    _geometry(synth_store)
+    _attack_league(synth_store, [(9000.0, 0.0, 60, 4), (500.0, 1500.0, 30, 3)])  # most-used on S2, then on S1
+    synth_store.finish()
+    own = _setup(-1000.0, -500.0, place="here")  # on S1, not a flank device
+    assert setups.alternative_spot(MAP, "attacker", "T1", own)["x"] == pytest.approx(500.0, abs=20)

@@ -109,7 +109,10 @@ def _league_baseline(map_name: str, side: str, team_id: str, ability: str, agent
 
 
 ALT_MIN_ROUNDS = 20  # an alternative spot must be used in at least 20 other-team rounds …
-ALT_MIN_TEAMS = 3  # … by at least 3 other teams, so it is a league habit and not one team's quirk
+ALT_MIN_TEAMS = 3  # … by at least 3 other teams, so it is a league habit and not one team's quirk …
+# … and in at least 10% of comparable rounds: below that it is a minority choice, not "what other teams do",
+# and an opponent would not expect it there.
+ALT_MIN_SHARE = 0.10
 
 
 @functools.lru_cache(maxsize=128)
@@ -135,19 +138,34 @@ def league_spots(map_name: str, side: str, ability: str, exclude_team: str, eps:
 
 
 def alternative_spot(map_name: str, side: str, team_id: str, setup: dict) -> dict | None:
-    """Other teams' most-used spot for the same ability on this map and side, away from this setup's circle
-    and under different place words (so a reader can tell the two apart), if it clears the evidence bar
-    (``ALT_MIN_ROUNDS`` rounds by ``ALT_MIN_TEAMS`` teams); else None.
+    """Other teams' most-used spot for the same ability on this map and side that does the same job, away from
+    this setup's circle and under different place words (so a reader can tell the two apart), if it clears the
+    evidence bar (``ALT_MIN_ROUNDS`` rounds by ``ALT_MIN_TEAMS`` teams, ``ALT_MIN_SHARE`` of comparable
+    rounds); else None.
+
+    Same job: a placeable that watches the flank (``maps.is_flank_watch``) is only replaced by another flank
+    device. Every other spot, a placeable that does not watch the flank (on defense, none does) and every other
+    class, is only replaced by a spot with the same nearest plant site: a Shear for B by another Shear for B,
+    a smoke for B by another smoke for B. Flank status alone would let a B-site device be "replaced" by one on
+    another site.
 
     The rate's denominator is the same as the league baseline's: other teams' rounds with the agent fielded."""
     eps = EPS_CM.get(setup["class"], DEFAULT_EPS_CM)
     counts = _agent_round_counts(map_name, side, setup["agent"]) if setup.get("agent") else {}
     denom = sum(n for t, n in counts.items() if t != team_id)
+    def role(x: float, y: float):
+        if setup["class"] == "placeable" and maps.is_flank_watch(map_name, side, x, y):
+            return "flank"
+        return maps.nearest_site(map_name, x, y)[0]
+
+    own_role = role(setup["x"], setup["y"])
     for s in league_spots(map_name, side, setup["ability"], team_id, eps):
+        if s["rounds"] < ALT_MIN_ROUNDS or s["rounds"] < ALT_MIN_SHARE * denom:
+            return None  # sorted by rounds: nothing further down clears the bar either
         if math.hypot(s["x"] - setup["x"], s["y"] - setup["y"]) <= setup["radius"] + eps:
             continue  # the same spot as the team's own
-        if s["rounds"] < ALT_MIN_ROUNDS or s["teams"] < ALT_MIN_TEAMS:
-            return None  # sorted by rounds: nothing further down clears the bar either
+        if s["teams"] < ALT_MIN_TEAMS or role(s["x"], s["y"]) != own_role:
+            continue  # one team's quirk, or a spot that does a different job
         place = maps.place(map_name, s["x"], s["y"])
         if place == setup.get("place"):
             continue  # a different spot in the same named area would read as the same advice

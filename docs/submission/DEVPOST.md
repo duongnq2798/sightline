@@ -29,7 +29,7 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
 - **Attack.** Plant-site share for each economy (pistol, eco, half buy, full buy). A site lean is called only when its 95% lower bound beats both chance and the league's share in that economy.
 - **Round replay.** Every finding lists its rounds, and any round replays from the recorded casts, kills, plants and positions.
 - **Match sheet.** Pinned findings become one printable page for the players.
-- **Self-scout.** Pick Cloud9 and the same findings are phrased as tells an opponent could read, each with a note naming a counted alternative: where other teams most often use the same ability on that map and side.
+- **Self-scout.** Pick Cloud9 and the same findings are phrased as tells an opponent could read, each with a note naming a counted alternative, where other teams most often use the same ability for the same job, or saying plainly that none clears the bar.
 - **Recency.** All games, the last 10 or the last 20, in every view. The top line states the games and dates in scope.
 
 ### Two insights from the data

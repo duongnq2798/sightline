@@ -95,17 +95,7 @@ def _games_field(r: dict) -> dict | None:
     return {"k": r["games_k"], "n": r["games_n"]} if r.get("games_k") is not None else None
 
 
-def is_flank_watch(map_name: str, side: str, x: float, y: float) -> bool:
-    """A placeable set on attack counts as watching the flank only if it sits nearer the attackers' own spawn
-    (median round-start position) than any plant site: behind the attack, on the route a defender would use
-    to come round, rather than at the site being attacked. Without spawns or sites, it is never called one."""
-    if side != "attacker":
-        return False
-    sp = maps.spawns(map_name).get("attacker")
-    st = maps.sites(map_name)
-    if not sp or not st:
-        return False
-    return math.hypot(x - sp["x"], y - sp["y"]) < min(math.hypot(x - q["x"], y - q["y"]) for q in st)
+is_flank_watch = maps.is_flank_watch  # the rule lives in maps so setups can use it too
 
 
 def _signed_points(v: float) -> str:
@@ -128,11 +118,11 @@ def self_scout_alternative(map_name: str, side: str, team_id: str, s: dict) -> s
     alt = setups.alternative_spot(map_name, side, team_id, s)
     side_l = SIDE_LABEL[side]
     if alt is None:
-        return (f"No other {s['ability_name']} spot on this map in {side_l} clears the bar "
-                f"({setups.ALT_MIN_ROUNDS} other-team rounds by {setups.ALT_MIN_TEAMS} or more teams), "
-                "so there is no counted alternative to name.")
+        return (f"No other {s['ability_name']} spot on this map in {side_l} that does the same job clears the bar "
+                f"({setups.ALT_MIN_ROUNDS} other-team rounds by {setups.ALT_MIN_TEAMS} or more teams, at least "
+                f"{round(setups.ALT_MIN_SHARE * 100)}% of comparable rounds), so there is no counted alternative to name.")
     r = alt["rate"]
-    return (f"Other teams' most-used {s['ability_name']} spot on this map in {side_l}, away from yours, is {alt['place']}: "
+    return (f"Other teams' most-used {s['ability_name']} spot for the same job on this map in {side_l}, away from yours, is {alt['place']}: "
             f"{r['k']} of {r['n']} comparable rounds ({_pct(r['p'])}), by {alt['teams']} teams.")
 
 

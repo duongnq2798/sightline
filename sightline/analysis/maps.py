@@ -232,6 +232,19 @@ def place(map_name: str, x: float, y: float, detail: bool = False) -> str:
     return f"{round(d / 100)} m from {site_phrase(map_name, sid)}"
 
 
+def is_flank_watch(map_name: str, side: str, x: float, y: float) -> bool:
+    """A placeable set on attack counts as watching the flank only if it sits nearer the attackers' own spawn
+    (median round-start position) than any plant site: behind the attack, on the route a defender would use
+    to come round, rather than at the site being attacked. Without spawns or sites, it is never called one."""
+    if side != "attacker":
+        return False
+    sp = spawns(map_name).get("attacker")
+    st = sites(map_name)
+    if not sp or not st:
+        return False
+    return math.hypot(x - sp["x"], y - sp["y"]) < min(math.hypot(x - q["x"], y - q["y"]) for q in st)
+
+
 def forwardness(map_name: str, side: str, x: float, y: float) -> float | None:
     """0 = at own spawn, 1 = at the enemy spawn, measured along the spawn-to-spawn axis.
 
