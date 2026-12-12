@@ -1,0 +1,119 @@
+# Devpost submission text
+
+Paste each section into the matching Devpost field. Numbers were read from the built store on 2026-12-12 (`ANALYSIS_VERSION` 13); re-read them if the store is rebuilt.
+
+**Project name:** Sightline
+
+**Tagline:** What a VALORANT team repeats, counted from official GRID data, with the rounds to prove it.
+
+**Category:** Category 1: VALORANT
+
+---
+
+## Inspiration
+
+Scouting an opponent means watching hours of VOD to answer a few questions:
+- Where does their Viper wall from?
+- Where does their Operator fight early?
+- Which site do they hit on a full buy?
+
+The answers are already in the match data, but nobody can count 42,000 rounds by hand. I wanted a tool that does the counting, shows its work, and never claims more than the data shows.
+
+## What it does
+
+Pick a team and a map. Sightline ranks what that team repeats, and draws each habit on a floor plan built from recorded player positions.
+
+- **Tendencies.** Ranked findings. Each one is a sentence filled with counted rounds, a 95% Wilson interval, the rate other teams show in comparable rounds, and a suggested counter. A habit the whole league shares is labelled *map-standard* and ranked down. A habit at twice the league rate or more is labelled *team-specific*.
+- **Utility.** Repeated setups found by clustering every cast of an ability, with timing, aim consistency and the round-win difference with and without the setup (stated as correlation, with a Newcombe interval, and hidden below 10 rounds on either side).
+- **Operator.** Who holds it, on which buys, and where it fights in the first 20 seconds. Its median position is ranked against the medians of the other teams on the same map and side.
+- **Attack.** Plant-site share for each economy (pistol, eco, half buy, full buy). A site lean is called only when its 95% lower bound beats both chance and the league's share in that economy.
+- **Round replay.** Every finding lists its rounds, and any round replays from the recorded casts, kills, plants and positions.
+- **Match sheet.** Pinned findings become one printable page for the players.
+- **Self-scout.** Pick Cloud9 and the same findings are phrased as tells an opponent could read, with what to vary.
+- **Recency.** All games, the last 10 or the last 20, in every view. The top line states the games and dates in scope.
+
+### Two insights from the data
+
+1. **For Cloud9's prep against NRG**, the team Cloud9 met most often in this data (8 games).
+   - On Haven defense, s0m's Viper puts up Toxic Screen from the same spot, with near-identical aim, in **30 of 41 rounds** (73%, 95% CI 58–84%).
+   - Other teams' Vipers do that in **6 of 1,458** comparable rounds (0.4%).
+   - Counter: plan for that vision to be denied during the buy phase, with a route that does not depend on that sightline.
+2. **Self-scout, Cloud9 on Lotus attack.**
+   - Xeppaa sets Shear on Vyse in the same flank spot in **48 of 79 rounds** (61%).
+   - The league does it in **133 of 3,601** comparable rounds (3.7%).
+   - An opponent scouting Cloud9 would see it.
+
+## How I built it
+
+- **Ingest (Python).**
+  - A streaming parser reads each GRID series in parallel and keeps only games the feed did not roll back.
+  - It aligns events to round start and attaches each cast's position and aim from the ability supplement.
+  - It writes a local SQLite store: 856 series, 2,081 games, 42,556 rounds, 1,403,552 ability casts, 297,572 kills, January 2025 to September 2026.
+- **Analysis (Python, NumPy, scikit-learn).**
+  - DBSCAN clusters casts, Operator positions and spike plants.
+  - Every rate carries a Wilson interval.
+  - League baselines count other teams with exactly the same circle rule as the scouted team.
+  - Findings are fixed templates filled by counts. There is no language model anywhere in the analysis path.
+- **API (FastAPI)** with a versioned result cache, so a changed method never serves a stale answer.
+- **App (React + TypeScript, Vite).** The floor plans are drawn from position data rather than Riot artwork. Each repeated setup is drawn as its cast spot and aim ray, the "sightline" the product is named after.
+- **Tests.**
+  - 143 pytest tests on synthetic feeds and synthetic stores; 85% line coverage of `sightline/` and 95–100% of each analysis module.
+  - Invariant checks on the real store: one row per player per round, ten players per round, and others.
+  - A check that fails if any licensed data file is tracked by Git.
+
+## JetBrains tools and what each did
+
+- **PyCharm 2026.3**
+  - Interpreter and project set-up.
+  - Shared run configurations for serve, tests, check and cache warm-up, committed in `.idea/runConfigurations/`.
+  - The test runner with coverage, which first measured how thin the analysis tests were: 10–22% on the analysis modules.
+- **Claude Agent in JetBrains Air (inside PyCharm)**
+  - It fixed eight issues from the project's skeptical self-review, each as its own commit made from Air:
+    - thrown-trap utility classed as placed devices;
+    - site leans tested against zero instead of chance and the league;
+    - an early-Operator finding with a hidden denominator;
+    - an Operator percentile that compared a median with single positions;
+    - evidence lists capped without saying so;
+    - missing tests;
+    - a spawn axis built from the wrong event;
+    - no recency filter.
+  - The prompts are in the repository word for word (`docs/air/PROMPTS.md`), and the session log with screenshots is in `docs/JETBRAINS.md`.
+  - Every Air commit was then reviewed outside the IDE against the real store.
+
+What was not done in JetBrains tools: most of the original pipeline, analysis and app was written earlier with Claude Code in the Claude desktop app. `docs/JETBRAINS.md` records which is which.
+
+## Challenges I ran into
+
+- **Honest statistics.**
+  - The first site-lean test compared a team's share with zero, so nearly every team "leaned" somewhere. Testing against chance and the league cut attack findings from 380 to 14 across 159 team-maps.
+  - A team's setup rate and the league baseline were first counted by different rules, which inflated lift (Shear on Lotus went from a reported 60/79 to a true 48/79).
+- **A bug hiding in plain sight.** Operator "forwardness" was measured between spawn points taken at the end of the buy phase, when defenders have already walked to their sites, so the two "spawns" were 34 m apart instead of 114 m. The Air agent traced it to the raw feed, fixed the parser and rebuilt the store.
+- **The data licence.** GRID data cannot be redistributed, so Sightline runs locally and builds its store from the official data repository. Nothing derived from the data is in the repo.
+
+## Accomplishments that I'm proud of
+
+- Every number in the app opens the rounds it came from.
+- The mistakes are public. `AI_SHOWCASE.md` lists twelve errors the AI made, how each was caught and what changed.
+- A coach can bring their own GRID files (`python -m sightline build --feeds <folder>`) and self-scout their own team, so the tool keeps working after the hackathon.
+
+## What I learned
+
+Ranking by how *often* a team does something is not enough. The useful question is how often it does it compared with everyone else in the same situation, and how sure we can be with the rounds we have.
+
+## What's next for Sightline
+
+- Callouts instead of "site S2", once site letters are checked by hand per map.
+- Per-patch scoping.
+- A shareable match sheet that stays on the coach's machine.
+
+## Built with
+
+python, fastapi, sqlite, numpy, scikit-learn, react, typescript, vite, pycharm, jetbrains-air, claude
+
+## Try it
+
+The GRID licence does not allow hosting the data or anything derived from it, so judges run Sightline locally against the official data repository. The steps are in the README (about 15 minutes to build the store on 8 cores).
+
+- Repository: <add the public GitHub URL>
+- Demo video: <add the YouTube URL>
+- AI workflow story (bonus): `AI_SHOWCASE.md` in the repository
