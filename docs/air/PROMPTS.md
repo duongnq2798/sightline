@@ -159,3 +159,74 @@ Read AGENTS.md again, then do two things in order, committing after each. Same c
 Finish with a short summary of the commits (hashes and one line each) and anything you could not verify. Do
 not push.
 ```
+
+## Issues 16 and 10: the fifth prompt, sent 2026-12-12
+
+The agent made commits `0dab0e7` and `e37acdf` from it.
+
+```
+Your commits 7a983c7 (issue 15) and 731ec8b (issue 9) were reviewed outside the IDE: tests, build and
+sightline check pass; the Operator view reads "38% of the way from their spawn to the enemy spawn" and Last 10
+works (NRG on Lotus: 10 of 11 games). A clean install from GitHub then found that `python -m sightline warm`
+crashed on the Query(...) defaults from issue 9; that is fixed in 3af04e2 (validation moved to Annotated).
+
+Since then, two facts were checked against public reference data. The file is already on this machine:
+  C:\Users\eric\AppData\Local\Temp\claude\s\728095338927\scratchpad\vapi\maps.json
+It is https://valorant-api.com/v1/maps as fetched on 2026-12-12 (a community API, not Riot's; the owner
+approved using it). Read it from that path; do not fetch anything, and do not download or commit any image.
+
+Fact 1: GRID positions are in the game's world coordinates. Every plant cluster from maps.sites() lies 0.6-19 m
+from exactly one published site location (callouts with regionName "Site") and 40-125 m from the next.
+Expected matches (cluster id = letter):
+  haven S1=C S2=A S3=B | lotus S1=A S2=C S3=B | abyss, corrode, fracture, sunset: S1=B S2=A |
+  ascent, bind, breeze, icebox, pearl, split, summit: S1=A S2=B
+
+Fact 2: the app draws every map mirrored. The game's minimap places a world point at
+  u = y * xMultiplier + xScalarToAdd,   v = x * yMultiplier + yScalarToAdd   (0..1, v pointing down)
+and for all 13 maps xMultiplier > 0, yMultiplier < 0, same magnitude. So on the minimap screen-right is +y
+and screen-up is +x. The app draws screen-right = +x and screen-up = +y (maps.raster: row 0 = max y;
+web/src/components/MapView.tsx makeProject). That is a reflection across the diagonal. Laying the floor plan
+on the minimap with the formula above matches walls and sites almost exactly on all 13 maps.
+
+Read AGENTS.md again, then do two things in order, committing after each. Same commit rules as before:
+- Run python -m pytest, cd web && npm run build, and python -m sightline check first. All must pass.
+- Stage only the files you changed, by name. Never git add -A. Never stage .cache/, .venv/, web/dist/,
+  *.sqlite, *.zst, *.jsonl, .claude/, or anything under the scratchpad path above.
+- One-line subject, short body, then "Made with Claude Agent in JetBrains Air (PyCharm)." before trailers.
+- Bump ANALYSIS_VERSION in sightline/api/cache.py once per analysis change.
+- Record each issue in docs/judging/SELF_REVIEW.md with today's date and one line on what changed.
+
+1. New issue 16: maps are drawn mirrored. Add it to SELF_REVIEW.md, then draw every map in the minimap's
+   orientation: screen-right = +world y, screen-down = -world x. Change maps.raster and makeProject together so
+   the raster and every overlay share one frame, and make sure every overlay (cast spots, aim rays, sightlines,
+   Operator spots, site circles, spawns, kills and positions in the round replay) goes through the one
+   projection. Anything drawn from an angle or direction vector must be converted by projecting two world
+   points, not by reusing a screen angle. Check by computation on the real store: on Haven, A site must be at
+   the top, B in the middle, C at the bottom, the attacker spawn on the right; on Ascent, A at the top and B
+   at the bottom. Add a pytest that pins the orientation with a synthetic L-shaped set of positions. Open each
+   view in a browser if you can and say which ones you looked at. Commit.
+
+2. Issue 10: callouts. Add a small committed table, e.g. sightline/catalog/callouts.json, built once from the
+   file above: per map, each callout's superRegionName, regionName and location x/y, plus a "source" note
+   (valorant-api.com /v1/maps, fetched 2026-12-12, unofficial) — names and coordinates only. Then:
+   - Give each plant cluster its letter by matching to the nearest published "Site" callout. Accept a match
+     only within 25 m and only if the letters come out unique; otherwise keep the S-number. Keep the internal
+     id stable if changing it would break the API or cached evidence; expose the letter for display.
+   - Replace wording like "42 m from site S3" with the nearest callout when one is within a sensible distance
+     you choose and state (e.g. "from A Lobby", "on B Site"), falling back to "N m from B site". Write
+     "Attacker Side Spawn" as "attacker spawn". Keep the finding templates count-based; only the place words
+     change.
+   - Update every place that says the data does not name sites or that sites are numbered: App.tsx limits
+     list, Attack.tsx and Tendencies.tsx captions, ANALYTICAL_METHODOLOGY.md, DATA_METHODOLOGY.md,
+     KNOWN_LIMITATIONS.md, and docs/submission/DEMO_SCRIPT.md and DEVPOST.md (the demo examples become
+     "Toxic Screen ... B site" on Haven and the Lotus Shear finding with its new place words; read them from
+     the store). Credit the callout source in README next to the Riot note.
+   - Tests with synthetic inputs for the letter matching (unique, too far, clash) and the place wording.
+   Report the new titles of the top three NRG findings on Haven and Lotus as measured. Commit.
+
+Out of scope, just note it in SELF_REVIEW.md as an open item: on Ascent the floor plan misses part of the
+attacker spawn area that the minimap shows.
+
+Finish with a short summary of the commits (hashes and one line each) and anything you could not verify. Do
+not push.
+```

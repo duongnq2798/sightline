@@ -65,7 +65,9 @@ Last updated 2026-12-12. Read this first when picking the project up in a new se
    - ~~Issue 6~~ done 2026-12-12 (Newcombe interval, hidden below 10 rounds).
    - ~~Issue 7~~, ~~Issue 8~~, ~~Issue 14~~ done 2026-12-12 in Air.
    - ~~Issue 15~~, ~~Issue 9~~ done 2026-12-12 in Air.
-   - **Issue 10:** callouts (needs hand-checked site letters; do not guess them).
+   - ~~Issue 10~~, ~~Issue 16~~ done 2026-12-12 in Air (`e37acdf` callouts from valorant-api.com; `0dab0e7` maps drawn in the minimap's orientation instead of mirrored).
+   - **Issue 17:** Ascent's floor plan cuts off both spawns.
+   - Wording to consider: NRG's top Haven finding reads "at A Sewer" while the spot sits by the B site label (A Sewer callout 7.5 m, B site 13 m). Adding the site distance to the statement would read better.
 
    After the analysis changes, bump `ANALYSIS_VERSION` in `sightline/api/cache.py`.
 2. Keep recording each Air session in `docs/JETBRAINS.md` and `docs/air/PROMPTS.md`, and each statistical bug caught by review in `AI_SHOWCASE.md`.

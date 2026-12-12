@@ -68,6 +68,20 @@
   - In a browser on the real store, the spot panel reads "38% of the way from their spawn to the enemy spawn". "Last 10" narrows NRG on Lotus to 10 of 11 games, and the top line says league baselines use all games.
   - The review also caught an error of its own: the docs had said the league ranking was unaffected by the bad axis. It was not (NRG's Lotus defense went from 77% to 61%); corrected in `AI_SHOWCASE.md` and `SELF_REVIEW.md`.
 
+### 2026-12-12: fourth Air session (issues 16 and 10)
+
+- **Prompt.** The fifth prompt in [air/PROMPTS.md](air/PROMPTS.md). Before it, Claude Code had matched every plant cluster to a published site position (valorant-api.com, an unofficial community API) and laid the floor plans over the published minimaps with the published world-to-minimap formula. Walls and sites lined up, which showed two things: GRID positions are in the game's world coordinates, and the app drew every map mirrored across the diagonal.
+- **What it did.** It committed:
+  - `0dab0e7`: every map drawn in the minimap's orientation (issue 16). The raster, the shared projection and every overlay changed together; aim rays now project two world points instead of reusing a screen angle; a test pins the orientation.
+  - `e37acdf`: site letters and place names from a committed callout table, `sightline/catalog/callouts.json` (names and coordinates only) (issue 10). A cluster takes a letter only from a "Site" callout within 25 m and only if the letters are unique; a spot is named after a callout within 10 m, otherwise "N m from B site".
+  - It logged issue 17: on Ascent the floor plan cuts off both spawns.
+- **Review outside the IDE**, by Claude Code:
+  - 162 tests passed; `npm run build` and `sightline check` passed.
+  - The 13 maps in `callouts.json` match the fetched source entry for entry.
+  - All 28 clusters on the store take the expected letter. Counts are unchanged (NRG Haven Toxic Screen 30/41, Cloud9 Lotus Shear 48/79); only place words changed, e.g. "Shear at attacker spawn", 12 m from the measured attacker spawn.
+  - In a browser, Haven now reads as on the minimap: A at the top, B in the middle, C at the bottom, the attacker spawn on the right.
+  - One wording to watch: the top NRG Haven finding reads "at A Sewer". The A Sewer callout point is 7.5 m away and B site's is 13 m, so the spot sits by the B site label on the map.
+
 ## Setup
 
 1. Install the **JetBrains Toolbox App** from jetbrains.com/toolbox-app, then install **PyCharm** from it. Since 2025.1 PyCharm is one product: the core features are free, and Pro features need a subscription (the hackathon's JetBrains codes arrive by email within 5 business days of registering).

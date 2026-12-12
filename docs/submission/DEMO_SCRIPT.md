@@ -32,7 +32,7 @@ Record the real app against the real store at 1440×900, with the browser zoom a
 | 1:58–2:14 | Operator tab: the 0–20 s spots on the map. Attack tab: the site table with the Chance and League columns. | The Operator view shows where their Operator fights, by round time. The Attack view calls a site lean only when it beats both chance and the league in the same economy. That rule cut attack findings across the league from 380 to 14. |
 | 2:14–2:26 | Recency switch → **Last 10**. The top line updates the game count and dates. | Teams change, so every view can be cut to the last 10 or 20 games, and the top line says exactly which games are in scope. |
 | 2:26–2:40 | Match sheet tab, then the browser's print preview. | The match sheet turns the pinned findings into one printable page for the players, with the evidence line on each call. |
-| 2:40–2:55 | PyCharm with the Air tab open on the agent's summary. Then `docs/judging/SELF_REVIEW.md`. | I built it in PyCharm. The Claude Agent in JetBrains Air fixed eight of the issues from the project's skeptical self-review, with a commit for each, and every commit was re-checked against the real data. |
+| 2:40–2:55 | PyCharm with the Air tab open on the agent's summary. Then `docs/judging/SELF_REVIEW.md`. | I built it in PyCharm. The Claude Agent in JetBrains Air fixed ten of the issues from the project's skeptical self-review, with a commit for each, and every commit was re-checked against the real data. |
 | 2:55–3:00 | The Sightline mark on the graphite background. | Sightline: what they repeat, with the rounds to prove it. |
 
 ## Shot notes
