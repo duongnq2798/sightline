@@ -75,6 +75,16 @@ def to_cell(geom: dict, x: float, y: float) -> tuple[float, float]:
     return (y - geom["origin"]["y"]) / geom["cell_cm"], (geom["origin"]["x"] - x) / geom["cell_cm"]
 
 
+ANCHOR_MARGIN_CM = 800  # room around a spawn or site circle for its marker and label
+
+
+def _anchors(map_name: str) -> list[tuple[np.ndarray, float]]:
+    """(world position, half-extent to keep in frame) for both median spawns and every plant site."""
+    out = [(np.array([s["x"], s["y"]]), ANCHOR_MARGIN_CM) for s in spawns(map_name).values()]
+    out += [(np.array([s["x"], s["y"]]), s["radius"] + ANCHOR_MARGIN_CM) for s in sites(map_name)]
+    return out
+
+
 @functools.lru_cache(maxsize=32)
 def raster(map_name: str) -> dict:
     pts = _points(map_name)
@@ -83,6 +93,12 @@ def raster(map_name: str) -> dict:
     pts = _main_area(pts)
     lo = np.percentile(pts, 0.05, axis=0)
     hi = np.percentile(pts, 99.95, axis=0)
+    # The percentile trim drops stray positions, but it can also cut off a spawn room (few positions are
+    # recorded there): on Ascent both median spawns fell outside the frame. The frame always contains both
+    # median spawns and every plant site's circle, each with a margin, so their markers are never clipped.
+    for c, extra in _anchors(map_name):
+        lo = np.minimum(lo, c - extra)
+        hi = np.maximum(hi, c + extra)
     span = hi - lo
     lo, hi = lo - span * 0.04, hi + span * 0.04
     span = hi - lo
