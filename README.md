@@ -6,6 +6,8 @@ Built for the Cloud9 × JetBrains *Sky's The Limit* Hackathon 2026, Category 1 (
 
 > Built from 856 official GRID series · 42,556 rounds · every finding lists its rounds
 
+**Demo video (2:40):** https://youtu.be/fitLjOuJ5JU: the real app on the official data, from match prep to the printed match sheet.
+
 ## What a coach gets
 
 | View | Question it answers | How it's computed |
