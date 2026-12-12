@@ -87,13 +87,13 @@ export function RoundReplay({ gameId, roundNo, geom, onClose, focusPlayer }: {
             <div>
               <div className="map-frame" style={{ margin: 16, aspectRatio: `${geom.width} / ${geom.height}`, maxHeight: '62vh' }}>
                 <MapView geom={geom} label={`Round ${roundNo} replay at ${clock(t)}`}>
-                  {(p, cell) => (
+                  {(p) => (
                     <g>
                       {data.casts.filter((c) => c.t <= t && c.t > t - 12).map((c, i) => {
                         const [x, y] = p(c.x, c.y)
                         return (
                           <g key={`c${i}`} opacity={0.35 + 0.65 * (1 - (t - c.t) / 12)}>
-                            {c.view_x !== null && c.view_y !== null && <Sightline x={x} y={y} dx={c.view_x} dy={c.view_y} length={700 / cell} color={sideColor(c.side)} width={1.5} />}
+                            {c.view_x !== null && c.view_y !== null && <Sightline p={p} wx={c.x} wy={c.y} dx={c.view_x} dy={c.view_y} lengthCm={700} color={sideColor(c.side)} width={1.5} />}
                             <rect x={x - 3} y={y - 3} width={6} height={6} transform={`rotate(45 ${x} ${y})`} fill={sideColor(c.side)} />
                           </g>
                         )

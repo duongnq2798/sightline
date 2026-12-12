@@ -62,6 +62,15 @@ def _main_area(pts: np.ndarray, bins: int = 96, keep_share: float = 0.02) -> np.
     return pts[mask] if mask.sum() > 0.5 * len(pts) else pts
 
 
+def to_cell(geom: dict, x: float, y: float) -> tuple[float, float]:
+    """World position (cm) -> (column, row) in ``raster``'s grid, in the game minimap's orientation.
+
+    The minimap puts world +y to the right and world +x up (valorant-api.com /v1/maps: u = y * xMultiplier + …,
+    v = x * yMultiplier + …, with xMultiplier > 0 and yMultiplier < 0 on every map). So the column grows with y
+    and the row grows as x falls. ``web/src/components/MapView.tsx`` ``makeProject`` is the same formula."""
+    return (y - geom["origin"]["y"]) / geom["cell_cm"], (geom["origin"]["x"] - x) / geom["cell_cm"]
+
+
 @functools.lru_cache(maxsize=32)
 def raster(map_name: str) -> dict:
     pts = _points(map_name)
@@ -74,9 +83,9 @@ def raster(map_name: str) -> dict:
     lo, hi = lo - span * 0.04, hi + span * 0.04
     span = hi - lo
     cell = float(max(span) / GRID_MAX)
-    w, h = int(math.ceil(span[0] / cell)), int(math.ceil(span[1] / cell))
-    # Row 0 = max y, so the image is drawn with +y pointing up.
-    hist, _, _ = np.histogram2d(pts[:, 1], pts[:, 0], bins=[h, w], range=[[lo[1], lo[1] + h * cell], [lo[0], lo[0] + w * cell]])
+    # Minimap orientation (see ``to_cell``): columns run along world y, rows along world x, row 0 = max x.
+    w, h = int(math.ceil(span[1] / cell)), int(math.ceil(span[0] / cell))
+    hist, _, _ = np.histogram2d(pts[:, 0], pts[:, 1], bins=[h, w], range=[[lo[0], lo[0] + h * cell], [lo[1], lo[1] + w * cell]])
     hist = hist[::-1, :]
     occ = _blur((hist > 0).astype(np.float64), passes=2)
     dens = np.log1p(_blur(hist, passes=1))
@@ -90,7 +99,8 @@ def raster(map_name: str) -> dict:
         "width": w,
         "height": h,
         "cell_cm": cell,
-        "origin": {"x": float(lo[0]), "y": float(lo[1] + h * cell)},  # world coords of the top-left corner
+        "orientation": "minimap",  # screen-right = +world y, screen-down = -world x
+        "origin": {"x": float(lo[0] + h * cell), "y": float(lo[1])},  # world coords of the top-left corner
         "points": int(len(pts)),
         "cells_b64": base64.b64encode(u8.tobytes()).decode("ascii"),
     }

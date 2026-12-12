@@ -29,7 +29,7 @@ Cloud9 appears as team `79` (VCT Americas 2025) and `3429` (Cloud9 GC, Game Chan
 | Caster position and aim | ability supplement | joined by event ID; falls back to the event's 2D position (no aim) when missing |
 | Spawn positions | player positions in the freeze-end snapshot | median per map and side (so: the side's starting area as barriers drop) |
 | Plant sites | plant positions | DBSCAN, numbered S1…Sn |
-| Floor plan | all recorded positions on the map | 2D histogram, outlier regions removed, blurred occupancy; no game artwork |
+| Floor plan | all recorded positions on the map | 2D histogram, outlier regions removed, blurred occupancy; no game artwork. Drawn in the game minimap's orientation (world +y to the right, world +x up), and every overlay uses the same projection |
 | Utility class | ability ID | hand-written catalogue (`sightline/catalog/abilities.py`); unknown IDs fall back to "other" |
 
 ## Quality checks

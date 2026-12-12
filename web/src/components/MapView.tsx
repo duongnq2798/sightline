@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { MapGeom } from '../api'
 
-/** World (game cm) -> map cell coordinates. The SVG viewBox is in cells, so overlays share the raster's frame. */
+/** World (game cm) -> map cell coordinates. The SVG viewBox is in cells, so overlays share the raster's frame.
+ *  Every overlay goes through this one function. */
 export type Project = (x: number, y: number) => [number, number]
 
+/** The game minimap's orientation: screen-right = +world y, screen-down = -world x (origin = world x/y of the
+ *  top-left corner). Same formula as sightline/analysis/maps.py `to_cell`. */
 export function makeProject(g: MapGeom): Project {
-  return (x, y) => [(x - g.origin.x) / g.cell_cm, (g.origin.y - y) / g.cell_cm]
+  return (x, y) => [(y - g.origin.y) / g.cell_cm, (g.origin.x - x) / g.cell_cm]
 }
 
 const rasterCache = new Map<string, string>()
@@ -77,7 +80,7 @@ export function MapView({ geom, children, showSites = true, showSpawns = true, l
           <g key={side} aria-hidden="true">
             <rect x={x - 2.2 * u} y={y - 2.2 * u} width={4.4 * u} height={4.4 * u} rx={u}
               fill="none" stroke={side === 'attacker' ? 'var(--atk)' : 'var(--def)'} strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
-            <text x={x} y={y + 5.4 * u} textAnchor="middle" fill="var(--muted)" style={{ font: `${2.4 * u}px var(--f-ledger)` }}>
+            <text x={x} y={y + 5.4 * u} textAnchor={x < 8 * u ? 'start' : x > geom.width - 8 * u ? 'end' : 'middle'} fill="var(--muted)" style={{ font: `${2.4 * u}px var(--f-ledger)` }}>
               {side === 'attacker' ? 'ATK SPAWN' : 'DEF SPAWN'}
             </text>
           </g>
@@ -88,13 +91,15 @@ export function MapView({ geom, children, showSites = true, showSpawns = true, l
   )
 }
 
-/** An aim ray: the product's mark. Solid = high confidence, dashed = medium, hollow end = low. */
-export function Sightline({ x, y, dx, dy, length, color, confidence = 'high', width = 2 }: {
-  x: number; y: number; dx: number; dy: number; length: number; color: string; confidence?: string; width?: number
+/** An aim ray: the product's mark. Solid = high confidence, dashed = medium, hollow end = low.
+ *  Start and end are world points (start + direction × length in cm), each put through the map projection,
+ *  so the ray turns with the map instead of reusing a screen angle. */
+export function Sightline({ p, wx, wy, dx, dy, lengthCm, color, confidence = 'high', width = 2 }: {
+  p: Project; wx: number; wy: number; dx: number; dy: number; lengthCm: number; color: string; confidence?: string; width?: number
 }) {
-  // Game y points up; SVG y points down.
-  const ex = x + dx * length
-  const ey = y - dy * length
+  const [x, y] = p(wx, wy)
+  const [ex, ey] = p(wx + dx * lengthCm, wy + dy * lengthCm)
+  const length = Math.hypot(ex - x, ey - y)
   const dash = confidence === 'high' ? undefined : confidence === 'medium' ? '6 4' : '2 4'
   const ang = Math.atan2(ey - y, ex - x)
   const ah = length * 0.16

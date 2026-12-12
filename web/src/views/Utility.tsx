@@ -57,7 +57,7 @@ export function Utility({ team, map, lastN, geom, onRound }: {
                       {s.points.map((pt, i) => { const [x, y] = p(pt.x, pt.y); return <circle key={i} cx={x} cy={y} r={1.5} fill={sideColor(s.side)} opacity={sel ? 0.6 : 0.3} /> })}
                       <circle cx={cx} cy={cy} r={Math.max(s.radius / cell, 3)} fill="none" stroke={sideColor(s.side)} strokeWidth={1.6}
                         strokeDasharray={r.confidence === 'high' ? undefined : '5 4'} vectorEffect="non-scaling-stroke" />
-                      {s.aim.consistency > 0.3 && <Sightline x={cx} y={cy} dx={s.aim.x} dy={s.aim.y} length={(s.position_is_device ? 500 : 1400) / cell} color="var(--accent)" width={sel ? 2.5 : 1.5}
+                      {s.aim.consistency > 0.3 && <Sightline p={p} wx={s.x} wy={s.y} dx={s.aim.x} dy={s.aim.y} lengthCm={s.position_is_device ? 500 : 1400} color="var(--accent)" width={sel ? 2.5 : 1.5}
                         confidence={s.aim.consistency > 0.85 ? 'high' : s.aim.consistency > 0.6 ? 'medium' : 'low'} />}
                       <text x={cx + Math.max(s.radius / cell, 3) + 2} y={cy + 1} style={{ font: `${Math.max(7, 260 / cell)}px var(--f-ledger)` }} fill="var(--ink)">{pct(r.p)}</text>
                     </g>

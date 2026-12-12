@@ -50,7 +50,7 @@ export function FindingLayer({ f, p, cell, geom }: { f: Finding; p: Project; cel
         <circle cx={cx} cy={cy} r={Math.max(s.radius / cell, 3)} fill="none" stroke={color} strokeWidth={2}
           strokeDasharray={f.rate.confidence === 'high' ? undefined : '5 4'} vectorEffect="non-scaling-stroke" />
         {s.aim.consistency > 0.3 && (
-          <Sightline x={cx} y={cy} dx={s.aim.x} dy={s.aim.y} length={(s.position_is_device ? 600 : 1600) / cell} color="var(--accent)"
+          <Sightline p={p} wx={s.x} wy={s.y} dx={s.aim.x} dy={s.aim.y} lengthCm={s.position_is_device ? 600 : 1600} color="var(--accent)"
             confidence={s.aim.consistency > 0.85 ? 'high' : s.aim.consistency > 0.6 ? 'medium' : 'low'} width={2.5} />
         )}
         <circle cx={cx} cy={cy} r={3.2} fill="var(--ink)" stroke="var(--surface)" strokeWidth={2} vectorEffect="non-scaling-stroke" />

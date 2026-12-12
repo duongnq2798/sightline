@@ -38,7 +38,9 @@ export interface TeamOverview {
 
 export interface Site { id: string; x: number; y: number; plants: number; radius: number }
 export interface MapGeom {
-  map: string; width: number; height: number; cell_cm: number; origin: { x: number; y: number }
+  map: string; width: number; height: number; cell_cm: number
+  /** Minimap orientation: screen-right = +world y, screen-down = -world x. origin = world x/y of the top-left corner. */
+  orientation: 'minimap'; origin: { x: number; y: number }
   points: number; cells_b64: string
   spawns: Partial<Record<Side, { x: number; y: number; n: number }>>
   sites: Site[]
