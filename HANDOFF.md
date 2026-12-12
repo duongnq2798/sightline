@@ -67,7 +67,7 @@ Last updated 2026-12-12. Read this first when picking the project up in a new se
    - ~~Issue 15~~, ~~Issue 9~~ done 2026-12-12 in Air.
    - ~~Issue 10~~, ~~Issue 16~~ done 2026-12-12 in Air (`e37acdf` callouts from valorant-api.com; `0dab0e7` maps drawn in the minimap's orientation instead of mirrored).
    - **Issue 17:** Ascent's floor plan cuts off both spawns.
-   - Wording to consider: NRG's top Haven finding reads "at A Sewer" while the spot sits by the B site label (A Sewer callout 7.5 m, B site 13 m). Adding the site distance to the statement would read better.
+   - ~~A Sewer wording~~ done 2026-12-12 in Air (`d7ac512`): statements add "(N m from B site)" when a site is within 25 m; rankings checked unchanged on 548 findings.
 
    After the analysis changes, bump `ANALYSIS_VERSION` in `sightline/api/cache.py`.
 2. Keep recording each Air session in `docs/JETBRAINS.md` and `docs/air/PROMPTS.md`, and each statistical bug caught by review in `AI_SHOWCASE.md`.

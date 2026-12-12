@@ -82,6 +82,15 @@
   - In a browser, Haven now reads as on the minimap: A at the top, B in the middle, C at the bottom, the attacker spawn on the right.
   - One wording to watch: the top NRG Haven finding reads "at A Sewer". The A Sewer callout point is 7.5 m away and B site's is 13 m, so the spot sits by the B site label on the map.
 
+### 2026-12-12: fifth Air session (place wording)
+
+- **Prompt.** The sixth prompt in [air/PROMPTS.md](air/PROMPTS.md) asked for the A Sewer wording to be fixed without changing any count, rate or ranking.
+- **What it did.** `d7ac512`: a statement that names a non-site callout now adds the nearest site's distance when a site is within 25 m, e.g. "from the same spot at A Sewer (14 m from B site)". Titles keep the callout alone. Tests for four cases; the demo script and Devpost text use the new wording.
+- **Review outside the IDE**, by Claude Code:
+  - 167 tests passed; `npm run build` and `sightline check` passed.
+  - The agent had not checked that rankings were unchanged. Claude Code dumped every finding for Cloud9, Cloud9 GC and the eight opponents `warm` covers (95 team-maps, 548 findings) at the commit before and after: order, scores, counts and titles are identical; 57 statements changed, all setup findings, and the only change in each is the added "(N m from X site)". That matches the agent's 57 of 450.
+  - In a browser, the Haven finding and its counter read "at A Sewer (14 m from B site)", and the Operator spot panel reads "Where: on B site".
+
 ## Setup
 
 1. Install the **JetBrains Toolbox App** from jetbrains.com/toolbox-app, then install **PyCharm** from it. Since 2025.1 PyCharm is one product: the core features are free, and Pro features need a subscription (the hackathon's JetBrains codes arrive by email within 5 business days of registering).

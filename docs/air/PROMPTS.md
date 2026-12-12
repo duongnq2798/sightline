@@ -230,3 +230,44 @@ attacker spawn area that the minimap shows.
 Finish with a short summary of the commits (hashes and one line each) and anything you could not verify. Do
 not push.
 ```
+
+## Place wording: the sixth prompt, sent 2026-12-12
+
+The agent made commit `d7ac512` from it.
+
+```
+Your commits 0dab0e7 (issue 16) and e37acdf (issue 10) were reviewed outside the IDE: 162 tests, the build and
+sightline check pass; callouts.json matches the fetched source entry for entry on all 13 maps; all 28 plant
+clusters take the expected letter; counts are unchanged (NRG Haven Toxic Screen 30/41, Cloud9 Lotus Shear
+48/79, which sits 12 m from the measured attacker spawn). In a browser Haven now reads as on the minimap.
+
+One thing from your own report is worth fixing before the demo is recorded. NRG's top Haven finding reads
+"Toxic Screen lineup at A Sewer", but on the map the spot sits right beside the SITE B label: the A Sewer
+callout point is 7.5 m away and B site's is 13 m. A coach reading the text and looking at the map sees two
+different places. Callout points are region centres, so the nearest one can belong to the next region.
+
+Read AGENTS.md again, then do this and commit. Same commit rules as before:
+- Run python -m pytest, cd web && npm run build, and python -m sightline check first. All must pass.
+- Stage only the files you changed, by name. Never git add -A. Never stage .cache/, .venv/, web/dist/,
+  *.sqlite, *.zst, *.jsonl, .claude/.
+- One-line subject, short body, then "Made with Claude Agent in JetBrains Air (PyCharm)." before trailers.
+- Bump ANALYSIS_VERSION in sightline/api/cache.py.
+
+Make the place words say how the spot relates to the nearest site whenever the callout name alone could
+mislead. Keep the callout in the title (it stays short), and in the statement add the distance to the nearest
+plant cluster when the spot is named after a non-site callout and a site is close, for example
+"from the same spot at A Sewer (14 m from B site)". Choose the "close" threshold, state it next to
+CALLOUT_RADIUS_CM with one line on why, and keep the "on B site" and "N m from B site" cases as they are.
+Do not change any count, rate or ranking; only the place words.
+
+Then:
+- Tests with synthetic inputs for the new wording (callout plus nearby site, callout with no site nearby,
+  on a site, far from any callout).
+- Update docs/submission/DEMO_SCRIPT.md and DEVPOST.md if the Haven example's wording changes; read the new
+  text from the store. Keep KNOWN_LIMITATIONS.md's line on callout names accurate.
+- Report, as measured, the new statement of the top NRG finding on Haven and on Lotus, and of the Cloud9 Lotus
+  Shear finding, and how many setup findings gained a site distance across Cloud9 and the eight opponents that
+  `sightline warm` covers, on every map they played.
+
+Finish with the commit hash and one line, and anything you could not verify. Do not push.
+```
