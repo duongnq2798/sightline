@@ -534,3 +534,66 @@ Then update DATA_METHODOLOGY.md (floor plan row) and DEVPOST.md only where a sta
 Finish with the two commit hashes, one line each, the measured numbers asked for above, and anything you could
 not verify. Do not push.
 ```
+
+## Issues 30 and 31: the eleventh prompt, sent 2026-12-12
+
+```
+Your commits 612f6d4 and 0a4a85a (issues 29 and 28) were reviewed outside the IDE: 201 tests, the build and
+sightline check pass, coverage 88%. A findings dump on the store with the code before and after (83 team-maps,
+464 findings) is identical apart from the new rate_label, and every finding has one; 26 of 26 spawn markers sit
+on drawn floor (15 of 26 before). In a browser, NRG Ascent's card, Observed row and match sheet all read
+"14/16 defense Operator rounds further forward than the league median". Note: sightline check now also refuses
+tracked files under .cache/, .idea/httpRequests/ and video output (commit 8a10990, tests/test_check.py).
+
+The self-review's remaining technical weak point is testing outside the analysis: the API module is 46% covered
+and the frontend has no tests at all. That is now issues 30 and 31. Read both rows in
+docs/judging/SELF_REVIEW.md first; Claude Code confirmed each against the code and the running server.
+
+Read AGENTS.md again, then fix them as two separate commits, in the order 30, 31. Same rules:
+- Before each commit run python -m pytest, cd web && npm run build, and python -m sightline check. All must pass.
+- Stage only the files you changed, by name. Never git add -A. Never stage .cache/, .venv/, web/dist/,
+  web/node_modules/, *.sqlite, *.zst, *.jsonl, .claude/, .impeccable/, .idea/httpRequests/, social/.
+- One-line subject, short body, then "Made with Claude Agent in JetBrains Air (PyCharm)." before trailers.
+- Bump ANALYSIS_VERSION in sightline/api/cache.py only if a cached response changes.
+- Mark the issue's row in SELF_REVIEW.md as fixed, with the date and what changed.
+- Tests use synthetic inputs only (tests/feedkit.py, tests/synthstore.py). No GRID data in any test or fixture.
+- Never claim a tool ran when it did not.
+
+Issue 30: half of sightline/api/app.py is never run by a test, and two of its routes are wrong.
+Only /api/scope and the analysis routes are exercised (tests/test_api_scope.py, tests/test_api_defaults.py).
+/api/meta, /api/teams/{team_id}, /api/map/{map_name}, /api/round/{game_id}/{round_no} and
+/api/catalog/abilities have no test. Found while checking them:
+- /api/teams/{team_id}: each "recent" game carries "score", built from g['team1_score'], but the games table
+  has no score column, so the field is always the empty string. The web app never reads it (web/src/api.ts
+  has no score in TeamOverview.recent). Remove the field; do not invent a score.
+- /api/catalog/abilities does not call _need_store(), so without a built store it fails with a 500 instead of
+  the 503 "Analysis store not built yet" every other data route returns.
+Do this:
+- Fix both.
+- Add API tests with FastAPI's TestClient against a synthetic store (the client fixture in test_api_scope.py
+  shows the pattern, with the result cache redirected to tmp_path), covering for each untested route: the
+  shape of a normal response with values computed from the synthetic rows (team overview's per-map games and
+  wins, the round replay's players, casts and kills, the catalog's class for a known ability), the 404 for an
+  unknown team, map and round, and the 503 for every data route when the store is missing.
+- Report the coverage of sightline/api/app.py before and after, measured with coverage run --source=sightline
+  -m pytest (or PyCharm's coverage runner; say which).
+
+Issue 31: the frontend has no tests.
+web/ has a type-check (npm run build) and oxlint, but nothing checks what is printed. The formatting helpers in
+web/src/format.ts (pct, ci, frac, clock, clockRange, roundsShown, spawnAxis, metres) decide every number a
+reader sees, and RateBar in web/src/components/bits.tsx is where issue 29's label is printed.
+- Add Vitest as a dev dependency and an npm "test" script. Use a version that supports the installed Vite;
+  report the version.
+- Test the helpers in format.ts, including null and undefined inputs, rounding at the edges (0, 1, 0.005,
+  0.995) and an en dash in ranges.
+- Test that RateBar prints the fraction followed by its counts label, the 95% CI and the league baseline only
+  when there is one, using react-dom/server's renderToStaticMarkup (no browser environment needed); and that
+  FindingCard passes the finding's rate_label to it. Build the props by hand; no API call.
+- Add "cd web && npm test" to the checks in AGENTS.md and README.md next to npm run build.
+
+Then update DEVPOST.md, HANDOFF.md and docs/judging/TECHNICAL_ARCHITECTURE.md only where a stated fact changes
+(test counts, coverage, "no frontend tests").
+
+Finish with the two commit hashes, one line each, the measured numbers asked for above (pytest count, frontend
+test count, app.py coverage before and after, total coverage), and anything you could not verify. Do not push.
+```
