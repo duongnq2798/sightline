@@ -89,3 +89,7 @@ cd web && npm run build   # type-checks the whole frontend
 - Maps are drawn from recorded player positions. No Riot Games artwork is used.
 
 Sightline is an independent hackathon project. It is not endorsed by Riot Games, GRID, Cloud9 or JetBrains.
+
+## License
+
+The Sightline source code is released under the [MIT License](LICENSE). The license covers the code only. The GRID VALORANT data is not in this repository and is used under the hackathon data license; see [DATA_STRATEGY](docs/strategy/DATA_STRATEGY.md).
