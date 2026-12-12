@@ -1,6 +1,6 @@
 # Devpost submission text
 
-Paste each section into the matching Devpost field. Numbers were read from the built store on 2026-12-12 (`ANALYSIS_VERSION` 16); re-read them if the store is rebuilt.
+Paste each section into the matching Devpost field. Numbers were read from the built store on 2026-12-12 (`ANALYSIS_VERSION` 18); re-read them if the store is rebuilt.
 
 **Project name:** Sightline
 
@@ -57,7 +57,7 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
 - **API (FastAPI)** with a versioned result cache, so a changed method never serves a stale answer.
 - **App (React + TypeScript, Vite).** The floor plans are drawn from position data rather than Riot artwork. Each repeated setup is drawn as its cast spot and aim ray, the "sightline" the product is named after.
 - **Tests.**
-  - 167 pytest tests on synthetic feeds and synthetic stores; 87% line coverage of `sightline/` and 82–100% of each analysis module.
+  - 177 pytest tests on synthetic feeds and synthetic stores; 87% line coverage of `sightline/` and 82–100% of each analysis module.
   - Invariant checks on the real store: one row per player per round, ten players per round, and others.
   - A check that fails if any licensed data file is tracked by Git.
 
@@ -68,7 +68,7 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
   - Shared run configurations for serve, tests, check and cache warm-up, committed in `.idea/runConfigurations/`.
   - The test runner with coverage, which first measured how thin the analysis tests were: 10–22% on the analysis modules.
 - **Claude Agent in JetBrains Air (inside PyCharm)**
-  - It fixed ten issues from the project's skeptical self-review, each as its own commit made from Air:
+  - It fixed thirteen issues from the project's skeptical self-reviews, each as its own commit made from Air:
     - thrown-trap utility classed as placed devices;
     - site leans tested against zero instead of chance and the league;
     - an early-Operator finding with a hidden denominator;
@@ -78,7 +78,10 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
     - a spawn axis built from the wrong event;
     - no recency filter;
     - every map drawn mirrored against the game's minimap;
-    - sites numbered S1/S2 instead of named A/B/C, and no callouts.
+    - sites numbered S1/S2 instead of named A/B/C, and no callouts;
+    - a league baseline circle that could be tighter than the clustering distance, which inflated the demo's own headline lift elevenfold;
+    - a "confidence" label that measured frequency;
+    - template sentences that said more than was counted (a flank watch everywhere, "consider varying" with no alternative).
   - The prompts are in the repository word for word (`docs/air/PROMPTS.md`), and the session log with screenshots is in `docs/JETBRAINS.md`.
   - Every Air commit was then reviewed outside the IDE against the real store.
 
@@ -87,8 +90,8 @@ What was not done in JetBrains tools: most of the original pipeline, analysis an
 ## Challenges I ran into
 
 - **Honest statistics.**
-  - The first site-lean test compared a team's share with zero, so nearly every team "leaned" somewhere. Testing against chance and the league cut attack findings from 380 to 14 across 159 team-maps.
-  - A team's setup rate and the league baseline were first counted by different rules, which inflated lift (Shear on Lotus went from a reported 60/79 to a true 48/79).
+  - The first site-lean test compared a team's share with zero, so nearly every team "leaned" somewhere. Testing against chance and the league cut attack findings from 380 to 14 across the 159 team-maps measured at the time.
+  - A team's setup rate and the league baseline were first counted by different rules, which inflated lift (Shear on Lotus went from a reported 60/79 to 48/79). Later the shared circle itself proved too tight for very tight clusters: NRG's Haven baseline went from 6 of 1,458 rounds to 66, and the lift from 178 to 16. Shear now reads 50/79 against 148/3,601.
 - **A bug hiding in plain sight.** Operator "forwardness" was measured between spawn points taken at the end of the buy phase, when defenders have already walked to their sites, so the two "spawns" were 34 m apart instead of 114 m. The Air agent traced it to the raw feed, fixed the parser and rebuilt the store.
 - **Maps nobody recognised.** The feed gives positions but no site names, and the floor plans drawn from those positions looked oddly unfamiliar. Matching the plant clusters to published site positions showed that GRID uses the game's own world coordinates, and laying the floor plans over the published minimaps showed why they looked wrong: every map was drawn mirrored. The maps are now drawn as in the game, and sites and spots carry callout names ("at A Lobby", "on B site").
 - **The data licence.** GRID data cannot be redistributed, so Sightline runs locally and builds its store from the official data repository. Nothing derived from the data is in the repo.
@@ -96,7 +99,7 @@ What was not done in JetBrains tools: most of the original pipeline, analysis an
 ## Accomplishments that I'm proud of
 
 - Every finding lists the rounds it was counted from, and every round opens as a replay of the recorded events.
-- The mistakes are public. `AI_SHOWCASE.md` lists thirteen errors the AI made, how each was caught and what changed.
+- The mistakes are public. `AI_SHOWCASE.md` lists fourteen errors the AI made, how each was caught and what changed.
 - A coach can bring their own GRID files (`python -m sightline build --feeds <folder>`) and self-scout their own team, so the tool keeps working after the hackathon.
 
 ## What I learned

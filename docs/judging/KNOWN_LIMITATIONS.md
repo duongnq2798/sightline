@@ -18,7 +18,8 @@ Written so a judge or coach knows exactly where to stop trusting the screen. The
 
 ## In the method
 
-- **Sample sizes are small per team and map.** A team may have 3–11 games on a map. Intervals are wide and shown; patterns under 6 rounds are never ranked.
+- **Sample sizes are small per team and map.** A team has from 1 to 21 games on a map in the store (Cloud9 has 13 on Lotus, NRG 7 on Haven). Intervals are wide and shown; patterns under 6 rounds are never ranked.
+- **Intervals count rounds as independent.** Rounds of one game share a line-up and a plan, so a habit seen in 30 rounds from 3 games rests on fewer independent samples than the interval suggests. The evidence list shows which games the rounds came from.
 - **The label next to a rate says how often, not how sure.** "Most rounds", "Often" and "Sometimes" come from the low end of the 95% interval (at least 50%, at least 25%, below that), so a precisely measured 24 of 76 reads "Sometimes". How sure the estimate is shows in the interval itself.
 - **Associations, not causes.** Win-rate differences with and without a setup or an Operator reflect economy, opponent and map comfort as much as the setup.
 - **Teams change.** Rosters, patches and agent pools move. Every finding lists its rounds with dates; the date range is in the top line.
