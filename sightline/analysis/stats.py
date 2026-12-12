@@ -55,6 +55,21 @@ def rate(k: int, n: int) -> Rate:
     return Rate(k=k, n=n, p=(k / n if n else 0.0), lo=lo, hi=hi, confidence=confidence_label(k, n))
 
 
+# Rounds of one game share a line-up and a plan, so they are not independent samples. A habit seen in fewer
+# than 3 distinct games is shown but never ranked as a tendency (like patterns under 6 rounds).
+MIN_GAMES = 3
+
+
+def game_count(keys) -> int:
+    """Distinct games among round keys ``(game_id, round_no)``."""
+    return len({k[0] for k in keys})
+
+
+def with_games(r: dict, k_keys, n_keys) -> dict:
+    """A rate dict plus the distinct games behind its k rounds and its n rounds."""
+    return {**r, "games_k": game_count(k_keys), "games_n": game_count(n_keys)}
+
+
 def shannon_entropy(counts: list[int]) -> float:
     total = sum(counts)
     if total <= 0:

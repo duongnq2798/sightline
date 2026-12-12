@@ -226,8 +226,8 @@ def detect_setups(scope: Scope, classes: tuple[str, ...] = cat.DEVICE_CLASSES, m
                     "x": cx, "y": cy, "radius": radius,
                     "casts": len(members),
                     "rounds_in_circle": len(rkeys),
-                    "rate_side": stats.rate(len(rkeys), len(side_rounds)).as_dict(),
-                    "rate_agent": stats.rate(len(rkeys & pool), len(pool)).as_dict() if pool else None,
+                    "rate_side": stats.with_games(stats.rate(len(rkeys), len(side_rounds)).as_dict(), rkeys, side_rounds),
+                    "rate_agent": stats.with_games(stats.rate(len(rkeys & pool), len(pool)).as_dict(), rkeys & pool, pool) if pool else None,
                     "games_with": len(games_with),
                     "games_total": len({k[0] for k in side_rounds}),
                     "timing": {

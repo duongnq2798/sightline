@@ -49,7 +49,10 @@ def lean(r: dict, n_sites: int, league: dict | None) -> dict:
     is called, because one of the two references is missing."""
     chance = 1.0 / n_sites if n_sites else None
     league_ok = bool(league) and league["n"] >= MIN_LEAGUE_PLANTS
-    is_lean = (chance is not None and league_ok and r["n"] >= MIN_PLANTS
+    # Plants from fewer than stats.MIN_GAMES games are shown but never called a lean (rounds of one game
+    # share a plan, so they are not independent).
+    enough_games = r.get("games_k") is None or r["games_k"] >= stats.MIN_GAMES
+    is_lean = (chance is not None and league_ok and r["n"] >= MIN_PLANTS and enough_games
                and r["lo"] > chance and r["lo"] > league["p"])
     return {"chance": chance, "league": league if league_ok else None, "lean": is_lean}
 
@@ -71,6 +74,10 @@ def summarise(rounds: list[dict], site_ids: list[str], site_of: Callable[[dict],
         c = Counter(s for _, s in rs)
         planted = sum(v for k, v in c.items() if k != "no_plant")
         shares = {s: stats.rate(c.get(s, 0), planted).as_dict() for s in site_ids}
+        if all("game_id" in r for r, _ in rs):  # distinct games behind each share (k) and behind all plants (n)
+            planted_keys = [(r["game_id"], r["round_no"]) for r, q in rs if q != "no_plant"]
+            shares = {s: stats.with_games(shares[s], [(r["game_id"], r["round_no"]) for r, q in rs if q == s], planted_keys)
+                      for s in site_ids}
         refs = {s: lean(shares[s], len(site_ids), league.get(b, {}).get(s)) for s in site_ids}
         wins: dict[str, list[int]] = defaultdict(lambda: [0, 0])
         for r, s in rs:

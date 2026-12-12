@@ -18,7 +18,7 @@ def _rounds(spec, loadout=FULL, start=2, won=True, team="T1"):
         while n in (1, 13):
             n += 1
         out.append({"round_no": n, "att_loadout": loadout, "plant_t": t, "won": won, "site": site,
-                    "att_team": team, "game_id": "G1"})
+                    "att_team": team, "game_id": f"G{len(out) % 3}"})  # spread over 3 games
         n += 1
     return out
 
@@ -112,7 +112,7 @@ def test_finding_text_states_chance_and_league():
     out = attack.summarise(team, SITES, _site, _league(30, 30))
     (f,) = findings.attack_site_findings(out, self_scout=False)
     assert f["id"] == "attack:full:S2"
-    assert "90% of their full-buy plants are on S2 (18/20)" in f["statement"]
+    assert "90% of their full-buy plants are on S2 (18/20 across 3 games)" in f["statement"]
     assert "chance is 50%" in f["statement"]
     assert "the league plants S2 in 50% of full-buy plants (30/60)" in f["statement"]
     assert "Median full-buy plant on S2 around 0:45 into the round (18 plants)" in f["statement"]
@@ -124,3 +124,18 @@ def test_findings_never_use_an_all_bucket():
     out = attack.summarise(team, SITES, _site, _league(30, 30))
     out["all"] = out["full"]
     assert all(not f["id"].startswith("attack:all") for f in findings.attack_site_findings(out, self_scout=False))
+
+
+def test_no_lean_from_fewer_than_three_games():
+    r = stats.with_games(stats.rate(19, 20).as_dict(), [("G1", i) for i in range(19)],
+                         [("G1", i) for i in range(20)])
+    assert r["games_k"] == 1
+    assert attack.lean(r, 2, stats.rate(30, 60).as_dict())["lean"] is False
+    three = {**r, "games_k": 3}
+    assert attack.lean(three, 2, stats.rate(30, 60).as_dict())["lean"] is True
+
+
+def test_summary_counts_the_games_behind_each_share():
+    out = attack.summarise(_rounds([("S2", 40)] * 9 + [("S1", 40)]), SITES, _site, {})
+    assert (out["full"]["sites"]["S2"]["games_k"], out["full"]["sites"]["S2"]["games_n"]) == (3, 3)
+    assert out["full"]["sites"]["S1"]["games_k"] == 1

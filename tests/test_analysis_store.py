@@ -5,7 +5,7 @@ question: denominators, the league baseline, the circle rule, time buckets, hold
 wording. No GRID data is read or embedded, and the real store is never opened."""
 import pytest
 
-from sightline.analysis import attack, findings, operator, setups
+from sightline.analysis import attack, findings, operator, setups, stats
 from sightline.analysis.scope import Scope
 from sightline.catalog import abilities as cat
 from tests.synthstore import synth_store  # noqa: F401  (fixture)
@@ -76,18 +76,27 @@ def test_detect_setups_counts_rounds_baseline_lift_and_outcome(synth_store, fake
     assert st["timing"]["buy_phase_share"] == 1.0
 
 
+def test_a_habit_from_fewer_than_three_games_is_shown_but_not_ranked(synth_store, fake_ability):
+    _setup_store(synth_store)
+    (st,) = setups.detect_setups(Scope(team_id="T1", map=MAP, side="defender"))["sides"]["defender"]["setups"]
+    assert (st["rate_agent"]["games_k"], st["rate_agent"]["games_n"]) == (2, 2)  # still in the Utility view
+    assert findings._setup_findings("T1", MAP, cat.DEVICE_CLASSES, None, False) == []
+
+
 def test_detect_setups_ignores_classes_not_asked_for(synth_store, fake_ability):
     _setup_store(synth_store)
     res = setups.detect_setups(Scope(team_id="T1", map=MAP, side="defender"), classes=("smoke",))
     assert res["sides"]["defender"]["setups"] == []
 
 
-def test_setup_finding_from_the_store_is_worded_with_counts_and_league(synth_store, fake_ability):
+def test_setup_finding_from_the_store_is_worded_with_counts_and_league(synth_store, fake_ability, monkeypatch):
+    monkeypatch.setattr(stats, "MIN_GAMES", 2)  # the fixture's habit spans 2 games; the rule has its own test
     _setup_store(synth_store)
     fs = findings._setup_findings("T1", MAP, cat.DEVICE_CLASSES, None, False)
     (f,) = fs
     assert "p1 name (Testagent) places Test Placed" in f["statement"]
-    assert "in 7/10 defense rounds on Testagent (70%)" in f["statement"]
+    assert "in 7/10 defense rounds on Testagent across 2 games (70%)" in f["statement"]
+    assert f["games"] == {"k": 2, "n": 2}
     assert f["context"] == "Team-specific: other teams do this in only 7% of comparable rounds (2/30)."
     assert f["evidence_total"] == 7
 
@@ -110,7 +119,8 @@ def _attack_store(s):
     s.finish()
 
 
-def test_attack_patterns_end_to_end(synth_store):
+def test_attack_patterns_end_to_end(synth_store, monkeypatch):
+    monkeypatch.setattr(stats, "MIN_GAMES", 1)  # the fixture's plants are from one game; the rule has its own test
     _attack_store(synth_store)
     ap = attack.attack_patterns(Scope(team_id="T1", map=MAP))
     ids = {round(st["x"] / 1000): st["id"] for st in ap["sites"]}
@@ -126,11 +136,12 @@ def test_attack_patterns_end_to_end(synth_store):
     assert full["evidence_total"] == {b: 9, "no_plant": 1}
 
 
-def test_attack_finding_from_the_store(synth_store):
+def test_attack_finding_from_the_store(synth_store, monkeypatch):
+    monkeypatch.setattr(stats, "MIN_GAMES", 1)
     _attack_store(synth_store)
     (f,) = findings._attack_findings("T1", MAP, None, False)
     b = f["layer"]["site"]
-    assert f"100% of their full-buy plants are on site {b} (9/9), where chance is 50%" in f["statement"]
+    assert f"100% of their full-buy plants are on site {b} (9/9 across 1 game), where chance is 50%" in f["statement"]
     assert f"the league plants site {b} in 40% of full-buy plants (16/40)" in f["statement"]
     assert "1 of 10 full-buy rounds had no plant" in f["context"]
 
@@ -179,11 +190,12 @@ def test_operator_profile_rates_buckets_and_holding_rules(synth_store):
     assert (d["round_win"]["without_op"]["k"], d["round_win"]["without_op"]["n"]) == (1, 1)
 
 
-def test_operator_usage_finding_from_the_store(synth_store):
+def test_operator_usage_finding_from_the_store(synth_store, monkeypatch):
+    monkeypatch.setattr(stats, "MIN_GAMES", 1)  # one-game fixture
     _operator_store(synth_store)
     fs = findings._operator_findings("T1", MAP, None, False)
     usage = next(f for f in fs if f["kind"] == "operator_usage")
-    assert usage["statement"].startswith("They field an Operator in 4/6 defense rounds (67%)")
+    assert usage["statement"].startswith("They field an Operator in 4/6 defense rounds across 1 game (67%)")
     assert "Main holder: p-op name" in usage["statement"]
     assert usage["evidence_total"] == 4
 
@@ -241,3 +253,10 @@ def test_self_scout_replaces_the_counter_with_a_note(monkeypatch):
     (f,) = _setup_finding(monkeypatch, _fake_setup(8.0, 3, 30), self_scout=True)
     assert f["counter"] is None and "This is a tell" in f["self_scout_note"]
     assert "unlabelled area" in f["title"]
+
+
+def test_operator_usage_from_one_game_is_not_ranked(synth_store):
+    _operator_store(synth_store)
+    d = operator.profile(Scope(team_id="T1", map=MAP, side="defender"))["sides"]["defender"]
+    assert (d["op_rate"]["games_k"], d["op_rate"]["games_n"]) == (1, 1)
+    assert findings._operator_findings("T1", MAP, None, False) == []

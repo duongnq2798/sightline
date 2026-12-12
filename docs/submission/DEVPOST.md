@@ -35,11 +35,11 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
 ### Two insights from the data
 
 1. **For Cloud9's prep against NRG**, the team Cloud9 met most often in this data (8 games).
-   - On Haven defense, s0m's Viper puts up Toxic Screen from the same spot at A Sewer (14 m from B site), with near-identical aim, in **30 of 41 rounds** (73%, 95% CI 58–84%).
+   - On Haven defense, s0m's Viper puts up Toxic Screen from the same spot at A Sewer (14 m from B site), with near-identical aim, in **30 of 41 rounds** across 3 games (73%, 95% CI 58–84%).
    - Other teams' Vipers do that in **66 of 1,458** comparable rounds (4.5%).
    - Counter: plan for that vision to be denied during the buy phase, with a route that does not depend on that sightline.
 2. **Self-scout, Cloud9 on Lotus attack.**
-   - Xeppaa sets Shear on Vyse by the attacker spawn, watching the flank, in **50 of 79 rounds** (63%).
+   - Xeppaa sets Shear on Vyse by the attacker spawn, watching the flank, in **50 of 79 rounds** across 7 games (63%).
    - The league does it in **148 of 3,601** comparable rounds (4.1%).
    - An opponent scouting Cloud9 would see it.
 

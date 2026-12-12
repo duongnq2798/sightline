@@ -4,7 +4,7 @@ Synthetic inputs only: hand-made callouts and a tiny synthetic store. The commit
 not for content."""
 import pytest
 
-from sightline.analysis import findings, maps
+from sightline.analysis import findings, maps, stats
 from sightline.catalog import abilities as cat
 from sightline.catalog import callouts
 from tests.synthstore import synth_store  # noqa: F401  (fixture)
@@ -52,8 +52,10 @@ def test_callout_display_names(sup, reg, expected):
 
 
 def _plant_store(s, calls, monkeypatch):
-    """Two plant clusters: S1 (12 plants) at x = 0, S2 (10 plants) at x = 10,000."""
+    """Two plant clusters: S1 (12 plants) at x = 0, S2 (10 plants) at x = 10,000. One game, so the 3-game
+    ranking rule (tested in test_analysis_store.py) is lowered here."""
     monkeypatch.setattr(callouts, "for_map", lambda m: calls if m == MAP else [])
+    monkeypatch.setattr(stats, "MIN_GAMES", 1)
     s.game("G1", MAP, "T1", "OPP")
     for r in range(1, 23):
         x = 0.0 if r <= 12 else 10000.0
@@ -91,7 +93,7 @@ def test_findings_use_the_place_words_and_keep_the_stable_ids(synth_store, monke
         s.cast("G1", r, "p1", "OPP", "defender", "test-placed", -10.0, 100.0 + r, 3200.0)
     s.finish()
     (f,) = [f for f in findings.findings("OPP", MAP) if f["kind"] == "utility_setup"]
-    assert f["title"] == "Test Placed at A Lobby" and "places Test Placed at A Lobby in 7/7" in f["statement"]
+    assert f["title"] == "Test Placed at A Lobby" and "places Test Placed at A Lobby in 7/7 defense rounds on Testagent across 1 game" in f["statement"]
 
 
 def test_attack_findings_name_the_site_but_keep_the_id():
@@ -140,6 +142,6 @@ def test_title_keeps_the_callout_and_the_statement_adds_the_site(synth_store, mo
     s.finish()
     (f,) = [f for f in findings.findings("OPP", MAP) if f["kind"] == "utility_setup"]
     assert f["title"] == "Test Placed at B Back"
-    assert "places Test Placed at B Back (17 m from B site) in 7/7" in f["statement"]
+    assert "places Test Placed at B Back (17 m from B site) in 7/7 defense rounds on Testagent across 1 game" in f["statement"]
     assert "at B Back (17 m from B site)" in f["counter"]
     assert f["rate"]["k"] == 7 and f["rate"]["n"] == 7

@@ -103,7 +103,8 @@ def spot_presence(samples, op_keys, cx: float, cy: float, radius: float, split: 
             continue
         (before if s["t"] < split else after).add(k)
     return {"split": split, "op_rounds": len(keys),
-            "before": stats.rate(len(before), len(keys)).as_dict(), "after": stats.rate(len(after), len(keys)).as_dict(),
+            "before": stats.with_games(stats.rate(len(before), len(keys)).as_dict(), before, keys),
+            "after": stats.with_games(stats.rate(len(after), len(keys)).as_dict(), after, keys),
             "before_rounds": sorted(before), "after_rounds": sorted(after)}
 
 
@@ -264,7 +265,7 @@ def profile(scope: Scope) -> dict:
         out["sides"][side] = {
             "rounds": len(rk),
             "op_rounds": len(op_keys),
-            "op_rate": stats.rate(len(op_bought), len(rk)).as_dict(),
+            "op_rate": stats.with_games(stats.rate(len(op_bought), len(rk)).as_dict(), op_bought, rk),
             "by_economy": {b: stats.rate(econ_op[b], econ_tot[b]).as_dict() for b in ("pistol", "eco", "half", "full")},
             "holders": [{"player_id": p, "name": names.get(p, p), "rounds": n,
                          "share": n / max(1, len(op_keys)), "agents": dict(holder_agent[p])} for p, n in holders.most_common()],

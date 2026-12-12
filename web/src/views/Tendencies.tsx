@@ -47,7 +47,7 @@ export function Tendencies({ findings, geom, pinned, togglePin, onRound, selfSco
           {!!findings.error && <ErrorBox error={findings.error} onRetry={findings.reload} />}
           {findings.data && list.length === 0 && (
             <Empty title="No tendency clears the evidence bar">
-              Sightline only shows patterns seen in at least 4 rounds and, even at the low end of the 95% interval, in at least a quarter of them. Try another map, both sides, or a team with more games on {mapName}.
+              Sightline only shows patterns seen in at least 4 rounds from at least 3 games and, even at the low end of the 95% interval, in at least a quarter of them. Try another map, both sides, or a team with more games on {mapName}.
             </Empty>
           )}
           {list.map((f) => (

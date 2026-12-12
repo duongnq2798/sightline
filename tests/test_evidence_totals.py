@@ -49,6 +49,7 @@ def _op_store(s, n_bought, n_picked=0):
 
 def test_operator_usage_rounds_are_listed_with_their_total(synth_store, monkeypatch):
     monkeypatch.setattr(operator, "MAX_EVIDENCE", 4)
+    monkeypatch.setattr(stats, "MIN_GAMES", 1)  # one-game fixture
     _op_store(synth_store, n_bought=6, n_picked=2)
     d = operator.profile(Scope(team_id="T1", map="testmap", side="defender"))["sides"]["defender"]
     assert d["op_rate"]["k"] == 6

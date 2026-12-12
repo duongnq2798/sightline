@@ -50,7 +50,9 @@ Every rate is reported as *k of n* with a **Wilson score 95% interval**, which s
 
 ## 6. From statistics to findings (`findings.py`)
 
-Setup, early-Operator and attack findings are emitted only if they clear the evidence bar: at least 4 rounds and a frequency label of Often or Most rounds (lower bound at least 25%). The Operator-usage summary is shown whenever the team held an Operator in at least 4 rounds of a side, whatever its label, because it states a rate rather than a habit. Its text is a fixed template filled with the numbers above; no language model writes or edits it. Counters are rule-based per utility class and are labelled "Rule-based suggestion. Validate in scrims."
+Setup, early-Operator and attack findings are emitted only if they clear the evidence bar: at least 4 rounds, a frequency label of Often or Most rounds (lower bound at least 25%), and rounds from at least 3 distinct games. The Operator-usage summary is shown whenever the team held an Operator in at least 4 rounds of a side from at least 3 games, whatever its label, because it states a rate rather than a habit. A site lean also needs plants from at least 3 games.
+
+**Games, not only rounds.** Rounds of one game share a line-up and a plan, so they are not independent samples, and the Wilson interval, which treats them as independent, is too narrow when the rounds come from few games. Every rate a finding states therefore carries the number of distinct games behind its k rounds and its n rounds (`stats.with_games`); the statement says "in 30/41 defense rounds across 3 games" and the evidence panel shows both counts. A habit seen in fewer than 3 games (`stats.MIN_GAMES`) is still shown in the Utility, Operator and Attack views but is never ranked as a finding, the same way patterns under 6 rounds are treated. Its text is a fixed template filled with the numbers above; no language model writes or edits it. Counters are rule-based per utility class and are labelled "Rule-based suggestion. Validate in scrims."
 
 **Ranking** rewards what a scout can act on:
 

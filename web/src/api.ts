@@ -3,7 +3,8 @@
 export type Side = 'attacker' | 'defender'
 export type Confidence = 'high' | 'medium' | 'low' | 'insufficient'
 
-export interface Rate { k: number; n: number; p: number; lo: number; hi: number; confidence: Confidence }
+/** games_k / games_n: distinct games behind the k rounds and the n rounds, where the API counts them. */
+export interface Rate { k: number; n: number; p: number; lo: number; hi: number; confidence: Confidence; games_k?: number; games_n?: number }
 
 export interface RoundRef {
   game_id: string; round_no: number; date: string | null; opponent: string | null
@@ -120,6 +121,8 @@ export interface Finding {
   id: string; kind: 'utility_setup' | 'operator_usage' | 'operator_position' | 'attack_site'; class: string; side: Side
   title: string; statement: string; context: string | null; counter: string | null; self_scout_note: string | null
   rate: Rate; baseline?: Rate | null; lift?: number | null; score: number; layer: Layer
+  /** Distinct games behind the rate's k rounds and n rounds. */
+  games?: { k: number; n: number } | null
   evidence: RoundRef[]; evidence_total: number; player: string | null; agent?: string | null
 }
 

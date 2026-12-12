@@ -93,6 +93,7 @@ export function EvidencePanel({ f, onRound, selfScout }: { f: Finding; onRound: 
         <h4>Evidence</h4>
         <dl className="kv">
           <dt>Observed</dt><dd>{f.rate.k} of {f.rate.n} rounds</dd>
+          {f.games && <><dt>Games</dt><dd>seen in {f.games.k} of the {f.games.n} games behind the {f.rate.n} rounds</dd></>}
           <dt>Rate</dt><dd>{pct(f.rate.p)} (95% CI {pct(f.rate.lo)}–{pct(f.rate.hi)})</dd>
           <dt>How often, at worst</dt><dd><ConfGlyph c={f.rate.confidence} /></dd>
           {f.baseline && f.baseline.n > 0 && <><dt>League</dt><dd>{pct(f.baseline.p)} ({f.baseline.k}/{f.baseline.n})</dd></>}

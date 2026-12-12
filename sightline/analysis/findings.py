@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import math
 
-from sightline.analysis import attack, maps, operator, setups
+from sightline.analysis import attack, maps, operator, setups, stats
 from sightline.analysis.scope import Scope
 from sightline.catalog import abilities as cat
 
@@ -78,6 +78,23 @@ def _distinctiveness(lift: float | None, base: dict | None) -> float:
     return 1.0 + 0.1 * min(math.log2(lift), 2)
 
 
+def _games(r: dict) -> str:
+    """" across 3 games": the distinct games behind a rate's k rounds (empty when unknown)."""
+    g = r.get("games_k")
+    if g is None:
+        return ""
+    return f" across {g} game" + ("" if g == 1 else "s")
+
+
+def too_few_games(r: dict) -> bool:
+    """Seen in fewer than ``stats.MIN_GAMES`` distinct games: shown in the views, never ranked as a finding."""
+    return r.get("games_k") is not None and r["games_k"] < stats.MIN_GAMES
+
+
+def _games_field(r: dict) -> dict | None:
+    return {"k": r["games_k"], "n": r["games_n"]} if r.get("games_k") is not None else None
+
+
 def is_flank_watch(map_name: str, side: str, x: float, y: float) -> bool:
     """A placeable set on attack counts as watching the flank only if it sits nearer the attackers' own spawn
     (median round-start position) than any plant site: behind the attack, on the route a defender would use
@@ -126,7 +143,7 @@ def _setup_findings(team_id: str, map_name: str, classes: tuple[str, ...], since
     for side, data in res["sides"].items():
         for s in data["setups"]:
             r = s["rate_agent"] or s["rate_side"]
-            if r["confidence"] in ("insufficient", "low") or r["k"] < 4:
+            if r["confidence"] in ("insufficient", "low") or r["k"] < 4 or too_few_games(r):
                 continue
             if s["class"] != "placeable" and s["aim"]["consistency"] < 0.85:
                 continue
@@ -137,12 +154,12 @@ def _setup_findings(team_id: str, map_name: str, classes: tuple[str, ...], since
             time = _clock(s["timing"]["median"])
             denom = f"{SIDE_LABEL[side]} rounds on {agent}" if s["rate_agent"] else f"{SIDE_LABEL[side]} rounds"
             if s["class"] == "thrown":
-                stmt = (f"{who} ({agent}) throws {s['ability_name']} from the same spot {where_full} in {r['k']}/{r['n']} {denom} "
+                stmt = (f"{who} ({agent}) throws {s['ability_name']} from the same spot {where_full} in {r['k']}/{r['n']} {denom}{_games(r)} "
                         f"({_pct(r['p'])}), {time}, with near-identical aim.")
             elif s["class"] == "placeable":
-                stmt = f"{who} ({agent}) places {s['ability_name']} {where_full} in {r['k']}/{r['n']} {denom} ({_pct(r['p'])}), usually set {time}."
+                stmt = f"{who} ({agent}) places {s['ability_name']} {where_full} in {r['k']}/{r['n']} {denom}{_games(r)} ({_pct(r['p'])}), usually set {time}."
             else:
-                stmt = (f"{who} ({agent}) uses {s['ability_name']} from the same spot {where_full} in {r['k']}/{r['n']} {denom} "
+                stmt = (f"{who} ({agent}) uses {s['ability_name']} from the same spot {where_full} in {r['k']}/{r['n']} {denom}{_games(r)} "
                         f"({_pct(r['p'])}), {time}, with near-identical aim.")
             lift = s.get("lift")
             base = s.get("baseline")
@@ -172,7 +189,7 @@ def _setup_findings(team_id: str, map_name: str, classes: tuple[str, ...], since
                 "counter": None if self_scout else counter,
                 "self_scout_note": (f"This is a tell: an opponent scouting you would see {s['ability_name']} {where} in {_pct(r['p'])} of rounds. "
                                     + self_scout_alternative(map_name, side, team_id, s)) if self_scout else None,
-                "rate": r, "baseline": base, "lift": lift, "score": score,
+                "rate": r, "games": _games_field(r), "baseline": base, "lift": lift, "score": score,
                 "layer": {"type": "setup", "setup": {k: s[k] for k in ("id", "x", "y", "radius", "aim", "ability", "ability_name", "class", "points", "side", "position_is_device")}},
                 "evidence": s["evidence"], "evidence_total": s.get("evidence_total", len(s["evidence"])),
                 "player": who, "agent": s["agent"],
@@ -190,7 +207,7 @@ def early_operator_finding(side: str, s: dict, self_scout: bool) -> dict | None:
     c = max(cands, key=lambda c: c["presence"]["before"]["k"])
     pr = c["presence"]
     before, after = pr["before"], pr["after"]
-    if before["k"] < 3 or before["confidence"] not in ("high", "medium"):
+    if before["k"] < 3 or before["confidence"] not in ("high", "medium") or too_few_games(before):
         return None
     n, side_l, split = pr["op_rounds"], SIDE_LABEL[side], f"{int(pr['split'] // 60)}:{int(pr['split'] % 60):02d}"
     where = _where(c["near_site"], c["site_distance_cm"], c.get("place"))  # title: short
@@ -204,7 +221,7 @@ def early_operator_finding(side: str, s: dict, self_scout: bool) -> dict | None:
         elif aggr["forward_of_team"] >= 70:
             style = f" Their median Operator position is further back than {round(aggr['forward_of_team'])}% of {teams}."
     stmt = (f"In {before['k']} of the {n} {side_l} rounds in which they held an Operator, bought or picked up "
-            f"({_pct(before['p'])}), it fought {where_full} before {split}. "
+            f"({_pct(before['p'])}{_games(before)}), it fought {where_full} before {split}. "
             f"After {split} it fought there in {after['k']} of the same {n} rounds ({_pct(after['p'])}).{style}")
     counter = f"Respect the Operator {where_full} before {split}: clear it with flash, smoke or a drone before contact."
     if after["hi"] < before["lo"]:
@@ -218,7 +235,7 @@ def early_operator_finding(side: str, s: dict, self_scout: bool) -> dict | None:
                     f"and a holder who died before {split} cannot be counted after it, so the later share is not a measure of rotation."),
         "counter": None if self_scout else counter,
         "self_scout_note": "Your Operator's early position is readable from film; vary it between halves." if self_scout else None,
-        "rate": before, "score": before["lo"] + 0.1, "layer": {"type": "operator_cluster", "side": side, "bucket": 0, "cluster": c},
+        "rate": before, "games": _games_field(before), "score": before["lo"] + 0.1, "layer": {"type": "operator_cluster", "side": side, "bucket": 0, "cluster": c},
         "evidence": pr.get("before_evidence", []), "evidence_total": pr.get("before_evidence_total", before["k"]),
         "player": c["players"][0]["name"] if c["players"] else None,
     }
@@ -229,12 +246,12 @@ def _operator_findings(team_id: str, map_name: str, since: str | None, self_scou
     prof = operator.profile(Scope(team_id=team_id, map=map_name, since=since, last_n_games=last_n))
     out = []
     for side, s in prof["sides"].items():
-        if s["op_rounds"] < 4:
+        if s["op_rounds"] < 4 or too_few_games(s["op_rate"]):
             continue
         holder = s["holders"][0] if s["holders"] else None
         r = s["op_rate"]
         full = s["by_economy"].get("full")
-        stmt = f"They field an Operator in {r['k']}/{r['n']} {SIDE_LABEL[side]} rounds ({_pct(r['p'])})"
+        stmt = f"They field an Operator in {r['k']}/{r['n']} {SIDE_LABEL[side]} rounds{_games(r)} ({_pct(r['p'])})"
         if full and full["n"] >= 5:
             stmt += f", {_pct(full['p'])} of full-buy rounds"
         if holder:
@@ -245,7 +262,7 @@ def _operator_findings(team_id: str, map_name: str, since: str | None, self_scou
             "id": f"op:{side}:usage", "kind": "operator_usage", "class": "operator", "side": side,
             "title": f"Operator on {SIDE_LABEL[side]}: {_pct(r['p'])} of rounds",
             "statement": stmt, "context": None, "counter": None, "self_scout_note": None,
-            "rate": r, "score": r["lo"] * 0.8, "layer": {"type": "operator", "side": side},
+            "rate": r, "games": _games_field(r), "score": r["lo"] * 0.8, "layer": {"type": "operator", "side": side},
             "evidence": s.get("op_rate_evidence", []), "evidence_total": s.get("op_rate_evidence_total", r["k"]),
             "player": holder["name"] if holder else None,
         })
@@ -280,7 +297,7 @@ def attack_site_findings(by_economy: dict, self_scout: bool, site_names: dict[st
             nm = (site_names or {}).get(site, site)
             lg = b["league"][site]
             t = b["plant_timing"].get(site)
-            stmt = (f"{_pct(r['p'])} of their {label} plants are on {nm} ({r['k']}/{r['n']}), where chance is "
+            stmt = (f"{_pct(r['p'])} of their {label} plants are on {nm} ({r['k']}/{r['n']}{_games(r)}), where chance is "
                     f"{_pct(b['chance'])} and the league plants {nm} in {_pct(lg['p'])} of {label} plants ({lg['k']}/{lg['n']})")
             if t:
                 stmt += f". Median {label} plant on {nm} {_clock(t['median'])} ({t['n']} plants)"
@@ -293,7 +310,7 @@ def attack_site_findings(by_economy: dict, self_scout: bool, site_names: dict[st
                             f"{b['no_plant']} of {b['rounds']} {label} rounds had no plant and are not counted."),
                 "counter": None if self_scout else f"On their {label} rounds, shade defensive resources toward {nm} and keep a fast rotate available.",
                 "self_scout_note": f"Your {label} site choice is {_pct(r['p'])} {nm}; an opponent can stack it." if self_scout else None,
-                "rate": r, "baseline": lg, "lift": (r["p"] / lg["p"]) if lg["p"] > 0 else None,
+                "rate": r, "games": _games_field(r), "baseline": lg, "lift": (r["p"] / lg["p"]) if lg["p"] > 0 else None,
                 "score": r["lo"], "layer": {"type": "plants", "site": site},
                 "evidence": b["evidence"].get(site, []),
                 "evidence_total": b.get("evidence_total", {}).get(site, len(b["evidence"].get(site, []))), "player": None,
