@@ -126,7 +126,7 @@
 - **What it did.**
   - `3be4aac` (issue 27): each Operator map spot is counted over all of the side's Operator rounds, the same count as the early-Operator finding, and every label states the denominator. NRG Haven defense's top 0–20 s spot reads 2 of 24 (it read 29%, 2 of 7).
   - `1f686e6` (issue 17): the floor-plan frame always contains both median spawns and every plant site, with an 8 m margin. Ascent went from 233 × 320 to 314 × 320 cells.
-  - `2d422da`: [`api.http`](../api.http) calls every `/api` route with a response handler that checks shape and invariants only, so it holds no data. The agent could not run it.
+  - `2d422da`: [`api.http`](../api.http) calls every `/api` route with a response handler that checks shape and invariants only, so it holds no data. The agent had no HTTP Client tool; it ran the same handler code through a Node script against a test server instead (13 of 13 passed, by its report).
   - `bf727a8`: the Devpost text and AI showcase updated (198 tests, eighteen issues).
   - No inspections commit: the prompt allowed it only with the IDE's own inspections, and none was made.
 - **Review outside the IDE**, by Claude Code:
@@ -134,6 +134,7 @@
   - On the store, every spawn and site centre on all 13 maps lies within 0.08–0.92 of the frame (Bind 0.085; the commit said 0.09, corrected in `DATA_METHODOLOGY.md` and `SELF_REVIEW.md`). NRG Haven defense 0–20 s: 7 of 24 Operator rounds have a position in the window; spots 2/24 on B site and 1/24, equal to the early-spot counts.
   - The early-Operator finding picks its spot by the "before" count, which did not change, so the agent's "no finding changed" is consistent with the code.
   - The fields `api.http` asserts exist in the live API (meta, team, findings, operator), and `side=middle` returns 400 as the file expects.
+  - Run in PyCharm's HTTP Client the same day, environment `local`, against the restarted server: all 13 requests green, and the run reads "All in api [passed: 52 of 52 tests]" (the progress line says "39 / 52 tests"). Claude Code clicked Run all through computer use at the owner's request. Screenshot: [jetbrains/2026-12-12-pycharm-http-client-api.jpg](jetbrains/2026-12-12-pycharm-http-client-api.jpg).
   - In a browser: Haven's map shows "2/24" and "1/24" next to the "24 Operator rounds" card; Ascent shows both spawn markers inside the frame.
   - Still open: on Ascent both spawn markers sit on blank space, because the floor plan is drawn from event positions and casts, and few are recorded in spawn rooms (issue 28).
 
@@ -158,7 +159,7 @@ The verified open issues in [docs/judging/SELF_REVIEW.md](judging/SELF_REVIEW.md
 | ~~Totals next to capped evidence lists (issue 14)~~ | Done in Air, `4f26ff0` |
 | ~~Last-N-games filter in the UI (issue 9)~~ | Done in Air, `731ec8b` |
 | ~~Forwardness spawn axis (issue 15)~~ | Done in Air, `7a983c7`; store rebuilt |
-| Checked requests for every `/api` route, shape and invariants only, no data ([`api.http`](../api.http)) | HTTP Client; written by the agent in Air, which could not run it; the owner runs it in PyCharm |
+| Checked requests for every `/api` route, shape and invariants only, no data ([`api.http`](../api.http)) | HTTP Client; written by the agent in Air; run in PyCharm 2026-12-12, all 13 requests passed ([screenshot](jetbrains/2026-12-12-pycharm-http-client-api.jpg)) |
 | Store inspection while verifying the fixes | Database tool window on `.cache/sightline.sqlite`, read-only |
 
 ## Evidence to keep
