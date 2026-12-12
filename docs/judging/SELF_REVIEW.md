@@ -32,7 +32,7 @@ Written 2026-12-10, before submission, so the weak points are fixed rather than 
 | 11 | At 1024 px the evidence column dropped below the fold | layout check | **Fixed**: three columns from 1000 px, map sized to its real height |
 | 12 | A stale `index.html` survived a rebuild in the browser | layout check | **Fixed**: `index.html` is served with `Cache-Control: no-cache` |
 | 13 | Docs contradicted the code: a missing `scripts/check_no_data.py`, two "To verify" rows already done, a link to a missing `docs/METHODOLOGY.md`, low sample rate understated | docs | **Fixed** in this pass |
-| 14 | "Every number opens its rounds" overstates: evidence lists are capped at 40–60 rounds, and Operator-usage findings list none | `setups.py`, `findings.py` | Planned: list every round (paged), or state the cap |
+| 14 | "Every number opens its rounds" overstates: evidence lists are capped at 40–60 rounds, and Operator-usage findings list none | `setups.py`, `findings.py` | **Fixed** 2026-12-12: caps kept; every capped list now returns its total (`evidence_total`, `possession_shifts_total`, …) and the app says "showing 40 of 79 rounds" when a list is cut; Operator-usage findings list the rounds where the Operator was bought; the header, README and methodology now say "every finding lists its rounds"; tests in `tests/test_evidence_totals.py` |
 
 ## Layout check
 

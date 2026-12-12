@@ -55,7 +55,7 @@ function Shell({ meta }: { meta: Meta }) {
   return (
     <div className="app">
       <div className="proofline" role="note">
-        <span className="wide">Built from {meta.build.series.toLocaleString()} official GRID series · {t.rounds.toLocaleString()} rounds · {meta.date_range.first.slice(0, 7)} to {meta.date_range.last.slice(0, 7)} · every number opens its rounds</span>
+        <span className="wide">Built from {meta.build.series.toLocaleString()} official GRID series · {t.rounds.toLocaleString()} rounds · {meta.date_range.first.slice(0, 7)} to {meta.date_range.last.slice(0, 7)} · every finding lists its rounds</span>
         <span className="narrow">{meta.build.series} GRID series · {t.rounds.toLocaleString()} rounds</span>
         <button onClick={() => setLimits(true)}>What it can't see →</button>
       </div>

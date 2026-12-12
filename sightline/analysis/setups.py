@@ -191,6 +191,7 @@ def detect_setups(scope: Scope, classes: tuple[str, ...] = cat.DEVICE_CLASSES, m
                     "points": [{"x": m["x"], "y": m["y"], "t": m["t"], "vx": m["view_x"], "vy": m["view_y"],
                                 "game_id": m["game_id"], "round_no": m["round_no"]} for m in members],
                     "evidence": [round_ref(sd, g, r) for g, r in sorted(rkeys, key=lambda k: (sd.game_by_id[k[0]]["started_at"], k[1]), reverse=True)[:MAX_EVIDENCE]],
+                    "evidence_total": len(rkeys),
                 }
                 if with_baseline and agent:
                     base = _league_baseline(scope.map, side, scope.team_id, ability, agent, cx, cy, radius)

@@ -54,22 +54,23 @@ export interface Setup {
   players: { name: string; casts: number }[]
   near_site: string | null; site_distance_cm: number | null
   outcome: { diff: number | null; lo: number | null; hi: number | null; n_with: number; n_without: number; reportable: boolean; win_with?: number; win_without?: number }
-  points: SetupPoint[]; evidence: RoundRef[]
+  points: SetupPoint[]; evidence: RoundRef[]; evidence_total: number
   baseline?: Rate; lift?: number | null
 }
 export interface SetupsResult { games: number; sides: Partial<Record<Side, { rounds: number; setups: Setup[] }>> }
 
 export interface OpCluster {
   x: number; y: number; radius: number; samples: number; rate: Rate; forwardness: number | null
-  near_site: string | null; site_distance_cm: number | null; players: { name: string; samples: number }[]; evidence: RoundRef[]
+  near_site: string | null; site_distance_cm: number | null; players: { name: string; samples: number }[]; evidence: RoundRef[]; evidence_total: number
   /** Early (0–20 s) clusters only: Operator rounds with an engagement inside the circle before and after the split. */
-  presence?: { split: number; op_rounds: number; before: Rate; after: Rate; before_evidence: RoundRef[]; after_evidence: RoundRef[] }
+  presence?: { split: number; op_rounds: number; before: Rate; after: Rate; before_evidence: RoundRef[]; after_evidence: RoundRef[]; before_evidence_total: number; after_evidence_total: number }
 }
 export interface OpSide {
   rounds: number; op_rounds: number; op_rate: Rate
   by_economy: Record<'pistol' | 'eco' | 'half' | 'full', Rate>
   holders: { player_id: string; name: string; rounds: number; share: number; agents: Record<string, number> }[]
-  possession_shifts: (RoundRef & { player: string; t: number })[]
+  possession_shifts: (RoundRef & { player: string; t: number })[]; possession_shifts_total: number
+  op_rate_evidence: RoundRef[]; op_rate_evidence_total: number
   time_buckets: { label: string; from: number; to: number; samples: number; rounds: number; clusters: OpCluster[] }[]
   /** Team median forwardness ranked against other teams' medians; percentile is null below the league minimums. */
   aggression: {
@@ -98,6 +99,7 @@ export interface AttackEconomy {
   plant_timing: Record<string, { median: number; p25: number; p75: number; n: number }>
   site_win: Record<string, Rate>
   evidence: Record<string, RoundRef[]>
+  evidence_total: Record<string, number>
 }
 export interface AttackResult { rounds: number; sites: Site[]; by_economy: Partial<Record<Economy, AttackEconomy>> }
 
@@ -111,7 +113,7 @@ export interface Finding {
   id: string; kind: 'utility_setup' | 'operator_usage' | 'operator_position' | 'attack_site'; class: string; side: Side
   title: string; statement: string; context: string | null; counter: string | null; self_scout_note: string | null
   rate: Rate; baseline?: Rate | null; lift?: number | null; score: number; layer: Layer
-  evidence: RoundRef[]; player: string | null; agent?: string | null
+  evidence: RoundRef[]; evidence_total: number; player: string | null; agent?: string | null
 }
 
 export interface RoundReplay {

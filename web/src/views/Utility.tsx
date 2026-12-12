@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { api, type MapGeom, type RoundRef, type Setup, type Side } from '../api'
 import { ConfGlyph, Empty, ErrorBox, Lift, RateBar, SideTag, Skeleton, sideColor } from '../components/bits'
 import { MapView, Sightline } from '../components/MapView'
-import { clock, clockRange, metres, pct, title } from '../format'
+import { clock, clockRange, metres, pct, roundsShown, title } from '../format'
 import { useAsync, type Async } from '../hooks'
 
 const CLASSES = [
@@ -126,7 +126,7 @@ function SetupDetail({ s, onRound }: { s: Setup; onRound: (r: RoundRef) => void 
         )}
       </div>
       <div className="panel">
-        <h4>Rounds ({s.evidence.length})</h4>
+        <h4>Rounds ({roundsShown(s.evidence.length, s.evidence_total)})</h4>
         <ul className="rounds">
           {s.evidence.map((e) => (
             <li key={`${e.game_id}:${e.round_no}`}><button onClick={() => onRound(e)}><span>{e.date}</span><span>vs {e.opponent} · R{e.round_no}</span><span className={e.won ? 'won' : 'lost'}>{e.won ? 'WON' : 'LOST'}</span></button></li>

@@ -25,6 +25,7 @@ from sklearn.cluster import DBSCAN
 from sightline.analysis import maps, stats, store
 from sightline.analysis.scope import Scope, ScopeData, round_ref, team_games
 
+MAX_EVIDENCE = 40
 TIME_BUCKETS = [(0, 20, "0–20s"), (20, 40, "20–40s"), (40, 200, "40s+")]
 OP = "operator"
 # Event sources that record a holder's position. One list for the scouted team and the league.
@@ -220,15 +221,18 @@ def profile(scope: Scope) -> dict:
                         "rate": stats.rate(len(mr), len(b_rounds)).as_dict(),
                         "forwardness": fw, "near_site": site_id, "site_distance_cm": site_d,
                         "players": [{"name": names.get(p, p), "samples": n} for p, n in Counter(m["player_id"] for m in mem).most_common()],
-                        "evidence": [round_ref(sd, g, r) for g, r in sorted(mr)][:40],
+                        "evidence": [round_ref(sd, g, r) for g, r in sorted(mr)][:MAX_EVIDENCE],
+                        "evidence_total": len(mr),
                     })
                 clusters.sort(key=lambda c: -c["rate"]["k"])
             if lo == 0:
                 # Early spots: measure directly how many Operator rounds use the spot before and after the split.
                 for c in clusters:
                     pr = spot_presence(samples, op_keys, c["x"], c["y"], c["radius"], split=hi)
-                    pr["before_evidence"] = [round_ref(sd, g, r) for g, r in pr.pop("before_rounds")][:40]
-                    pr["after_evidence"] = [round_ref(sd, g, r) for g, r in pr.pop("after_rounds")][:40]
+                    for part in ("before", "after"):
+                        ks = pr.pop(f"{part}_rounds")
+                        pr[f"{part}_evidence"] = [round_ref(sd, g, r) for g, r in ks][:MAX_EVIDENCE]
+                        pr[f"{part}_evidence_total"] = len(ks)
                     c["presence"] = pr
             buckets.append({"label": label, "from": lo, "to": hi, "samples": len(bs), "rounds": len(b_rounds),
                             "clusters": clusters})
@@ -253,15 +257,20 @@ def profile(scope: Scope) -> dict:
         # Engagement timing histogram (5 s bins) for the time-profile chart.
         hist = Counter(int(s["t"] // 5) * 5 for s in samples if s["t"] < 100)
         op_round_wins = sum(1 for k in op_keys if rk[k]["won"])
+        op_bought = [k for k in op_keys if ops[k]["start_holder"]]
         non_op = [k for k in rk if k not in ops]
         out["sides"][side] = {
             "rounds": len(rk),
             "op_rounds": len(op_keys),
-            "op_rate": stats.rate(sum(1 for k in op_keys if ops[k]["start_holder"]), len(rk)).as_dict(),
+            "op_rate": stats.rate(len(op_bought), len(rk)).as_dict(),
             "by_economy": {b: stats.rate(econ_op[b], econ_tot[b]).as_dict() for b in ("pistol", "eco", "half", "full")},
             "holders": [{"player_id": p, "name": names.get(p, p), "rounds": n,
                          "share": n / max(1, len(op_keys)), "agents": dict(holder_agent[p])} for p, n in holders.most_common()],
-            "possession_shifts": [{"player": names.get(p["player_id"], p["player_id"]), "t": p["t"], **round_ref(sd, k[0], k[1])} for k, p in shifts][:40],
+            "possession_shifts": [{"player": names.get(p["player_id"], p["player_id"]), "t": p["t"], **round_ref(sd, k[0], k[1])} for k, p in shifts][:MAX_EVIDENCE],
+            "possession_shifts_total": len(shifts),
+            # The rounds counted in op_rate (an Operator in the inventory when the buy phase ended).
+            "op_rate_evidence": [round_ref(sd, g, r) for g, r in sorted(op_bought)][:MAX_EVIDENCE],
+            "op_rate_evidence_total": len(op_bought),
             "time_buckets": buckets,
             "aggression": aggr,
             "early_forwardness_median": float(np.median(early)) if early else None,

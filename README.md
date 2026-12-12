@@ -1,10 +1,10 @@
 # Sightline
 
-**VALORANT opponent scouting built on official GRID match data.** Pick an opponent and a map, and Sightline lists what that team repeats: the utility they place from the same spot round after round, where their Operator fights and when, and which site they hit on each kind of buy. Every number opens the rounds it was counted from, and every round opens as a replay of the recorded events.
+**VALORANT opponent scouting built on official GRID match data.** Pick an opponent and a map, and Sightline lists what that team repeats: the utility they place from the same spot round after round, where their Operator fights and when, and which site they hit on each kind of buy. Every finding lists the rounds it was counted from (long lists show the first 40–60 and say "showing 40 of 79 rounds"), and every round opens as a replay of the recorded events.
 
 Built for the Cloud9 × JetBrains *Sky's The Limit* Hackathon 2026, Category 1 (VALORANT).
 
-> Built from 856 official GRID series · 42,556 rounds · every number opens its rounds
+> Built from 856 official GRID series · 42,556 rounds · every finding lists its rounds
 
 ## What a coach gets
 

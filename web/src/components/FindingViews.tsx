@@ -1,5 +1,5 @@
 import type { Finding, MapGeom, RoundRef } from '../api'
-import { clock, metres, pct, title } from '../format'
+import { clock, metres, pct, roundsShown, title } from '../format'
 import { ConfGlyph, Lift, PinIcon, RateBar, SideTag, sideColor } from './bits'
 import { Sightline, type Project } from './MapView'
 
@@ -104,8 +104,8 @@ export function EvidencePanel({ f, onRound, selfScout }: { f: Finding; onRound: 
         </dl>
       </div>
       <div className="panel">
-        <h4>Rounds behind this finding ({f.evidence.length}{f.evidence.length >= 40 ? '+' : ''}). Open one to replay it.</h4>
-        {f.evidence.length === 0 ? <p className="muted" style={{ margin: 0, fontSize: 13 }}>This finding is an aggregate; see the Operator tab for its rounds.</p> : (
+        <h4>Rounds behind this finding ({roundsShown(f.evidence.length, f.evidence_total)}). Open one to replay it.</h4>
+        {f.evidence.length === 0 ? <p className="muted" style={{ margin: 0, fontSize: 13 }}>No rounds listed for this finding.</p> : (
           <ul className="rounds">
             {f.evidence.map((r) => (
               <li key={`${r.game_id}:${r.round_no}`}>

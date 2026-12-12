@@ -1,6 +1,6 @@
 # Analytical methodology
 
-Sightline answers one question per finding: *what does this team repeat, how sure are we, and is it theirs or just how the map is played?* Everything below is deterministic. The same store always gives the same findings, and every number traces back to rounds you can open.
+Sightline answers one question per finding: *what does this team repeat, how sure are we, and is it theirs or just how the map is played?* Everything below is deterministic. The same store always gives the same findings, and every finding lists the rounds it was counted from. Lists are capped at 40–60 rounds; the total is always returned beside the list and the app says "showing 40 of 79 rounds" when a list is cut.
 
 Code: `sightline/analysis/`. Statistics: `stats.py`. Tests: `tests/`.
 

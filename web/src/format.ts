@@ -12,6 +12,10 @@ export function clock(t: number | null | undefined): string {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 }
 
+/** "12 rounds", or "showing 40 of 79 rounds" when the list was capped. */
+export const roundsShown = (shown: number, total?: number | null, noun = 'rounds') =>
+  total !== undefined && total !== null && total > shown ? `showing ${shown} of ${total} ${noun}` : `${shown} ${noun}`
+
 export const ci = (r: Rate) => `${pct(r.lo)}–${pct(r.hi)}`
 export const frac = (r: Rate) => `${r.k}/${r.n}`
 export const metres = (cm: number | null | undefined) => (cm === null || cm === undefined ? '–' : `${Math.round(cm / 100)} m`)

@@ -88,6 +88,7 @@ def summarise(rounds: list[dict], site_ids: list[str], site_of: Callable[[dict],
             "plant_timing": {s: t for s in site_ids if (t := timing(r["plant_t"] for r, q in rs if q == s))},
             "site_win": {s: stats.rate(w, n).as_dict() for s, (w, n) in wins.items()},
             "evidence": {s: [ref(r) for r, q in rs if q == s][:MAX_EVIDENCE] for s in c} if ref else {},
+            "evidence_total": dict(c),
         }
     return out
 

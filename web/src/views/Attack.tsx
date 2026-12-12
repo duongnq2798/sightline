@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { api, type Economy, type MapGeom, type RoundRef } from '../api'
 import { Empty, ErrorBox, Skeleton } from '../components/bits'
 import { MapView } from '../components/MapView'
-import { clock, pct } from '../format'
+import { clock, pct, roundsShown } from '../format'
 import { useAsync, type Async } from '../hooks'
 import { HBar } from './Operator'
 
@@ -116,7 +116,7 @@ export function Attack({ team, map, geom, onRound }: {
         <div className="col-scroll" style={{ padding: 12 }}>
           {site && cur ? (
             <div className="panel">
-              <h4>{ECON_LABEL[econ]} plants on {site} ({cur.evidence[site]?.length ?? 0})</h4>
+              <h4>{ECON_LABEL[econ]} plants on {site} ({roundsShown(cur.evidence[site]?.length ?? 0, cur.evidence_total[site])})</h4>
               <ul className="rounds">
                 {(cur.evidence[site] ?? []).map((e) => (
                   <li key={`${e.game_id}:${e.round_no}`}><button onClick={() => onRound(e)}><span>{e.date}</span><span>vs {e.opponent} · R{e.round_no}</span><span className={e.won ? 'won' : 'lost'}>{e.won ? 'WON' : 'LOST'}</span></button></li>

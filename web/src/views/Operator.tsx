@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { api, type MapGeom, type OpCluster, type Rate, type RoundRef, type Side } from '../api'
 import { ConfGlyph, Empty, ErrorBox, RateBar, Skeleton, sideColor } from '../components/bits'
 import { MapView } from '../components/MapView'
-import { ci, clock, frac, metres, pct, title } from '../format'
+import { ci, clock, frac, metres, pct, title, roundsShown } from '../format'
 import { useAsync, type Async } from '../hooks'
 
 const ECON: [keyof import('../api').OpSide['by_economy'], string][] = [['pistol', 'Pistol'], ['eco', 'Eco'], ['half', 'Half buy'], ['full', 'Full buy']]
@@ -168,7 +168,7 @@ export function Operator({ team, map, geom, onRound }: {
                 </dl>
               </div>
               <div className="panel">
-                <h4>Rounds ({sel.evidence.length})</h4>
+                <h4>Rounds ({roundsShown(sel.evidence.length, sel.evidence_total)})</h4>
                 <ul className="rounds">
                   {sel.evidence.map((e) => (
                     <li key={`${e.game_id}:${e.round_no}`}><button onClick={() => onRound(e, sel.players[0]?.name)}><span>{e.date}</span><span>vs {e.opponent} · R{e.round_no}</span><span className={e.won ? 'won' : 'lost'}>{e.won ? 'WON' : 'LOST'}</span></button></li>
@@ -185,11 +185,14 @@ export function Operator({ team, map, geom, onRound }: {
               <div className="card">
                 <h4>Operator changes hands</h4>
                 {d.possession_shifts.length === 0 ? <p className="muted" style={{ margin: 0 }}>No mid-round pickups recorded.</p> : (
+                  <>
+                  <p className="muted" style={{ margin: '0 0 6px', fontSize: 12 }}>{roundsShown(Math.min(12, d.possession_shifts.length), d.possession_shifts_total, 'pickups')}</p>
                   <ul className="rounds">
                     {d.possession_shifts.slice(0, 12).map((e) => (
                       <li key={`${e.game_id}:${e.round_no}:${e.player}`}><button onClick={() => onRound(e, e.player)}><span>{clock(e.t)}</span><span>{e.player} · vs {e.opponent} R{e.round_no}</span><span className={e.won ? 'won' : 'lost'}>{e.won ? 'WON' : 'LOST'}</span></button></li>
                     ))}
                   </ul>
+                  </>
                 )}
               </div>
               <Empty title="Pick a spot on the map">Each ring is a repeated Operator position. Its rounds and holders appear here.</Empty>
