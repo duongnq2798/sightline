@@ -103,8 +103,7 @@ def team_overview(team_id: str):
             p["games"] = max(p["games"], r["games"])
         recent = [{"game_id": g["game_id"], "date": (g["started_at"] or "")[:10], "map": g["map"], "event": g["event"],
                    "opponent": g["team2_name"] if g["team1_id"] == team_id else g["team1_name"],
-                   "won": g["winner_team_id"] == team_id,
-                   "score": f"{g['team1_score'] if 'team1_score' in g else ''}"} for g in games[:20]]
+                   "won": g["winner_team_id"] == team_id} for g in games[:20]]
         return {
             "team": {**t, "is_cloud9": team_id in config.CLOUD9_TEAMS},
             "maps": sorted([{"map": k, **v} for k, v in by_map.items()], key=lambda m: -m["games"]),
@@ -219,6 +218,7 @@ def round_replay(game_id: str, round_no: int):
 
 @app.get("/api/catalog/abilities")
 def ability_catalog():
+    _need_store()
     used = store.rows("SELECT ability, agent, COUNT(*) n FROM casts GROUP BY ability, agent ORDER BY n DESC")
     seen: dict[str, dict] = {}
     for u in used:
