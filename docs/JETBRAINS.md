@@ -1,6 +1,6 @@
 # JetBrains usage
 
-**Status (2026-12-12): PyCharm and JetBrains Air in use.** Self-review issues 3, 4, 5, 7, 8, 9, 10, 14, 15, 16, 17, 18, 19, 20, 23, 24, 25 and 27, and the place wording, were fixed by the Claude Agent inside Air and committed from there (22 commits, including an HTTP Client request file). Before 2026-12-12 nothing in this repository was produced in a JetBrains tool. The shared run configurations in `.idea/runConfigurations/` and `AGENTS.md` were written outside the IDE, to prepare the project for it. This file records what actually happened, with evidence, and never claims usage that did not happen.
+**Status (2026-12-12): PyCharm and JetBrains Air in use.** Self-review issues 3, 4, 5, 7, 8, 9, 10, 14, 15, 16, 17, 18, 19, 20, 23, 24, 25, 27, 28 and 29, and the place wording, were fixed by the Claude Agent inside Air and committed from there (24 commits, including an HTTP Client request file). Before 2026-12-12 nothing in this repository was produced in a JetBrains tool. The shared run configurations in `.idea/runConfigurations/` and `AGENTS.md` were written outside the IDE, to prepare the project for it. This file records what actually happened, with evidence, and never claims usage that did not happen.
 
 ## Log
 
@@ -137,6 +137,18 @@
   - Run in PyCharm's HTTP Client the same day, environment `local`, against the restarted server: all 13 requests green, and the run reads "All in api [passed: 52 of 52 tests]" (the progress line says "39 / 52 tests"). Claude Code clicked Run all through computer use at the owner's request. Screenshot: [jetbrains/2026-12-12-pycharm-http-client-api.jpg](jetbrains/2026-12-12-pycharm-http-client-api.jpg).
   - In a browser: Haven's map shows "2/24" and "1/24" next to the "24 Operator rounds" card; Ascent shows both spawn markers inside the frame.
   - Still open: on Ascent both spawn markers sit on blank space, because the floor plan is drawn from event positions and casts, and few are recorded in spawn rooms (issue 28).
+
+### 2026-12-12: ninth Air session (issues 29 and 28)
+
+- **Prompt.** The tenth prompt in [air/PROMPTS.md](air/PROMPTS.md) asked for issue 29 (a finding's rate does not say what it counts) and issue 28 (spawn rooms not drawn as floor).
+- **What it did.**
+  - `612f6d4` (issue 29): every finding carries `rate_label`, what its k and n count, printed after the fraction on the card, in the evidence panel's Observed row and on the match sheet. `ANALYSIS_VERSION` 24.
+  - `0a4a85a` (issue 28): the floor plan also draws every player's round-start position (`round_players.spawn_x`, `spawn_y`), the source of the median spawns; a synthetic-store test in `tests/test_map_frame.py`; the Devpost text updated (201 tests, twenty issues). `ANALYSIS_VERSION` 25.
+- **Review outside the IDE**, by Claude Code:
+  - 201 tests passed, 88% line coverage of `sightline/`; `npm run build` and `sightline check` passed.
+  - Findings dumped on the store with the code before (`8a10990`, in a separate worktree) and after, for the six teams with the most rounds plus NRG and Cloud9 (self-scout), on every map with at least 40 of their rounds: 83 team-maps, 464 findings. Apart from the new `rate_label` they are identical, and every finding has a label (381 setups, 77 Operator, 6 attack-site).
+  - Spawn markers on drawn floor, measured on the store: 26 of 26 on the 13 maps, against 15 of 26 with the code before. The cell under each marker and every cell of the 7 × 7 block around it are occupied.
+  - In a browser on NRG Ascent: the card reads "14/16 defense Operator rounds further forward than the league median · 95% CI 64%–97%", the Observed row "14 of 16 defense Operator rounds further forward than the league median", and the pinned match-sheet line the same with "88%". Both spawn markers sit on a small drawn island; the corridors out of the spawn rooms are still not drawn, as the commit says.
 
 ## Setup
 
