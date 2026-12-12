@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Rate } from './api'
 import { ci, clock, clockRange, frac, metres, pct, roundsShown, spawnAxis } from './format'
+import table from './pct_cases.json'
 
 const DASH = '–' // en dash
 const MINUS = '−'
@@ -32,6 +33,12 @@ describe('pct', () => {
   it('rounds to the nearest whole percent in between', () => {
     expect(pct(0.125)).toBe('13%')
     expect(pct(14 / 16)).toBe('88%')
+  })
+})
+
+describe('pct on the case table shared with findings._pct in Python (issue 32)', () => {
+  it.each(table.cases as [number | null, string][])('pct(%s) is %s', (p, printed) => {
+    expect(pct(p)).toBe(printed)
   })
 })
 

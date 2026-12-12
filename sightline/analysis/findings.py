@@ -21,11 +21,28 @@ from sightline.catalog import abilities as cat
 SIDE_LABEL = {"attacker": "attack", "defender": "defense"}
 
 
+def _half_up(x: float) -> int:
+    """Round half up, like JavaScript's Math.round (Python's round() sends halves to the even number)."""
+    return math.floor(x + 0.5)
+
+
 def _pct(p: float | None) -> str:
-    """Whole percent, except a non-zero rate under 1%, which keeps one decimal so it never reads as 0%."""
+    """The same rule as ``pct`` in web/src/format.ts, so a statement and a card never print one value two ways.
+
+    Whole percent, rounded half up; a non-zero rate under 1% keeps one decimal so it never reads as 0%
+    ("<0.1%" below 0.1%), and a rate short of 1 that would round to 100% keeps one decimal, rounded down, so it
+    never reads as 100% (199/200 is "99.5%"; ">99.9%" above 99.9%)."""
     if p is None:
         return "–"
-    return f"{p * 100:.1f}%" if 0 < p < 0.0095 else f"{round(p * 100)}%"
+    if 0 < p < 0.001:
+        return "<0.1%"
+    if 0 < p < 0.0095:
+        return f"{math.floor(p * 1000 + 0.5) / 10:.1f}%"
+    if 0.999 < p < 1:
+        return ">99.9%"
+    if 0.995 <= p < 1:
+        return f"{math.floor(p * 1000 + 1e-9) / 10:.1f}%"
+    return f"{_half_up(p * 100)}%"
 
 
 def _clock(t: float | None) -> str:
@@ -99,7 +116,7 @@ is_flank_watch = maps.is_flank_watch  # the rule lives in maps so setups can use
 
 
 def _signed_points(v: float) -> str:
-    n = round(v * 100)
+    n = _half_up(v * 100)  # as the Utility view's pct prints the same difference
     return f"+{n}" if n > 0 else ("−" + str(-n) if n < 0 else "0")
 
 
@@ -207,9 +224,9 @@ def early_operator_finding(side: str, s: dict, self_scout: bool) -> dict | None:
     if aggr and aggr.get("percentile") is not None:
         teams = f"{aggr['league_teams']} other teams' Operator players on this map and side (median positions)"
         if aggr["percentile"] >= 70:
-            style = f" Their median Operator position is further forward than {round(aggr['percentile'])}% of {teams}."
+            style = f" Their median Operator position is further forward than {_half_up(aggr['percentile'])}% of {teams}."
         elif aggr["forward_of_team"] >= 70:
-            style = f" Their median Operator position is further back than {round(aggr['forward_of_team'])}% of {teams}."
+            style = f" Their median Operator position is further back than {_half_up(aggr['forward_of_team'])}% of {teams}."
     stmt = (f"In {before['k']} of the {n} {side_l} rounds in which they held an Operator, bought or picked up "
             f"({_pct(before['p'])}{_games(before)}), it fought {where_full} before {split}. "
             f"After {split} it fought there in {after['k']} of the same {n} rounds ({_pct(after['p'])}).{style}")
@@ -233,7 +250,7 @@ def early_operator_finding(side: str, s: dict, self_scout: bool) -> dict | None:
 
 
 def _share_of_axis(v: float) -> str:
-    return f"{round(v * 100)}%"
+    return f"{_half_up(v * 100)}%"
 
 
 def operator_forwardness_finding(side: str, s: dict, self_scout: bool) -> dict | None:
@@ -255,7 +272,7 @@ def operator_forwardness_finding(side: str, s: dict, self_scout: bool) -> dict |
     n, side_l = a["rounds"], SIDE_LABEL[side]
     k = a["rounds_forward"] if forward else a["rounds_back"]
     r = stats.rate(k, n).as_dict()
-    share = round(a["percentile"] if forward else a["forward_of_team"])
+    share = _half_up(a["percentile"] if forward else a["forward_of_team"])
     word = "further forward" if forward else "further back"
     stmt = (f"Their Operator usually plays {word} than {share}% of {a['league_teams']} other teams' Operator players "
             f"on this map in {side_l} (team medians). Taking one position per round, the median over their {n} "
@@ -303,7 +320,7 @@ def _operator_findings(team_id: str, map_name: str, since: str | None, self_scou
         if full and full["n"] >= 5:
             stmt += f", {_pct(full['p'])} of full-buy rounds"
         if holder:
-            stmt += f". Main holder: {holder['name']} ({round(holder['share'] * 100)}% of Operator rounds)."
+            stmt += f". Main holder: {holder['name']} ({_pct(holder['share'])} of Operator rounds)."
         if s["possession_shifts"]:
             stmt += f" The Operator changed hands mid-round {len(s['possession_shifts'])} times."
         out.append({

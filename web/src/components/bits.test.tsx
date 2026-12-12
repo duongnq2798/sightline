@@ -40,6 +40,20 @@ describe('RateBar', () => {
   })
 })
 
+describe('RateBar for a perfect rate (issue 32)', () => {
+  // Intervals as stats.wilson now returns them: the upper bound is exactly 1 when k = n.
+  it('prints 100% for 6/6 and the upper bound as 100%', () => {
+    const six: Rate = { k: 6, n: 6, p: 1, lo: 0.6096657120978346, hi: 1.0, confidence: 'high' }
+    const html = renderToStaticMarkup(<RateBar r={six} counts="rounds" />)
+    expect(textOf(html, 'big ledger')).toBe('100%')
+    expect(textOf(html, 'sub')).toBe(`6/6 rounds · 95% CI 61%${DASH}100%`)
+  })
+  it('prints 66/66, whose upper bound was 0.9999999999999999 before the fix, with an upper bound of 100%', () => {
+    const all: Rate = { k: 66, n: 66, p: 1, lo: 0.9449974429864586, hi: 1.0, confidence: 'high' }
+    expect(textOf(renderToStaticMarkup(<RateBar r={all} />), 'sub')).toBe(`66/66 rounds · 95% CI 94%${DASH}100%`)
+  })
+})
+
 describe('FindingCard', () => {
   const f: Finding = {
     id: 'op-pos-defender', kind: 'operator_position', class: 'operator', side: 'defender',

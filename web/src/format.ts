@@ -2,11 +2,11 @@ import type { Rate, Side } from './api'
 
 /** Whole percent; a non-zero rate under 1% keeps one decimal so it never reads as 0%, and a rate short of 1 that
  *  would round to 100% keeps one decimal, rounded down, so it never reads as 100% (199/200 is "99.5%"). Beyond one
- *  decimal: "<0.1%" and ">99.9%". */
+ *  decimal: "<0.1%" and ">99.9%". findings._pct in Python follows the same rule with the same arithmetic. */
 export function pct(p: number | null | undefined): string {
   if (p === null || p === undefined) return '–'
   if (p > 0 && p < 0.001) return '<0.1%'
-  if (p > 0 && p < 0.0095) return `${(p * 100).toFixed(1)}%`
+  if (p > 0 && p < 0.0095) return `${(Math.floor(p * 1000 + 0.5) / 10).toFixed(1)}%`
   if (p < 1 && p > 0.999) return '>99.9%'
   if (p < 1 && p >= 0.995) return `${(Math.floor(p * 1000 + 1e-9) / 10).toFixed(1)}%`
   return `${Math.round(p * 100)}%`

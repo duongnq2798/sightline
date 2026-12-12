@@ -1,4 +1,6 @@
+import json
 import math
+from pathlib import Path
 
 import pytest
 
@@ -74,3 +76,38 @@ def test_small_rates_never_read_as_zero_percent():
     assert _pct(0.0096) == "1%"
     assert _pct(0.613) == "61%"
     assert _pct(None) == "–"
+
+
+# --- issue 32: exact interval ends, and one percent printer -----------------------------------------------------
+
+def test_wilson_ends_are_exact_for_every_n():
+    # True of the formula; floating point alone gave 0.9999999999999999 for 943 n and ~5.6e-17 for 544.
+    for n in range(1, 3001):
+        assert stats.wilson(0, n)[0] == 0.0, n
+        assert stats.wilson(n, n)[1] == 1.0, n
+
+
+def test_wilson_bounds_never_fall_on_the_wrong_side_of_the_rate():
+    for n in range(1, 301):
+        for k in range(n + 1):
+            lo, hi = stats.wilson(k, n)
+            assert 0.0 <= lo <= k / n <= hi <= 1.0, (k, n)
+
+
+def test_newcombe_interval_stays_inside_minus_one_to_one():
+    # Before the exact ends, 208 of these intervals ended a few 1e-16 outside [-1, 1].
+    for n1 in range(10, 41, 3):
+        for n2 in range(10, 41, 3):
+            for k1 in range(n1 + 1):
+                for k2 in range(n2 + 1):
+                    d = stats.two_proportion_diff(k1, n1, k2, n2)
+                    assert -1.0 <= d["lo"] <= d["diff"] <= d["hi"] <= 1.0, (k1, n1, k2, n2)
+
+
+PCT_CASES = json.loads((Path(__file__).parents[1] / "web" / "src" / "pct_cases.json").read_text(encoding="utf-8"))["cases"]
+
+
+@pytest.mark.parametrize("p,printed", PCT_CASES)
+def test_python_pct_follows_the_web_rule(p, printed):
+    from sightline.analysis.findings import _pct
+    assert _pct(p) == printed

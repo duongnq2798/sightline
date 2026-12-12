@@ -28,7 +28,8 @@ def test_forward_when_the_whole_interval_is_ahead_of_the_league_median():
     f = findings.operator_forwardness_finding("defender", _side([0.35, 0.50]), self_scout=False)
     assert f["title"] == "Operator plays further forward on defense"
     assert f["statement"].startswith("Their Operator usually plays further forward than 90% of 40 other teams'")
-    assert "over their 20 defense Operator rounds across 4 games is 42% of the way" in f["statement"]
+    # 0.425 rounds half up to 43%, as the web app's spawnAxis prints it (issue 32; Python's round() gave 42%).
+    assert "over their 20 defense Operator rounds across 4 games is 43% of the way" in f["statement"]
     assert "(95% interval 35%–50%), against a league median of 30%; in 17 of those 20 rounds" in f["statement"]
     assert f["rate_label"] == "defense Operator rounds further forward than the league median"
     assert "bait it" in f["counter"] and (f["rate"]["k"], f["rate"]["n"]) == (17, 20)
