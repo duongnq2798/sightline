@@ -155,6 +155,15 @@ def with_games(r: dict, k_keys, n_keys) -> dict:
             "n_eff": g["n_eff"], "games_k": game_count(k_keys), "games_n": game_count(n_keys)}
 
 
+def keyed_rate(k_keys, n_keys) -> dict:
+    """A team rate straight from round keys: k = the distinct ``k_keys``, n = the distinct ``n_keys``, with the
+    game-allowing interval and game counts of ``with_games``."""
+    k, n = set(k_keys), set(n_keys)
+    if not k <= n:
+        raise ValueError(f"{len(k - n)} of the k round keys are not among the n round keys")
+    return with_games(rate(len(k), len(n)).as_dict(), k, n)
+
+
 def shannon_entropy(counts: list[int]) -> float:
     total = sum(counts)
     if total <= 0:

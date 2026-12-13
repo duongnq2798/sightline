@@ -216,3 +216,14 @@ def test_newcombe_from_game_allowing_intervals():
     assert lumpy["lo"] < flat["lo"] and lumpy["hi"] >= flat["hi"]
     with pytest.raises(ValueError):
         stats.two_proportion_diff(30, 40, 20, 40, games1=[(15, 20)])
+
+
+def test_keyed_rate_counts_distinct_keys_and_needs_k_within_n():
+    # Issue 43: the helper behind the Operator and Attack view rates.
+    n = [("G1", r) for r in range(1, 6)] + [("G2", r) for r in range(1, 6)]
+    k = n[:5] + n[:2]  # duplicates count once
+    r = stats.keyed_rate(k, n)
+    assert (r["k"], r["n"], r["games_k"], r["games_n"]) == (5, 10, 1, 2)
+    assert r == stats.with_games(stats.rate(5, 10).as_dict(), n[:5], n)
+    with pytest.raises(ValueError):
+        stats.keyed_rate([("G3", 1)], n)

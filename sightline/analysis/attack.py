@@ -103,6 +103,10 @@ def summarise(rounds: list[dict], site_ids: list[str], site_of: Callable[[dict],
         for r, s in rs:
             wins[s][0] += 1 if r["won"] else 0
             wins[s][1] += 1
+        site_win = {s: stats.rate(w, n).as_dict() for s, (w, n) in wins.items()}
+        if keys is not None:  # rounds won after planting there, over rounds planted there: game-allowing interval
+            site_win = {s: stats.keyed_rate([(r["game_id"], r["round_no"]) for r, q in rs if q == s and r["won"]],
+                                            [(r["game_id"], r["round_no"]) for r, q in rs if q == s]) for s in wins}
         out[b] = {
             "rounds": len(rs),
             "planted": planted,
@@ -115,7 +119,7 @@ def summarise(rounds: list[dict], site_ids: list[str], site_of: Callable[[dict],
             "lean_bound": bound,  # each site's corrected lower bound, the one the lean test uses
             "predictability": stats.predictability([c.get(s, 0) for s in site_ids]) if planted else None,
             "plant_timing": {s: t for s in site_ids if (t := timing(r["plant_t"] for r, q in rs if q == s))},
-            "site_win": {s: stats.rate(w, n).as_dict() for s, (w, n) in wins.items()},
+            "site_win": site_win,
             "evidence": {s: [ref(r) for r, q in rs if q == s][:MAX_EVIDENCE] for s in c} if ref else {},
             "evidence_total": dict(c),
         }

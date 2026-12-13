@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { api, type LastN, type MapGeom, type RoundRef, type Setup, type Side } from '../api'
 import { ConfGlyph, Empty, ErrorBox, LeagueRows, Lift, RateBar, SideTag, Skeleton, sideColor } from '../components/bits'
 import { MapView, Sightline } from '../components/MapView'
-import { clock, clockRange, pct, roundsShown, title } from '../format'
+import { clock, clockRange, pct, rateText, roundsShown, title } from '../format'
 import { useAsync, type Async } from '../hooks'
 
 const CLASSES = [
@@ -104,8 +104,8 @@ function SetupDetail({ s, onRound }: { s: Setup; onRound: (r: RoundRef) => void 
       <div className="panel">
         <h4>Numbers</h4>
         <dl className="kv">
-          <dt>Per agent-round</dt><dd>{s.rate_agent ? `${pct(s.rate_agent.p)} (${s.rate_agent.k}/${s.rate_agent.n})` : '–'}</dd>
-          <dt>Per side-round</dt><dd>{pct(s.rate_side.p)} ({s.rate_side.k}/{s.rate_side.n})</dd>
+          <dt>Per agent-round</dt><dd>{s.rate_agent ? rateText(s.rate_agent) : '–'}</dd>
+          <dt>Per side-round</dt><dd>{rateText(s.rate_side)}</dd>
           <dt>Games with it</dt><dd>{s.games_with} of {s.games_total}</dd>
           {s.baseline ? <LeagueRows baseline={s.baseline} radius={s.radius} area={s.area_baseline} /> : <><dt>League</dt><dd>–</dd></>}
           <dt>Timing</dt><dd>median {clock(s.timing.median)} · middle half {clockRange(s.timing.p25, s.timing.p75)}</dd>

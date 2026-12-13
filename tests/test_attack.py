@@ -195,3 +195,13 @@ def test_the_finding_says_the_bound_is_corrected_and_for_how_many_cells():
     assert f["context"].startswith("Called a lean because the lower bound (")
     assert "), corrected for the 3 economy-site cells tested, is above both chance and the league share." in f["context"]
     assert f["score"] == f["rate"]["lo"]  # ranked by the 95% bound, as before
+
+
+def test_site_win_rates_allow_for_rounds_of_one_game_being_alike():
+    # Issue 43: the win rate after planting a site is built from round keys like the plant shares.
+    rs = _rounds([("S2", 40)] * 9 + [("S1", 40)])
+    for i, r in enumerate(rs):
+        r["won"] = r["game_id"] != "G0"  # every round of one game lost
+    w = attack.summarise(rs, SITES, _site, {})["full"]["site_win"]["S2"]
+    assert (w["k"], w["n"], w["games_n"]) == (6, 9, 3)
+    assert w["deff"] > 1 and w["lo"] < stats.wilson(6, 9)[0]

@@ -18,7 +18,7 @@ export function HBar({ label, r, color }: { label: string; r: Rate | null | unde
         <div className="fill" style={{ width: `${r.p * 100}%`, background: color }} />
         <div className="ci" style={{ left: `${r.lo * 100}%`, width: `${(r.hi - r.lo) * 100}%` }} />
       </div>
-      <span className="val">{pct(r.p)} · {frac(r)}</span>
+      <span className="val">{pct(r.p)} · {frac(r)}<span className="ci-line">95% CI {ci(r)}</span></span>
     </div>
   )
 }
@@ -63,7 +63,7 @@ export function Operator({ team, map, lastN, geom, onRound }: {
                     <thead><tr><th>Player</th><th>Agent</th><th style={{ textAlign: 'right' }}>Rounds</th><th style={{ textAlign: 'right' }}>Share</th></tr></thead>
                     <tbody>
                       {d.holders.map((h) => (
-                        <tr key={h.player_id}><td>{h.name}</td><td className="muted">{Object.entries(h.agents).sort((a, b) => b[1] - a[1]).map(([a]) => title(a)).slice(0, 2).join(', ')}</td><td className="num">{h.rounds}</td><td className="num">{pct(h.share)}</td></tr>
+                        <tr key={h.player_id}><td>{h.name}</td><td className="muted">{Object.entries(h.agents).sort((a, b) => b[1] - a[1]).map(([a]) => title(a)).slice(0, 2).join(', ')}</td><td className="num">{h.rounds}</td><td className="num">{h.rate ? <>{pct(h.rate.p)}<span className="ci-line">95% CI {ci(h.rate)}</span></> : pct(h.share)}</td></tr>
                       ))}
                     </tbody>
                   </table>
@@ -102,7 +102,7 @@ export function Operator({ team, map, lastN, geom, onRound }: {
               {d.opening_kill_rate && (
                 <div className="card">
                   <h4>Opening duels with the Operator</h4>
-                  <p style={{ margin: 0, fontSize: 13 }}>{d.opening_kills} opening kills from {d.kills} Operator kills. Opening kill in <b className="ledger">{pct(d.opening_kill_rate.p)}</b> of Operator rounds ({frac(d.opening_kill_rate)}).</p>
+                  <p style={{ margin: 0, fontSize: 13 }}>{d.opening_kills} opening kills from {d.kills} Operator kills. Opening kill in <b className="ledger">{pct(d.opening_kill_rate.p)}</b> of Operator rounds ({frac(d.opening_kill_rate)}, 95% CI {ci(d.opening_kill_rate)}).</p>
                 </div>
               )}
             </>
@@ -162,7 +162,7 @@ export function Operator({ team, map, lastN, geom, onRound }: {
             <>
               <div className="panel">
                 <h4>Spot</h4>
-                <p className="statement">{sel.players.map((p) => p.name).join(', ')} fought here with the Operator in {b?.label} in {sel.rate.k} of the {sel.rate.n} {side === 'attacker' ? 'attack' : 'defense'} rounds in which they held an Operator ({pct(sel.rate.p)}).</p>
+                <p className="statement">{sel.players.map((p) => p.name).join(', ')} fought here with the Operator in {b?.label} in {sel.rate.k} of the {sel.rate.n} {side === 'attacker' ? 'attack' : 'defense'} rounds in which they held an Operator ({pct(sel.rate.p)}, 95% CI {ci(sel.rate)}).</p>
                 <dl className="kv">
                   <dt>How often, at worst</dt><dd><ConfGlyph c={sel.rate.confidence} /></dd>
                   <dt>Where</dt><dd>{sel.place_detail}</dd>

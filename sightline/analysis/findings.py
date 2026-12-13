@@ -121,6 +121,11 @@ def _distinctiveness(lift: float | None, base: dict | None) -> float:
     return 1.0 + 0.1 * min(math.log2(lift), 2)
 
 
+def _ci(r: dict) -> str:
+    """"95% CI 30%–88%": a rate's interval as the app prints it."""
+    return f"95% CI {_pct(r['lo'])}–{_pct(r['hi'])}"
+
+
 def _games(r: dict) -> str:
     """" across 3 games": the distinct games behind a rate's k rounds (empty when unknown)."""
     g = r.get("games_k")
@@ -444,10 +449,12 @@ def _operator_findings(team_id: str, map_name: str, since: str | None, self_scou
         r = s["op_rate"]
         full = s["by_economy"].get("full")
         stmt = f"They field an Operator in {r['k']}/{r['n']} {SIDE_LABEL[side]} rounds{_games(r)} ({_pct(r['p'])})"
+        # Every rate in the sentence carries its count and 95% interval (AGENTS.md).
         if full and full["n"] >= 5:
-            stmt += f", {_pct(full['p'])} of full-buy rounds"
+            stmt += f", and in {full['k']}/{full['n']} full-buy rounds ({_pct(full['p'])}, {_ci(full)})"
         if holder:
-            stmt += f". Main holder: {holder['name']} ({_pct(holder['share'])} of Operator rounds)."
+            h = holder.get("rate") or stats.rate(holder["rounds"], s["op_rounds"]).as_dict()
+            stmt += f". Main holder: {holder['name']}, in {h['k']} of the {h['n']} Operator rounds ({_pct(h['p'])}, {_ci(h)})."
         if s["possession_shifts"]:
             stmt += f" The Operator changed hands mid-round {len(s['possession_shifts'])} times."
         out.append({

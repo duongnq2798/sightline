@@ -210,7 +210,7 @@ def test_operator_usage_finding_from_the_store(synth_store, monkeypatch):
     fs = findings._operator_findings("T1", MAP, None, False)
     usage = next(f for f in fs if f["kind"] == "operator_usage")
     assert usage["statement"].startswith("They field an Operator in 4/6 defense rounds across 1 game (67%)")
-    assert "Main holder: p-op name" in usage["statement"]
+    assert "Main holder: p-op name, in 4 of the 5 Operator rounds (80%, 95% CI " in usage["statement"]
     assert usage["evidence_total"] == 4
     assert usage["rate_label"] == "defense rounds with an Operator bought"
 
@@ -361,3 +361,14 @@ def test_games_of_wording_at_the_edges():
     assert findings._games_of({"games_k": 5, "games_n": 5}, "their") == " across all 5 of their games"
     assert findings._games_of({"games_k": 1, "games_n": 1}, "those") == " in 1 game"
     assert findings.agent_presence("Viper", 7, 7) == " Viper was in all 7 of their games here."
+
+
+def test_operator_view_team_rates_allow_for_rounds_of_one_game_being_alike(synth_store):
+    # Issue 43: by economy, holder share, opening-kill rate and round win are built with stats.with_games.
+    _operator_store(synth_store)
+    d = operator.profile(Scope(team_id="T1", map=MAP, side="defender"))["sides"]["defender"]
+    rates = [*d["by_economy"].values(), d["holders"][0]["rate"], d["opening_kill_rate"], *d["round_win"].values()]
+    assert all("deff" in r and r["games_n"] == 1 for r in rates if r["n"])
+    assert (d["opening_kill_rate"]["k"], d["opening_kill_rate"]["n"]) == (1, 5)
+    assert (d["holders"][0]["rate"]["k"], d["holders"][0]["rate"]["n"]) == (4, 5)
+    assert (d["round_win"]["with_op"]["k"], d["round_win"]["with_op"]["n"]) == (3, 5)

@@ -142,6 +142,15 @@ def map_geometry(map_name: str):
     return cached("map", {"map": map_name}, compute)
 
 
+def _need_team_map(team: str, map_name: str) -> None:
+    """404 with a plain message for a team or map not in the store (SELF_REVIEW issue 43), so a typo is not read as
+    "no tendency clears the bar". A known team on a known map it never played still gets an empty 200."""
+    if not store.one("SELECT 1 FROM teams WHERE team_id = ?", (team,)):
+        raise HTTPException(404, f"Unknown team: no team with id {team!r} in the store")
+    if not store.one("SELECT 1 FROM games WHERE map = ? AND valid = 1 LIMIT 1", (map_name,)):
+        raise HTTPException(404, f"Unknown map: no valid game on {map_name!r} in the store")
+
+
 def _scope(team: str, map_name: str, side: str | None, since: str | None, last_n: int | None, exclude_low_rate: bool) -> Scope:
     if side not in (None, "", "attacker", "defender"):
         raise HTTPException(400, "side must be attacker or defender")
@@ -153,6 +162,7 @@ def _scope(team: str, map_name: str, side: str | None, since: str | None, last_n
 def get_findings(team: str, map: str, since: str | None = None, self_scout: bool = False,
                  last_n: LastN = None):
     _need_store()
+    _need_team_map(team, map)
     return cached("findings", {"t": team, "m": map, "s": since, "self": self_scout, "n": last_n},
                   lambda: {"findings": findings.findings(team, map, since=since, self_scout=self_scout, last_n=last_n)})
 
@@ -161,6 +171,7 @@ def get_findings(team: str, map: str, since: str | None = None, self_scout: bool
 def get_scope(team: str, map: str, since: str | None = None, last_n: LastN = None):
     """The games a scoped analysis uses: count and date range, for the header's top line."""
     _need_store()
+    _need_team_map(team, map)
     sc = _scope(team, map, None, since, last_n, False)
 
     def compute():
@@ -176,6 +187,7 @@ def get_scope(team: str, map: str, since: str | None = None, last_n: LastN = Non
 def get_setups(team: str, map: str, side: str | None = None, classes: str = ",".join(cat.DEVICE_CLASSES), since: str | None = None,
                last_n: int | None = None, exclude_low_rate: bool = False, min_rounds: Annotated[int, Query(ge=2, le=20)] = 3):
     _need_store()
+    _need_team_map(team, map)
     cls = tuple(sorted(c for c in classes.split(",") if c in cat.UTILITY_CLASSES))
     if not cls:
         raise HTTPException(400, "no valid utility class")
@@ -188,6 +200,7 @@ def get_setups(team: str, map: str, side: str | None = None, classes: str = ",".
 def get_operator(team: str, map: str, side: str | None = None, since: str | None = None, last_n: int | None = None,
                  exclude_low_rate: bool = False):
     _need_store()
+    _need_team_map(team, map)
     sc = _scope(team, map, side, since, last_n, exclude_low_rate)
     return cached("operator", sc.__dict__, lambda: operator.profile(sc))
 
@@ -195,6 +208,7 @@ def get_operator(team: str, map: str, side: str | None = None, since: str | None
 @app.get("/api/attack")
 def get_attack(team: str, map: str, since: str | None = None, last_n: int | None = None):
     _need_store()
+    _need_team_map(team, map)
     sc = _scope(team, map, None, since, last_n, False)
     return cached("attack", sc.__dict__, lambda: attack.attack_patterns(sc))
 

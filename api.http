@@ -282,3 +282,23 @@ GET {{host}}/api/operator?team={{team}}&map={{map}}&side=middle
         client.assert(typeof response.body.detail === "string", "detail");
     });
 %}
+
+### An unknown map is 404, not an empty result
+GET {{host}}/api/findings?team={{team}}&map=nomap
+
+> {%
+    client.test("unknown map: 404 with a plain message", function () {
+        client.assert(response.status === 404, "status " + response.status);
+        client.assert(response.body.detail.indexOf("Unknown map") === 0, "detail");
+    });
+%}
+
+### An unknown team is 404, not an empty result
+GET {{host}}/api/attack?team=99999&map={{map}}
+
+> {%
+    client.test("unknown team: 404 with a plain message", function () {
+        client.assert(response.status === 404, "status " + response.status);
+        client.assert(response.body.detail.indexOf("Unknown team") === 0, "detail");
+    });
+%}

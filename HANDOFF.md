@@ -23,7 +23,7 @@ Last updated 2026-12-12. Read this first when picking the project up in a new se
 | `11ce243` | PyCharm run configurations (`.idea/runConfigurations/`), `AGENTS.md`, `docs/JETBRAINS.md` setup |
 
 **State at the last check:**
-- 298 pytest tests passing, 93% line coverage of `sightline/`, 97% of `sightline/api/app.py`; 82 frontend tests (`cd web && npm test`, Vitest 5.1.2) (2026-12-13). `ANALYSIS_VERSION` 37.
+- 306 pytest tests passing, 93% line coverage of `sightline/`, 97% of `sightline/api/app.py`; 86 frontend tests (`cd web && npm test`, Vitest 5.1.2) (2026-12-13). `ANALYSIS_VERSION` 38.
 - `python -m sightline check` reports OK.
 - The UI was checked at 1440, 1280, 1024, 768 and 375 px.
 
@@ -87,6 +87,7 @@ Last updated 2026-12-12. Read this first when picking the project up in a new se
    - Issue 42 done in Air (match-sheet pins keyed by team, map, self-scout, scope and id; refreshed when `analysis_version` or the data build changes; stored pins shape-checked; an error boundary per sheet item; `web/src/pins.ts`). 77 Vitest tests, the first view tests. Checked in a browser on a second server (port 8799). Reviewed by Claude Code: 293 pytest and 77 Vitest pass; in a browser the pins key, refresh, migrate and drop as described. Devpost live form updated the same day (description, Checks, JetBrains and AI tools fields).
    - New outside re-score after issue 42 (scores in SELF_REVIEW, column 2026-12-13 (b)). Opened issue 43: the team-specific label depends on the team's own circle (Cloud9 Lotus Shear lift 15.4 at 3.2 m, 3.4 at 8 m); owner chose the two-circle rule (lift 2 at the team's circle and at max(radius, 8 m): 56 of 123 stay), plus smaller fixes in a second commit. Sent to Air as the nineteenth prompt.
    - Issue 43 part 1 done in Air (two-circle rule, `ANALYSIS_VERSION` 37): on the 84 review team-maps team-specific setups 143 → 65 (79 now "rare at this exact spot"); Cloud9 Lotus Shear stays team-specific at 3.4× within 8 m, NRG Haven Viper at 6.1×. DEVPOST's second insight rewritten with both circles.
+   - Issue 43 part 2 done in Air (`ANALYSIS_VERSION` 38): the board's empty state names each kind's bar; the source note says cast positions are interpolated; every team rate on the Operator, Attack and Utility views prints its count and 95% CI; Operator by-economy, holder, opening-kill and round-win rates and Attack site-win rates use the game-allowing interval; an unknown team or map is 404. No finding's numbers or rank changed. 306 pytest, 86 Vitest.
    - Opened issue 42 (match sheet): pins keyed by a finding id that 16 ids share across team-maps, so pinning one map's Operator finding unpins another's; pins are frozen copies that keep printing pre-issue-41 numbers; no error boundary. Checked in a browser first. Sent to Air as the eighteenth prompt.
 
    After the analysis changes, bump `ANALYSIS_VERSION` in `sightline/api/cache.py`.

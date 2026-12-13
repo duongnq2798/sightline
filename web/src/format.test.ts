@@ -1,7 +1,7 @@
 // The helpers that print every number a reader sees (SELF_REVIEW issue 31). Inputs are made up.
 import { describe, expect, it } from 'vitest'
 import type { Rate } from './api'
-import { ci, clock, clockRange, frac, metres, pct, roundsShown, spawnAxis } from './format'
+import { ci, clock, clockRange, frac, metres, metres1, pct, rateText, roundsShown, spawnAxis } from './format'
 import table from './pct_cases.json'
 
 const DASH = '–' // en dash
@@ -120,5 +120,17 @@ describe('metres', () => {
     expect(metres(0)).toBe('0 m')
     expect(metres(149)).toBe('1 m')
     expect(metres(1450)).toBe('15 m')
+  })
+})
+
+describe('rateText and metres1 (issue 43)', () => {
+  it('prints a team rate with its count and 95% CI', () => {
+    expect(rateText(rate(16, 25, 0.24, 0.91))).toBe(`64% (16/25, 95% CI 24%${DASH}91%)`)
+  })
+
+  it('prints a radius to one decimal without a trailing zero', () => {
+    expect(metres1(320)).toBe('3.2 m')
+    expect(metres1(800)).toBe('8 m')
+    expect(metres1(1349)).toBe('13.5 m')
   })
 })

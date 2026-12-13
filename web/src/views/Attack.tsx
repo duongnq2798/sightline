@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { api, type LastN, type Economy, type MapGeom, type RoundRef } from '../api'
 import { Empty, ErrorBox, Skeleton } from '../components/bits'
 import { MapView } from '../components/MapView'
-import { clock, pct, roundsShown } from '../format'
+import { ci, clock, frac, pct, roundsShown } from '../format'
 import { useAsync, type Async } from '../hooks'
 import { HBar } from './Operator'
 
@@ -41,7 +41,7 @@ export function Attack({ team, map, lastN, geom, onRound }: {
                   <tbody>
                     {a!.sites.map((s) => {
                       const lg = cur.league[s.id]
-                      return <tr key={s.id}><td>{s.label}</td><td className="num">{pct(cur.sites[s.id]?.p)}</td><td className="num">{pct(cur.chance)}</td>
+                      return <tr key={s.id}><td>{s.label}</td><td className="num">{cur.sites[s.id] ? <>{pct(cur.sites[s.id].p)} ({frac(cur.sites[s.id])})<span className="ci-line">95% CI {ci(cur.sites[s.id])}</span></> : '–'}</td><td className="num">{pct(cur.chance)}</td>
                         <td className="num">{lg ? `${pct(lg.p)} (${lg.k}/${lg.n})` : 'too few'}</td><td className="num">{cur.leans.includes(s.id) ? 'yes' : '–'}</td></tr>
                     })}
                   </tbody>

@@ -47,7 +47,7 @@ export function Tendencies({ findings, geom, isPinned, togglePin, onRound, selfS
           {!!findings.error && <ErrorBox error={findings.error} onRetry={findings.reload} />}
           {findings.data && list.length === 0 && (
             <Empty title="No tendency clears the evidence bar">
-              Sightline only shows patterns seen in at least 4 rounds from at least 3 games and, even at the low end of the 95% interval, in at least a quarter of them. Try another map, both sides, or a team with more games on {mapName}.
+              Every finding needs at least 3 games, and each kind has its own bar. A utility setup: at least 4 rounds and, even at the low end of the 95% interval, a quarter of the rounds it is counted over. An early Operator spot: at least 3 rounds and the same quarter. Operator usage: at least 4 Operator rounds, with no floor on the rate. Operator position: a 95% interval for its median clear of the league's. A site lean: 6 plants in that buy and a corrected lower bound above both chance and the league. An opening-duel spot: 6 rounds and above other teams' rate after a correction for every area tested, so it can be a minority of rounds. Try another map, both sides, or a team with more games on {mapName}.
             </Empty>
           )}
           {list.map((f) => (

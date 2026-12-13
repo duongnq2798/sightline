@@ -36,6 +36,8 @@ export function spawnAxis(v: number | null | undefined): string {
 
 export const ci = (r: Rate) => `${pct(r.lo)}–${pct(r.hi)}`
 export const frac = (r: Rate) => `${r.k}/${r.n}`
+/** A team rate in running text: "64% (16/25, 95% CI 24%–91%)". */
+export const rateText = (r: Rate) => `${pct(r.p)} (${frac(r)}, 95% CI ${ci(r)})`
 export const metres = (cm: number | null | undefined) => (cm === null || cm === undefined ? '–' : `${Math.round(cm / 100)} m`)
 /** A radius to one decimal, as the analysis prints it: "3.2 m", "8 m". */
 export const metres1 = (cm: number) => `${Math.round(cm / 10) / 10} m`

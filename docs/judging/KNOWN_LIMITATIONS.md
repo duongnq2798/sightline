@@ -38,4 +38,5 @@ Written so a judge or coach knows exactly where to stop trusting the screen. The
 - The first analysis of a team and map takes about 3–8 s; `python -m sightline warm` precomputes the Cloud9-relevant ones.
 - Desktop-first. The layout works down to 375 px, but the board is designed for a coach at a desk with a second screen.
 - No authentication: it binds to 127.0.0.1 by default.
+- An unknown team id or map name is answered with HTTP 404 and a plain message ("Unknown map: …"); a known team on a map it never played gets an empty result, which the board shows as no tendency.
 - Match-sheet pins live in this browser's local storage only: they are not shared between machines or browsers. A pin keeps a copy of its finding; when the analysis version or the data build changes, the sheet re-fetches it on opening and prints only the current numbers (a finding no longer produced is listed as such, without numbers). Pins saved before the Games scope was recorded are read as all games and say so.

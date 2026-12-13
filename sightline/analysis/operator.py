@@ -173,17 +173,20 @@ def profile(scope: Scope) -> dict:
         rk = {(r["game_id"], r["round_no"]): r for r in rounds}
         op_keys = [k for k in ops if k in rk]
         # Buy-rate by economy state (team loadout at end of buy phase).
-        econ_tot, econ_op = Counter(), Counter()
+        econ_tot: dict[str, list] = defaultdict(list)
+        econ_op: dict[str, list] = defaultdict(list)
         for k, r in rk.items():
             lv = r["att_loadout"] if side == "attacker" else r["def_loadout"]
             b = economy_bucket(r["round_no"], lv)
-            econ_tot[b] += 1
+            econ_tot[b].append(k)
             if k in ops and ops[k]["start_holder"]:
-                econ_op[b] += 1
+                econ_op[b].append(k)
         holders = Counter()
+        holder_rounds: dict[str, set] = defaultdict(set)
         holder_agent: dict[str, Counter] = defaultdict(Counter)
         for k in op_keys:
             for h in ops[k]["holders"]:
+                holder_rounds[h["player_id"]].add(k)
                 holders[h["player_id"]] += 1
                 holder_agent[h["player_id"]][h["agent"]] += 1
         shifts = [(k, p) for k in op_keys for p in ops[k]["pickups"]]
@@ -291,16 +294,17 @@ def profile(scope: Scope) -> dict:
         op_deaths = [d for d in deaths if (d["game_id"], d["round_no"], d["victim_id"]) in holder_ids]
         # Engagement timing histogram (5 s bins) for the time-profile chart.
         hist = Counter(int(s["t"] // 5) * 5 for s in samples if s["t"] < 100)
-        op_round_wins = sum(1 for k in op_keys if rk[k]["won"])
         op_bought = [k for k in op_keys if ops[k]["start_holder"]]
         non_op = [k for k in rk if k not in ops]
         out["sides"][side] = {
             "rounds": len(rk),
             "op_rounds": len(op_keys),
             "op_rate": stats.with_games(stats.rate(len(op_bought), len(rk)).as_dict(), op_bought, rk),
-            "by_economy": {b: stats.rate(econ_op[b], econ_tot[b]).as_dict() for b in ("pistol", "eco", "half", "full")},
+            # Every team rate here allows for rounds of one game being alike (stats.with_games), as elsewhere.
+            "by_economy": {b: stats.keyed_rate(econ_op[b], econ_tot[b]) for b in ("pistol", "eco", "half", "full")},
             "holders": [{"player_id": p, "name": names.get(p, p), "rounds": n,
-                         "share": n / max(1, len(op_keys)), "agents": dict(holder_agent[p])} for p, n in holders.most_common()],
+                         "share": n / max(1, len(op_keys)), "rate": stats.keyed_rate(holder_rounds[p], op_keys),
+                         "agents": dict(holder_agent[p])} for p, n in holders.most_common()],
             "possession_shifts": [{"player": names.get(p["player_id"], p["player_id"]), "t": p["t"], **round_ref(sd, k[0], k[1])} for k, p in shifts][:MAX_EVIDENCE],
             "possession_shifts_total": len(shifts),
             # The rounds counted in op_rate (an Operator in the inventory when the buy phase ended).
@@ -312,13 +316,14 @@ def profile(scope: Scope) -> dict:
             "engagement_histogram": [{"t": t, "samples": hist[t]} for t in range(0, 100, 5)],
             "kills": len(kills),
             "opening_kills": len(opening_kills),
-            "opening_kill_rate": stats.rate(len(opening_kills), len(op_keys)).as_dict() if op_keys else None,
+            # Rounds with an opening Operator kill, over Operator rounds (one opening kill per round at most).
+            "opening_kill_rate": stats.keyed_rate({(k["game_id"], k["round_no"]) for k in opening_kills} & set(op_keys), op_keys) if op_keys else None,
             "opening_kill_points": [{"x": k["killer_x"], "y": k["killer_y"], "vx": k["victim_x"], "vy": k["victim_y"], "t": k["t"],
                                      **round_ref(sd, k["game_id"], k["round_no"])} for k in opening_kills if k["killer_x"] is not None],
             "deaths_with_op": [{"x": d["victim_x"], "y": d["victim_y"], "t": d["t"], "opening": bool(d["opening"]),
                                 **round_ref(sd, d["game_id"], d["round_no"])} for d in op_deaths if d["victim_x"] is not None],
             "points": [{"x": s["x"], "y": s["y"], "t": s["t"], "player": names.get(s["player_id"], s["player_id"]), "src": s["src"]} for s in samples],
-            "round_win": {"with_op": stats.rate(op_round_wins, len(op_keys)).as_dict() if op_keys else None,
-                          "without_op": stats.rate(sum(1 for k in non_op if rk[k]["won"]), len(non_op)).as_dict() if non_op else None},
+            "round_win": {"with_op": stats.keyed_rate([k for k in op_keys if rk[k]["won"]], op_keys) if op_keys else None,
+                          "without_op": stats.keyed_rate([k for k in non_op if rk[k]["won"]], non_op) if non_op else None},
         }
     return out

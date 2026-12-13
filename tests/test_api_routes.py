@@ -105,6 +105,15 @@ def test_unknown_team_map_and_round_are_404(client, path):
     assert client.get(path).status_code == 404
 
 
+@pytest.mark.parametrize("route", ["findings", "scope", "setups", "operator", "attack"])
+def test_an_unknown_team_or_map_is_404_with_a_plain_message(client, route):
+    r = client.get(f"/api/{route}?team=99999&map={MAP}")
+    assert r.status_code == 404 and r.json()["detail"] == "Unknown team: no team with id '99999' in the store"
+    r = client.get(f"/api/{route}?team=T1&map=nomap")
+    assert r.status_code == 404 and r.json()["detail"] == "Unknown map: no valid game on 'nomap' in the store"
+    assert client.get(f"/api/{route}?team=T3&map={OTHER}").status_code == 200  # known team, map it never played
+
+
 @pytest.mark.parametrize("path", [f"/api/operator?team=T1&map={MAP}&side=middle",
                                   f"/api/setups?team=T1&map={MAP}&classes=nonsense"])
 def test_a_bad_side_or_class_is_400(client, path):

@@ -91,7 +91,8 @@ export interface OpCluster {
 export interface OpSide {
   rounds: number; op_rounds: number; op_rate: Rate
   by_economy: Record<'pistol' | 'eco' | 'half' | 'full', Rate>
-  holders: { player_id: string; name: string; rounds: number; share: number; agents: Record<string, number> }[]
+  /** ``rate``: the holder's Operator rounds over the side's Operator rounds, with its game-allowing interval. */
+  holders: { player_id: string; name: string; rounds: number; share: number; rate?: Rate; agents: Record<string, number> }[]
   possession_shifts: (RoundRef & { player: string; t: number })[]; possession_shifts_total: number
   op_rate_evidence: RoundRef[]; op_rate_evidence_total: number
   /** rounds: Operator rounds with a recorded position in the window; op_rounds: the denominator of every spot rate (all Operator rounds on the side). */
