@@ -971,3 +971,71 @@ KNOWN_LIMITATIONS.md (deff from 3 to 5 games is itself rough; the floor at 1 nev
 and the README only where a stated fact changes, with the numbers you read from the store. Say anything you
 could not verify. Do not push.
 ```
+
+## Issue 42: the eighteenth prompt, sent 2026-12-13
+
+```
+Your commits 5151054 and 6f455db (issue 41) were reviewed outside the IDE: 293 pytest tests and 59 Vitest tests
+pass, the build and sightline check pass, coverage is 93%. On the 83 review team-maps every setup the sketch
+predicted to drop did drop (plus two at a lower bound of 0.2496 and 0.2495); NRG Haven's Viper wall reads deff 3.7,
+95% CI 44-90%, and the browser shows it.
+
+This prompt is issue 42, found by Claude Code while reading the views (the 2026-12-13 re-score also noted "no tests
+of the views"). Read issue 42's row in docs/judging/SELF_REVIEW.md first. The match sheet, the page a coach prints
+for the players, has three faults:
+
+1. Pins are keyed by the finding id alone, and ids are not unique across teams and maps. In the current 417-finding
+   dump of the 83 review team-maps, 16 ids appear on more than one team-map, carried by 107 findings on 62 of the
+   73 team-maps with findings: op:defender:usage is on 58 of them (NRG on Ascent, Bind, Corrode, Haven, Icebox and
+   Lotus), and setup:def-toxic-screen-10268--4042 is on Bind for five teams. App.tsx togglePin, Tendencies'
+   `pinned` list and MatchSheet's unpin and React keys all use f.id. Checked in the browser: after pinning NRG
+   Ascent's "Operator on defense: 44% of rounds", NRG Bind's "Operator on defense: 24% of rounds" shows as pinned
+   (aria-pressed true, "Remove ... from the match sheet") though it never was, and clicking it removed the Ascent
+   pin. A sheet for a best-of-three against NRG can hold only one of the three maps' Operator findings.
+2. A pin is a frozen copy of the finding in localStorage (sl.pins). After an analysis change the sheet keeps
+   printing the old numbers. Checked in the browser with the NRG Haven Viper finding as it was before issue 41
+   (its rate taken from the pre-issue-41 dump): the sheet prints "Most rounds 30/41 ... 95% CI 58%-84%", while
+   the board shows 44-90% at medium. A pinned finding that no longer exists (issue 41 removed 73, for example
+   NRG Lotus "Arc Rose on C site", 39/117) stays on the sheet as if current. The footer says
+   "analysis built 2026-12-12", but that date is the store's build_at, not the analysis that made the numbers.
+   The pin also does not record the Games scope (All, Last 10, Last 20), so a finding pinned from the last 10
+   games prints with nothing saying so.
+3. A stored pin that no longer fits the Finding type blanks the whole app: there is no error boundary, and an
+   old or damaged sl.pins entry throws inside MatchSheet's MiniMap (FindingLayer reads f.layer.type). Claude Code
+   triggered this with a hand-made pin whose layer was null; real pins have a layer, but pins outlive app versions.
+
+Fix it in one commit:
+- Key every pin by team, map, self-scout and scope together with the finding id, in the board's pinned check, the
+  toggle, the sheet's unpin and its React keys. Two team-maps with the same finding id must pin independently.
+- Record with each pin its scope (lastN) and the analysis version. Add analysis_version to /api/meta (from
+  ANALYSIS_VERSION in sightline/api/cache.py). When the sheet opens and a pin's version differs from the current
+  one, re-fetch that team, map, self-scout and scope's findings and replace the pin's copy with the current
+  finding of that id. A pin whose finding is no longer produced stays listed with its title and a plain note that
+  it is no longer a finding in the current analysis (and the date it was pinned), with no numbers printed as if
+  current, and it can be removed. Print the scope on each item when it is not All. Fix the footer so the date it
+  prints is called what it is (the data build), and give the analysis version.
+- Read stored pins defensively: one that fails a shape check is dropped (or shown as unreadable and removable),
+  and a pin that fails to render cannot blank the app; put the boundary around the sheet item, not the whole app.
+- Put the pin logic (key, toggle, refresh and merge, shape check) in a pure module, for example web/src/pins.ts,
+  and test it with Vitest: two team-maps with the same id both pin and unpin independently; the same finding
+  under two scopes pins separately; a refresh replaces a stale copy with the current finding and marks a missing
+  one; a malformed stored pin is dropped. Add render tests for MatchSheet (renderToStaticMarkup, as in
+  bits.test.tsx): it prints the current interval, the scope when not All, the no-longer-a-finding note without
+  numbers, and the corrected footer. These are the first tests of a view. Synthetic findings only.
+- No analysis output changes. Say in your report whether you bumped ANALYSIS_VERSION and why (the /api/meta
+  response and the result cache are separate; check whether /api/meta is cached before deciding).
+
+Read AGENTS.md again. Same rules:
+- Before committing run python -m pytest, cd web && npm test, cd web && npm run build, and python -m sightline
+  check. All must pass.
+- Stage only the files you changed, by name. Never git add -A. Never stage .cache/, .venv/, web/dist/,
+  web/node_modules/, *.sqlite, *.zst, *.jsonl, .claude/, .impeccable/, .idea/httpRequests/, social/.
+- One-line subject, short body, then "Made with Claude Agent in JetBrains Air (PyCharm)." before trailers.
+- Tests use synthetic inputs only. Never claim a tool ran when it did not.
+- Mark issue 42 in SELF_REVIEW.md as fixed, with the date and what changed.
+
+Report: the new pin key and stored shape, what the sheet shows for a refreshed pin, a missing pin and a scoped pin,
+what happens to pins already stored in the old shape (they must keep working or be migrated, not be lost silently),
+the test counts, and anything you checked in a browser. Update KNOWN_LIMITATIONS.md, HANDOFF.md, DEVPOST.md and the
+README only where a stated fact changes (test counts do). Say anything you could not verify. Do not push.
+```

@@ -84,6 +84,7 @@ Last updated 2026-12-12. Read this first when picking the project up in a new se
    - Opened issue 41 from the re-score (game-allowing intervals; a correction for the site-lean test). Owner chose both; sent to Air as the seventeenth prompt. Measured first: 64 of 381 setups fall below the bar; NRG Haven's Viper lower bound 58% -> 44%; 1 of 5 leans dropped.
    - Issue 41 reviewed by Claude Code on the 83 team-maps: 490 -> 417 findings (setups 381 -> 315, duels 28 -> 23, leans 5 -> 3), every predicted setup drop happened; coverage re-measured at 93%. Devpost live form updated the same day (description, Checks, JetBrains, Methodology and AI tools fields).
    - Issue 41 done in Air in two commits (game-allowing intervals; Bonferroni-corrected site leans). On the 84 review team-maps: setups 402 → 332, 29 high → medium, duel spots 24 → 21, lean findings 4 → 2. NRG Haven Viper 95% CI 44–90% (was 58–84%), Cloud9 Lotus Shear 49–75% (was 52–73%); both still rank 1. Waiting for Claude Code's review.
+   - Opened issue 42 (match sheet): pins keyed by a finding id that 16 ids share across team-maps, so pinning one map's Operator finding unpins another's; pins are frozen copies that keep printing pre-issue-41 numbers; no error boundary. Checked in a browser first. Sent to Air as the eighteenth prompt.
 
    After the analysis changes, bump `ANALYSIS_VERSION` in `sightline/api/cache.py`.
 2. Keep recording each Air session in `docs/JETBRAINS.md` and `docs/air/PROMPTS.md`, and each statistical bug caught by review in `AI_SHOWCASE.md`.
