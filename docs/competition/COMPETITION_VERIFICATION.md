@@ -58,6 +58,8 @@ Bonus: **Best AI-Powered Workflow Story**: a case study or short video. A repo w
 
 A project can win at most one category prize and one bonus prize.
 
+**Multiple submissions** (Official Rules, read again 2026-12-14): "An Entrant may submit more than one Submission, however, each Submission must be unique and substantially different from each of the Entrant's other Submissions, as determined by the Sponsor and Devpost in their sole discretion." The prize limit is per project ("A project can only win one (1) category prize and up to one (1) bonus prize"), not per entrant. Category 2 asks for a League of Legends coaching platform (a Macro Scouting Tool or a Modular Draft Organizer for Fearless Draft, or the entrant's own; GRID data optional). Category 3 asks for a mini game playable at a Cloud9 booth or event, built with a JetBrains tool (Rider recommended); any data may be used.
+
 ## GRID data access (verified)
 
 No application is needed. Cloud9 publishes official GRID data for the hackathon as a GitHub repository:
