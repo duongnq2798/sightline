@@ -157,6 +157,11 @@ a { color: var(--accent); }
   display: grid; grid-template-columns: clamp(280px, 26vw, 400px) minmax(0, 1fr) clamp(270px, 24vw, 360px);
   gap: 0; min-height: 0;
 }
+/* From 1200 px the map is limited by the viewport's height and leaves width unused, so the findings column takes
+   some of it: compact cards then fit k/n, what n counts and the interval on one ledger line (issue 45). */
+@media (min-width: 1200px) {
+  .workspace { grid-template-columns: clamp(300px, 37vw, 480px) minmax(0, 1fr) clamp(270px, 24vw, 360px); }
+}
 .col { min-width: 0; min-height: 0; border-right: 1px solid var(--line); }
 .col:last-child { border-right: 0; }
 .col-scroll { height: calc(100vh - 150px); overflow: auto; }
@@ -171,6 +176,9 @@ a { color: var(--accent); }
   .workspace .map-stage { flex: 1; min-height: 0; overflow: auto; container-type: size; }
   /* The map takes the height its column really has, minus the toolbar, legend and caption around it. */
   .workspace .map-frame { --map-h: calc(100cqh - 132px); }
+  /* A narrow map column (the wider findings column from 1200 px, issue 45) wraps the legend and caption onto more
+     lines; leave them that room so the column does not scroll. */
+  @container (max-width: 560px) { .workspace .map-frame { --map-h: calc(100cqh - 172px); } }
   .topbar { position: static; }
   .footer { padding: 8px 20px; }
 }
@@ -193,18 +201,35 @@ a { color: var(--accent); }
 .swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
 
 /* ---------- findings ---------- */
+/* Compact cards (issue 45): the list is where a coach scans and compares, so a card is about 130 px. Kicker with the
+   confidence glyph; the title with the big rate right-aligned, so rates line up down the list; the bar beside the
+   league text its ticks mark; one ledger line for k/n, what n counts and the 95% CI; the league chip. The statement
+   is visually hidden on the card (it stays in the DOM and the button's name) and printed in full in the Finding
+   panel. */
 .finding {
-  display: block; width: 100%; text-align: left; padding: 14px 16px 14px 18px; margin: 0 10px 8px; width: calc(100% - 20px);
+  display: block; width: 100%; text-align: left; padding: 10px 12px 10px 14px; margin: 0 10px 6px; width: calc(100% - 20px);
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); position: relative;
   transition: border-color var(--d-quick), background var(--d-quick);
 }
 .finding:hover { border-color: var(--line-strong); background: var(--surface-2); }
 .finding[aria-current='true'] { border-color: var(--line-strong); background: var(--surface-2); }
-.finding[aria-current='true']::before { content: ''; position: absolute; left: -1px; top: 14px; bottom: 14px; width: 3px; border-radius: 0 3px 3px 0; background: var(--accent); }
-.finding .kicker { display: flex; align-items: center; gap: 8px; font: 500 12px/1 var(--f-ui); color: var(--muted); }
-.finding h3 { margin: 9px 0 5px; font: 600 15.5px/1.3 var(--f-ui); letter-spacing: -0.01em; color: var(--ink); text-wrap: balance; padding-right: 26px; }
+.finding[aria-current='true']::before { content: ''; position: absolute; left: -1px; top: 12px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0; background: var(--accent); }
+.finding .kicker { display: flex; align-items: center; gap: 8px; min-height: 18px; padding-right: 30px; font: 500 12px/1 var(--f-ui); color: var(--muted); }
+.finding .kicker .conf { margin-left: auto; white-space: nowrap; }
+.finding .title-row { display: flex; align-items: baseline; gap: 10px; margin-top: 4px; }
+.finding h3 { flex: 1; min-width: 0; margin: 0; font: 600 15px/1.3 var(--f-ui); letter-spacing: -0.01em; color: var(--ink); text-wrap: balance; }
+.finding .title-row .big { font: 600 24px/1 var(--f-proclaim); letter-spacing: 0.01em; color: var(--ink); }
 .finding p { margin: 0; color: var(--ink-2); font-size: 13px; text-wrap: pretty; }
-.finding .meta-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+.finding .stmt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.finding .meta-row { display: flex; align-items: center; gap: 10px; margin-top: 6px; flex-wrap: wrap; }
+/* The bar and the league text share a line when there is room; on a narrow card the league text drops under a
+   full-width bar rather than breaking inside a radius. */
+.rate.compact { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 10px; min-width: 0; }
+.rate.compact .bar { flex: 1 1 100px; }
+.rate.compact .lg { flex: 0 1 auto; font: 11px/1.3 var(--f-ledger); color: var(--ink-2); white-space: nowrap; }
+.rate.compact .sub { flex-basis: 100%; }
+.finding .foot-row { display: flex; align-items: center; gap: 10px; margin-top: 6px; flex-wrap: wrap; }
+.finding .foot-row:empty { display: none; }
 
 .side-tag { display: inline-flex; align-items: center; gap: 5px; font: 600 11px/1 var(--f-ledger); letter-spacing: 0.04em; padding: 3px 6px; border-radius: 4px; }
 .side-tag.attacker { color: var(--atk); background: rgba(217,130,43,.12); }
@@ -228,7 +253,7 @@ a { color: var(--accent); }
 .conf { display: inline-flex; align-items: center; gap: 5px; font: 11px/1 var(--f-ledger); color: var(--ink-2); }
 
 .pin {
-  position: absolute; top: 10px; right: 10px; width: 30px; height: 30px; display: grid; place-items: center;
+  position: absolute; top: 5px; right: 6px; width: 30px; height: 30px; display: grid; place-items: center;
   background: none; border: 1px solid transparent; border-radius: 8px; color: var(--muted);
 }
 .pin:hover { border-color: var(--line-strong); color: var(--ink); }

@@ -1,6 +1,6 @@
 import type { Finding, MapGeom, PerGame, RoundRef } from '../api'
 import { clock, metres, pct, roundsShown, title } from '../format'
-import { ConfGlyph, LeagueRows, Lift, PinIcon, RateBar, SideTag } from './bits'
+import { CardTitle, ConfGlyph, LeagueRows, Lift, PinIcon, RateBar, SideTag } from './bits'
 import { MARK, drawsAim, legendItems, ringDash, sideMark, type Swatch } from './marks'
 import { Sightline, type Project } from './MapView'
 
@@ -19,16 +19,16 @@ export function FindingCard({ f, active, pinned, onSelect, onPin }: {
         <span className="kicker">
           <SideTag side={f.side} />
           <span>{KIND_LABEL[f.kind]}{f.class && f.kind === 'utility_setup' ? ` · ${f.class}` : ''}</span>
-        </span>
-        <h3>{f.title}</h3>
-        <p>{f.statement}</p>
-        <span className="meta-row">
-          <RateBar r={f.rate} baseline={f.baseline} label={f.title} counts={f.rate_label} circles={circles} />
-        </span>
-        <span className="meta-row">
           <ConfGlyph c={f.rate.confidence} />
-          <Lift lift={f.lift} baseline={f.baseline} area={f.area_baseline} areaLift={f.area_lift} radius={circles?.radius} />
         </span>
+        <CardTitle title={f.title} r={f.rate} />
+        {/* Hidden on the card (issue 45): the full sentence stays in the DOM, so it is part of the button's accessible
+            name, and the Finding panel prints it in full beside the selected card. */}
+        <p className="stmt">{f.statement}</p>
+        <span className="meta-row">
+          <RateBar r={f.rate} baseline={f.baseline} label={f.title} counts={f.rate_label} circles={circles} variant="card" />
+        </span>
+        <span className="foot-row"><Lift lift={f.lift} baseline={f.baseline} area={f.area_baseline} areaLift={f.area_lift} radius={circles?.radius} /></span>
       </button>
       <button className="pin" aria-pressed={pinned} onClick={onPin} aria-label={pinned ? `Remove “${f.title}” from the match sheet` : `Pin “${f.title}” to the match sheet`} title={pinned ? 'Pinned to the match sheet' : 'Pin to the match sheet'}>
         <PinIcon filled={pinned} />

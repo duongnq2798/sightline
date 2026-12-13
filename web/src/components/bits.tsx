@@ -48,16 +48,20 @@ export function leagueText(baseline?: Rate | null, circles?: Circles | null): st
   return `league ${pct(baseline.p)} within ${ownRadius(circles)}, ${pct(circles.area.p)} within ${metres1(circles.area.radius)}`
 }
 
-/** A rate with its Wilson 95% interval and, optionally, the league baseline as a grey tick (one per circle). */
-/** counts: what k and n count (default "rounds"), printed after the fraction. */
-export function RateBar({ r, baseline, label, counts = 'rounds', circles }: {
-  r: Rate; baseline?: Rate | null; label?: string; counts?: string; circles?: Circles | null
+/** A rate with its Wilson 95% interval and, optionally, the league baseline as a grey tick (one per circle).
+ *  counts: what k and n count (default "rounds"), printed after the fraction.
+ *  variant "card" (finding cards, issue 45): the card prints the big rate on its title line (CardRate), so here the
+ *  bar shares a line with the league text its ticks mark, and one ledger line below holds k/n, what n counts and the
+ *  95% CI. The aria-label is the same in both. */
+export function RateBar({ r, baseline, label, counts = 'rounds', circles, variant }: {
+  r: Rate; baseline?: Rate | null; label?: string; counts?: string; circles?: Circles | null; variant?: 'card'
 }) {
   const league = leagueText(baseline, circles)
   const two = twoCircles(circles)
+  const card = variant === 'card'
   return (
-    <div className="rate" aria-label={`${label ?? 'Rate'} ${pct(r.p)}, ${frac(r)} ${counts}, 95% interval ${ci(r)}${league ? `, ${league}` : ''}`}>
-      <span className="big ledger">{pct(r.p)}</span>
+    <div className={card ? 'rate compact' : 'rate'} aria-label={`${label ?? 'Rate'} ${pct(r.p)}, ${frac(r)} ${counts}, 95% interval ${ci(r)}${league ? `, ${league}` : ''}`}>
+      {!card && <span className="big ledger">{pct(r.p)}</span>}
       <div className="bar" aria-hidden="true">
         <div className="ci" style={{ left: `${r.lo * 100}%`, width: `${(r.hi - r.lo) * 100}%` }} />
         {baseline && baseline.n > 0 && <div className="base" style={{ left: `${baseline.p * 100}%` }}
@@ -66,10 +70,27 @@ export function RateBar({ r, baseline, label, counts = 'rounds', circles }: {
           title={`League ${pct(circles.area.p)} within ${metres1(circles.area.radius)}`} />}
         <div className="pt" style={{ left: `${r.p * 100}%` }} />
       </div>
-      <span className="sub">
-        {frac(r)} {counts} · 95% CI {ci(r)}{league ? ` · ${league}` : ''}
-      </span>
+      {card ? (
+        <>
+          {league && <span className="lg">{league}</span>}
+          <span className="sub">{frac(r)} {counts} · 95% CI {ci(r)}</span>
+        </>
+      ) : (
+        <span className="sub">
+          {frac(r)} {counts} · 95% CI {ci(r)}{league ? ` · ${league}` : ''}
+        </span>
+      )}
     </div>
+  )
+}
+
+/** A finding card's title line: the title, and the big rate right-aligned so rates line up down the list (issue 45). */
+export function CardTitle({ title, r }: { title: string; r: Rate }) {
+  return (
+    <span className="title-row">
+      <h3>{title}</h3>
+      <span className="big ledger">{pct(r.p)}</span>
+    </span>
   )
 }
 

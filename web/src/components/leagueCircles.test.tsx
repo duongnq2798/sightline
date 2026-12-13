@@ -27,10 +27,12 @@ const card = (f: Finding) =>
 const span = (html: string, cls: RegExp) => html.match(new RegExp(`class="${cls.source}"[^>]*>(.*?)</span>`))?.[1] ?? ''
 export const chipOf = (html: string) => span(html, /lift[^"]*/)
 export const subOf = (html: string) => span(html, /sub/)
+/** The league text a card prints beside its bar (its own span since the compact cards of issue 45). */
+export const leagueOf = (html: string) => span(html, /lg/)
 
-/** The printed league rates: [percent text, radius text or null] for each circle the bar's text names. */
-export function printedLeagues(sub: string): [string, string | null][] {
-  const m = sub.match(/ · league (.*)$/)
+/** The printed league rates: [percent text, radius text or null] for each circle the card's league text names. */
+export function printedLeagues(text: string): [string, string | null][] {
+  const m = text.match(/^league (.*)$/)
   if (!m) return []
   return m[1].split(', ').map((part) => {
     const w = part.match(/^([<>]?[\d.]+)% within ([\d.]+ m)$/)
@@ -50,7 +52,7 @@ export function ruleBreak(html: string): string | null {
   const chip = chipOf(html)
   const m = chip.match(/([\d.]+)× league(?: within ([\d.]+ m))?/)
   if (!m) return null // no multiple on the chip (map-standard, or no chip)
-  const leagues = printedLeagues(subOf(html))
+  const leagues = printedLeagues(leagueOf(html))
   const named = m[2] ?? null
   const hit = leagues.find(([, r]) => r === named)
   if (!hit) return `chip "${chip}" names ${named ?? 'no circle'}, the bar prints ${JSON.stringify(leagues)}`
@@ -67,7 +69,7 @@ describe('a setup card names the circle of every league number (issue 44)', () =
     // 63% (50/79); 4.1% (148/3601) within 3.2 m; 18.7% (673/3601) within 8 m.
     const html = card(setupFinding(rate(50, 79), rate(148, 3601), 320, area(673, 3601)))
     expect(chipOf(html)).toBe('Team-specific · 3.4× league within 8 m')
-    expect(subOf(html)).toContain(' · league 4% within 3.2 m, 19% within 8 m')
+    expect(leagueOf(html)).toBe('league 4% within 3.2 m, 19% within 8 m')
     expect(html).toContain('title="League 4% within 3.2 m"')
     expect(html).toContain('title="League 19% within 8 m"')
     expect(html).toMatch(/aria-label="[^"]*, league 4% within 3\.2 m, 19% within 8 m"/)
@@ -78,20 +80,20 @@ describe('a setup card names the circle of every league number (issue 44)', () =
     // 82% (65/79); 47% within 3.2 m; 81% within 8 m.
     const html = card(setupFinding(rate(65, 79), rate(470, 1000), 320, area(810, 1000)))
     expect(chipOf(html)).toBe('1.0× league within 8 m')
-    expect(subOf(html)).toContain('league 47% within 3.2 m, 81% within 8 m')
+    expect(leagueOf(html)).toBe('league 47% within 3.2 m, 81% within 8 m')
     expect(ruleBreak(html)).toBeNull()
   })
 
   it('no other team in the own circle (null lift): the chip names 8 m and the bar prints 0% and 21%', () => {
     const html = card(setupFinding(rate(30, 54), rate(0, 447), 260, area(92, 447)))
     expect(chipOf(html)).toBe('Team-specific · 2.7× league within 8 m')
-    expect(subOf(html)).toContain('league 0% within 2.6 m, 21% within 8 m')
+    expect(leagueOf(html)).toBe('league 0% within 2.6 m, 21% within 8 m')
     expect(ruleBreak(html)).toBeNull()
   })
 
   it('an own circle just under 8 m does not print as a second "8 m"', () => {
     const html = card(setupFinding(rate(33, 40), rate(100, 1000), 799, area(120, 1000)))
-    expect(subOf(html)).toContain('league 10% within 7.9 m, 12% within 8 m')
+    expect(leagueOf(html)).toBe('league 10% within 7.9 m, 12% within 8 m')
     expect(ruleBreak(html)).toBeNull()
   })
 
@@ -99,7 +101,7 @@ describe('a setup card names the circle of every league number (issue 44)', () =
     const base = rate(100, 1000)
     const html = card(setupFinding(rate(40, 100), base, 1350, area(100, 1000, 1350)))
     expect(chipOf(html)).toBe('Team-specific · 4.0× league')
-    expect(subOf(html)).toMatch(/ · league 10%$/)
+    expect(leagueOf(html)).toBe('league 10%')
     expect(html).not.toContain(' within ')
     expect(html).toContain('title="League 10%"')
     expect(ruleBreak(html)).toBeNull()
@@ -114,7 +116,7 @@ describe('a setup card names the circle of every league number (issue 44)', () =
     } as Finding
     const html = card(f)
     expect(chipOf(html)).toBe('Team-specific · 3.0× league')
-    expect(subOf(html)).toMatch(/ · league 20%$/)
+    expect(leagueOf(html)).toBe('league 20%')
     expect(html).not.toContain(' within ')
     expect(ruleBreak(html)).toBeNull()
   })
@@ -130,7 +132,7 @@ describe('a setup card names the circle of every league number (issue 44)', () =
     ]
     for (const [k, n, bk, radius, ak, ar] of table) {
       const html = card(setupFinding(rate(k, n), rate(bk, 1000), radius, ak === null ? null : area(ak, 1000, ar)))
-      expect(ruleBreak(html), `${k}/${n}, league ${bk}/1000 @${radius}, area ${ak}/1000 @${ar}: ${chipOf(html)} | ${subOf(html)}`).toBeNull()
+      expect(ruleBreak(html), `${k}/${n}, league ${bk}/1000 @${radius}, area ${ak}/1000 @${ar}: ${chipOf(html)} | ${leagueOf(html)}`).toBeNull()
     }
   })
 })

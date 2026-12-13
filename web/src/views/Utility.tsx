@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { api, type LastN, type MapGeom, type RoundRef, type Setup, type Side } from '../api'
-import { ConfGlyph, Empty, ErrorBox, LeagueRows, Lift, RateBar, SideTag, Skeleton, sideColor } from '../components/bits'
+import { CardTitle, ConfGlyph, Empty, ErrorBox, LeagueRows, Lift, RateBar, SideTag, Skeleton, sideColor } from '../components/bits'
 import { MapView, Sightline } from '../components/MapView'
 import { clock, clockRange, pct, rateText, roundsShown, title } from '../format'
 import { useAsync, type Async } from '../hooks'
@@ -80,14 +80,14 @@ export function Utility({ team, map, lastN, geom, onRound }: {
   )
 }
 
-function SetupRow({ s, active, onClick }: { s: Setup; active: boolean; onClick: () => void }) {
+export function SetupRow({ s, active, onClick }: { s: Setup; active: boolean; onClick: () => void }) {
   const r = s.rate_agent ?? s.rate_side
   return (
     <button className="finding" aria-current={active} onClick={onClick}>
-      <span className="kicker"><SideTag side={s.side} /> {title(s.agent)} · {s.players[0]?.name}</span>
-      <h3>{s.ability_name} · {s.place}</h3>
-      <span className="meta-row"><RateBar r={r} baseline={s.baseline} label={s.ability_name} circles={{ radius: s.radius, area: s.area_baseline }} /></span>
-      <span className="meta-row"><ConfGlyph c={r.confidence} /><Lift lift={s.lift} baseline={s.baseline} area={s.area_baseline} areaLift={s.area_lift} radius={s.radius} /><span className="ledger muted" style={{ fontSize: 11 }}>{clock(s.timing.median)}</span></span>
+      <span className="kicker"><SideTag side={s.side} /> <span>{title(s.agent)} · {s.players[0]?.name}</span><ConfGlyph c={r.confidence} /></span>
+      <CardTitle title={`${s.ability_name} · ${s.place}`} r={r} />
+      <span className="meta-row"><RateBar r={r} baseline={s.baseline} label={s.ability_name} circles={{ radius: s.radius, area: s.area_baseline }} variant="card" /></span>
+      <span className="foot-row"><Lift lift={s.lift} baseline={s.baseline} area={s.area_baseline} areaLift={s.area_lift} radius={s.radius} /><span className="ledger muted" style={{ fontSize: 11 }}>{clock(s.timing.median)}</span></span>
     </button>
   )
 }
