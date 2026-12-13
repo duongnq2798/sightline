@@ -1387,3 +1387,61 @@ Update DEVPOST.md, HANDOFF.md, the README and docs/judging/*.md only where a sta
 (the methodology docs may quote the old "Rare at this exact spot" wording), with numbers you measured. Say anything
 you could not verify. Do not push.
 ```
+
+## Issue 51: the twenty-fourth prompt, sent 2026-12-14
+
+```
+Your commits b905214, 2397b77 and 9ed320c (issues 47, 48, 49) were reviewed outside the IDE: 380 pytest tests and
+113 Vitest tests pass, the build and sightline check pass. On the 83 review team-maps, 417 findings, no k, n,
+interval, score or order changed against the issue 46 dump; every league share in a setup sentence carries its count
+and no setup sentence, chip or tooltip says rare, rarely or only. Self-scout note kinds match their text on every
+Cloud9 and NRG map. Bad last_n and since answer 422 on every route. In the browser, the Cloud9 Lotus match sheet
+(11 pins) leads with "A tell:" and "Little to read:" and prints league shares with counts. Issues 47-49 are closed.
+
+This prompt is issue 51, found in that review, plus two counts the review found missing in the same notes. Read
+issue 51's row in docs/judging/SELF_REVIEW.md first.
+
+Part 1, the lead-in repeats the note's opening. The match sheet prints "A tell: This is a tell: an opponent scouting
+you would see …" and "Little to read: Most teams do this: … so it gives them little to read", and the Finding panel
+heads the same note "Self-scout · A tell" above "This is a tell: …". On Cloud9's and NRG's maps (self-scout, 70 notes)
+the openings are, by kind:
+- map_standard, 32 setup notes: "Most teams do this: an opponent scouting you would see <ability> <where> in X% of
+  rounds, but other teams do the same in Y% of comparable rounds (k/n) within 8 m, so it gives them little to read."
+- tell, 25 setup notes, 5 opening-duel notes, 1 forwardness note: "This is a tell: an opponent scouting you would
+  see …"; 1 site-lean note: "Your full-buy site choice is 62% C site; an opponent can stack it."
+- tell_alternative, 6 setup notes: "This is a tell: …", then "Other teams' most-used <ability> spot for the same job
+  … is 15 m from B site: 645 of 948 comparable rounds (68%), by 44 teams."
+Fix it so the words said by the lead-in are not said again by the note, in both places that show a note (the match
+sheet and the Finding panel): for example, the analysis drops "This is a tell:" and "Most teams do this:" from the
+note text, since self_scout_kind now carries that, and each note starts with what an opponent would see. The rest of
+each sentence stays as it is; "so it gives them little to read" may go if the lead-in says it. A pin stored before
+this change keeps its old text and the neutral "Self-scout" lead-in; check that a refreshed pin shows the new text.
+
+Part 2, the opening-duel league share and the forwardness percentile print without their counts (AGENTS.md: every
+rate carries its count):
+- the opening-duel note: "… your opening duel on A site in 6 of 35 attack rounds, against 4% of other teams' rounds;
+  you won 2 of those 6." The duel statement has the same gap: "against {pct} of other teams' {side} rounds (lift …)"
+  in duel_findings (findings.py around line 600). The finding's baseline holds k and n; print them in both.
+- the forwardness note: "… your Operator further forward than 97% of teams …": say how many teams that percentile is
+  taken over, as the forwardness statement already does ("… than 97% of N other teams' Operator players …").
+
+Change the API output, so bump ANALYSIS_VERSION once. Tests (pytest and Vitest, synthetic inputs only): no note
+starts with the words its kind's lead-in says; every kind still gets its lead-in; the duel note's and duel statement's league share
+and the forwardness percentile carry their counts; an old pin keeps "Self-scout". Keep the selfScoutLead, leagueWords,
+compactCard, leagueCircles and pins tests passing. Claude Code will check the match sheet and the Finding panel in a
+browser and re-run the findings on the review team-maps; do not write a browser measurement into the docs that you
+did not take.
+
+Read AGENTS.md again, then fix issue 51 in one commit. Same rules:
+- Before the commit run python -m pytest, cd web && npm test, cd web && npm run build, and python -m sightline
+  check. All must pass.
+- Stage only the files you changed, by name. Never git add -A. Never stage .cache/, .venv/, web/dist/,
+  web/node_modules/, *.sqlite, *.zst, *.jsonl, .claude/, .impeccable/, .idea/httpRequests/, social/.
+- One-line subject, short body, then "Made with Claude Agent in JetBrains Air (PyCharm)." before trailers.
+- Tests use synthetic inputs only. Never claim a tool ran when it did not.
+- Mark issue 51 in SELF_REVIEW.md as fixed, with the date and what changed.
+
+Update DEVPOST.md, HANDOFF.md, the README and docs/judging/*.md only where a stated fact or quoted sentence changes
+(a doc may quote "This is a tell:" or "Most teams do this:"), with numbers you measured. Say anything you could not
+verify. Do not push.
+```
