@@ -123,9 +123,9 @@ def test_score_and_self_scout_opening_use_the_smaller_lift(synth_store, monkeypa
     assert spot_only["score"] == pytest.approx(r["lo"] * findings._distinctiveness(0.8 / 0.70, area))
     assert spot_only["score"] < alone["score"] == pytest.approx(r["lo"] * findings._distinctiveness(10.0, alone["baseline"]))
     assert spot_only["label"] == "spot_only" and alone["label"] == "team_specific"
-    assert spot_only["self_scout_note"].startswith("Most teams do this:")
+    assert spot_only["self_scout_note"].startswith("An opponent scouting you would see")
     assert "other teams do the same in 70% of comparable rounds (70/100) within 8 m" in spot_only["self_scout_note"]
-    assert alone["self_scout_note"].startswith("This is a tell:")
+    assert alone["self_scout_note"].startswith("An opponent scouting you would see")
     assert spot_only["self_scout_kind"] == "map_standard" and alone["self_scout_kind"] == "tell"  # no alternative (issue 48)
     assert _finding(monkeypatch, _fake(10.0, None, None), self_scout=False)["self_scout_kind"] is None
     assert spot_only["lift"] == 10.0 and spot_only["area_lift"] == pytest.approx(0.8 / 0.70)  # both carried

@@ -58,7 +58,9 @@ def test_no_finding_without_a_clear_and_sufficient_difference(kw):
 
 def test_self_scout_has_a_note_and_no_counter():
     f = findings.operator_forwardness_finding("defender", _side([0.35, 0.50]), self_scout=True)
-    assert f["counter"] is None and f["self_scout_note"].startswith("This is a tell: an opponent scouting you would see")
+    assert f["counter"] is None and f["self_scout_note"].startswith("An opponent scouting you would see")
+    # The percentile says how many teams it is taken over (issue 51), as the statement does.
+    assert "than 90% of 40 other teams' Operator players (team medians)" in f["self_scout_note"]
 
 
 def test_score_is_the_rate_bound_weighted_below_a_strong_setup():

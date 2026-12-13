@@ -275,7 +275,8 @@ def setup_context(s: dict) -> str:
 
 
 # What a self-scout note says, so the match sheet and the Finding panel can lead it with words that are true for it
-# (SELF_REVIEW issue 48): "tell_alternative" a tell that names other teams' counted spot to switch to, "tell" a tell
+# (SELF_REVIEW issue 48). The note itself starts with what an opponent would see: the lead-in the kind picks ("A
+# tell", "Little to read", "Vary it") is not repeated in the text (issue 51): "tell_alternative" a tell that names other teams' counted spot to switch to, "tell" a tell
 # with no counted alternative, "map_standard" a habit other teams share about as often (little to read).
 SELF_SCOUT_KINDS = ("tell_alternative", "tell", "map_standard")
 
@@ -291,9 +292,9 @@ def self_scout_opening(ability: str, where: str, r: dict, lift: float | None, ba
     when it is the area circle's)."""
     seen = f"{ability} {where} in {_pct(r['p'])} of rounds"
     if is_map_standard_for_self_scout(lift, base):
-        return (f"Most teams do this: an opponent scouting you would see {seen}, but other teams do the same in "
-                f"{_pct(base['p'])} of comparable rounds ({base['k']}/{base['n']}){within}, so it gives them little to read. ")
-    return f"This is a tell: an opponent scouting you would see {seen}. "
+        return (f"An opponent scouting you would see {seen}, but other teams do the same in "
+                f"{_pct(base['p'])} of comparable rounds ({base['k']}/{base['n']}){within}. ")
+    return f"An opponent scouting you would see {seen}. "
 
 
 def self_scout_alternative(map_name: str, side: str, team_id: str, s: dict, alt: dict | None = None,
@@ -475,8 +476,8 @@ def operator_forwardness_finding(side: str, s: dict, self_scout: bool) -> dict |
         "statement": stmt,
         "context": "Positions are recorded at events (damage, kills, abilities, plants), not as a continuous path.",
         "counter": None if self_scout else counter,
-        "self_scout_note": (f"This is a tell: an opponent scouting you would see your Operator {word} than {share}% "
-                            f"of teams and {tell}.") if self_scout else None,
+        "self_scout_note": (f"An opponent scouting you would see your Operator {word} than {share}% of "
+                            f"{a['league_teams']} other teams' Operator players (team medians) and {tell}.") if self_scout else None,
         "self_scout_kind": "tell" if self_scout else None,
         "rate": r, "rate_label": f"{side_l} Operator rounds {word} than the league median",
         "rate_label_short": SHORT_LABEL["operator_forwardness"](word),
@@ -597,16 +598,16 @@ def duel_findings(team_id: str, map_name: str, since: str | None, self_scout: bo
             lift_s = f"lift {lift_text(lift)}" if lift is not None else "no league duels there"
             who = ", ".join(f"{p['name']} ({p['duels']})" for p in c["players"][:2])
             stmt = (f"Their opening duel is {where} in {r['k']}/{r['n']} {side_l} rounds{_games_of(r, 'their')} ({_pct(r['p'])}), "
-                    f"against {_pct(lg['p'])} of other teams' {side_l} rounds ({lift_s}). "
+                    f"against {_pct(lg['p'])} of other teams' {side_l} rounds ({lg['k']}/{lg['n']}, {lift_s}). "
                     f"They won {w['k']} of those {r['k']} (95% CI {_pct(w['lo'])}–{_pct(w['hi'])}).")
             context = (f"A rare spot, not a habit: it is in a minority of their rounds, but well above the league, after "
                        f"allowing for the {m} area{'' if m == 1 else 's'} tested (difference {_signed_points1(d['diff'])} points, "
                        f"corrected interval {_signed_points1(d['lo'])} to {_signed_points1(d['hi'])}). Median time {_clock(c['median_t']).replace('around ', '')}; "
                        f"most often taken by {who}. Where the first duel happened and who won it are counts; they do not say why.")
             counter = (f"Expect first contact {where} {time} in some of their {side_l} rounds: it was there in {r['k']} of "
-                       f"{r['n']}, against {_pct(lg['p'])} for other teams, and they won {w['k']} of those {r['k']}.")
-            note = (f"This is a tell: an opponent scouting you would see your opening duel {where} in {r['k']} of {r['n']} "
-                    f"{side_l} rounds, against {_pct(lg['p'])} of other teams' rounds; you won {w['k']} of those {r['k']}.")
+                       f"{r['n']}, against {_pct(lg['p'])} ({lg['k']}/{lg['n']}) for other teams, and they won {w['k']} of those {r['k']}.")
+            note = (f"An opponent scouting you would see your opening duel {where} in {r['k']} of {r['n']} "
+                    f"{side_l} rounds, against {_pct(lg['p'])} of other teams' rounds ({lg['k']}/{lg['n']}); you won {w['k']} of those {r['k']}.")
             out.append({
                 "id": f"duel:{c['id']}", "kind": "opening_duel", "class": "duel", "side": side,
                 "title": f"Opening duels {where}",

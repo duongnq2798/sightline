@@ -118,7 +118,7 @@ def test_self_scout_names_the_most_used_other_spot_with_its_count(synth_store, m
     alt = setups.alternative_spot(MAP, "defender", "T1", _setup(0.0, 0.0, side="defender"))
     assert (alt["rounds"], alt["teams"]) == (24, 3) and alt["x"] == pytest.approx(5000.0, abs=20)
     assert f"{alt['place']}: 24 of 70 comparable rounds (34%), by 3 teams." in f["self_scout_note"]
-    assert f["self_scout_note"].startswith("This is a tell:")
+    assert f["self_scout_note"].startswith("An opponent scouting you would see")
     assert f["self_scout_kind"] == "tell_alternative"  # the only kind the sheet leads with "Vary it" (issue 48)
 
 

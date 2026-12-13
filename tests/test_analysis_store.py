@@ -269,7 +269,8 @@ def test_low_confidence_setups_are_not_findings(monkeypatch):
 
 def test_self_scout_replaces_the_counter_with_a_note(monkeypatch):
     (f,) = _setup_finding(monkeypatch, _fake_setup(8.0, 3, 30), self_scout=True)
-    assert f["counter"] is None and "This is a tell" in f["self_scout_note"]
+    assert f["counter"] is None and f["self_scout_note"].startswith("An opponent scouting you would see")
+    assert f["self_scout_kind"] == "tell"
     assert "unlabelled area" in f["title"]
 
 
@@ -321,14 +322,16 @@ def test_a_map_standard_habit_is_not_called_a_tell(monkeypatch):
     (f,) = _setup_finding(monkeypatch, _fake_setup(1.03, 96, 100, k=70, n=71), self_scout=True)
     note = f["self_scout_note"]
     assert "tell" not in note.lower()
-    assert note.startswith("Most teams do this: an opponent scouting you would see Test Placed")
-    assert "other teams do the same in 96% of comparable rounds (96/100), so it gives them little to read." in note
+    assert note.startswith("An opponent scouting you would see Test Placed")  # the lead-in says "Little to read" (issue 51)
+    assert "other teams do the same in 96% of comparable rounds (96/100). " in note
+    assert f["self_scout_kind"] == "map_standard" and "most teams do this" not in note.lower()
 
 
 @pytest.mark.parametrize("lift,bk,bn", [(1.25, 40, 100), (8.0, 3, 30), (8.0, 1, 10)])
 def test_a_distinctive_or_unbaselined_habit_is_still_a_tell(monkeypatch, lift, bk, bn):
     (f,) = _setup_finding(monkeypatch, _fake_setup(lift, bk, bn), self_scout=True)
-    assert f["self_scout_note"].startswith("This is a tell: an opponent scouting you would see Test Placed")
+    assert f["self_scout_note"].startswith("An opponent scouting you would see Test Placed")  # the lead-in says "A tell"
+    assert f["self_scout_kind"] in ("tell", "tell_alternative")
 
 
 # --- issue 36: how often the agent is played, and the rate game by game ----------------------------------------

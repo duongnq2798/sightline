@@ -70,13 +70,13 @@ def test_a_rare_spot_fires_with_its_won_share_and_league(synth_store, calls):
     (f,) = [f for f in findings.duel_findings("T1", MAP, None, False) if f["title"] == "Opening duels at A Top"]
     w = stats.rate(8, 12)
     assert f["statement"] == ("Their opening duel is at A Top in 12/60 attack rounds across all 4 of their games (20%), "
-                              "against 2% of other teams' attack rounds (lift 10.0). "
+                              f"against 2% of other teams' attack rounds ({f['baseline']['k']}/{f['baseline']['n']}, lift 10.0). "
                               f"They won 8 of those 12 (95% CI {round(w.lo * 100)}%–{round(w.hi * 100)}%).")
     assert f["context"].startswith("A rare spot, not a habit: it is in a minority of their rounds, but well above the "
                                    "league, after allowing for the 2 areas tested (difference +18.0 points, corrected interval ")
     assert "they do not say why" in f["context"]
     assert f["counter"] == ("Expect first contact at A Top around 0:32 into the round in some of their attack rounds: it was "
-                            "there in 12 of 60, against 2% for other teams, and they won 8 of those 12.")
+                            f"there in 12 of 60, against 2% ({f['baseline']['k']}/{f['baseline']['n']}) for other teams, and they won 8 of those 12.")
     assert f["score"] == pytest.approx(f["rate"]["lo"] * findings._distinctiveness(f["lift"], f["baseline"]))
     assert f["layer"]["type"] == "duel" and sum(p["won"] for p in f["layer"]["duel"]["points"]) == 8
     assert f["rate_label"] == "attack rounds with their opening duel at A Top"
@@ -84,7 +84,10 @@ def test_a_rare_spot_fires_with_its_won_share_and_league(synth_store, calls):
     assert f["evidence_total"] == 12 and f["evidence"][0]["game_id"] == "G4"  # newest first
     assert any(x["id"] == f["id"] for x in findings.findings("T1", MAP))  # ranked with the other findings
     (note,) = [x["self_scout_note"] for x in findings.duel_findings("T1", MAP, None, True) if x["id"] == f["id"]]
-    assert note.startswith("This is a tell: an opponent scouting you would see your opening duel at A Top in 12 of 60")
+    lg = f["baseline"]
+    assert lg["n"] > 0 and lg["k"] / lg["n"] == pytest.approx(lg["p"])
+    assert note == (f"An opponent scouting you would see your opening duel at A Top in 12 of 60 attack rounds, against 2% "
+                    f"of other teams' rounds ({lg['k']}/{lg['n']}); you won 8 of those 12.")  # the count since issue 51
     (kind,) = [x["self_scout_kind"] for x in findings.duel_findings("T1", MAP, None, True) if x["id"] == f["id"]]
     assert kind == "tell"  # no counted alternative spot is named (issue 48)
 
