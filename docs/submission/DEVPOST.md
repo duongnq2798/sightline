@@ -100,8 +100,8 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
     - a map legend that described casts and aim for layers that draw neither;
     - intervals that treated the rounds of one game as independent, and a site-lean test with no correction for the many sites and buys tested;
     - match-sheet pins that mixed up findings with the same id on different maps, kept printing numbers from an older analysis, and could blank the app when a stored pin was damaged;
-    - a team-specific label that depended on how tightly the team itself casts, and team rates printed without their count or interval, an empty-board note that set one bar for every kind of finding, a source note that said nothing was interpolated, and an unknown team or map answered as an empty result.
-    - a setup card whose lift chip used the 8 m area circle while its rate bar printed only the league rate in the team's own circle, so the two numbers on one card did not divide;
+    - a team-specific label that depended on how tightly the team itself casts; team rates printed without their count or interval, an empty-board note that set one bar for every kind of finding, a source note that said nothing was interpolated, and an unknown team or map answered as an empty result;
+    - a setup card whose lift chip used the 8 m area circle while its rate bar printed only the league rate in the team's own circle, so the two numbers on one card did not divide.
   - The prompts are in the repository word for word (`docs/air/PROMPTS.md`), and the session log with screenshots is in `docs/JETBRAINS.md`.
   - Every Air commit was then reviewed outside the IDE against the real store.
 
