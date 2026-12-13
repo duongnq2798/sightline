@@ -79,6 +79,8 @@ def test_a_rare_spot_fires_with_its_won_share_and_league(synth_store, calls):
                             "there in 12 of 60, against 2% for other teams, and they won 8 of those 12.")
     assert f["score"] == pytest.approx(f["rate"]["lo"] * findings._distinctiveness(f["lift"], f["baseline"]))
     assert f["layer"]["type"] == "duel" and sum(p["won"] for p in f["layer"]["duel"]["points"]) == 8
+    assert f["rate_label"] == "attack rounds with their opening duel at A Top"
+    assert f["rate_label_short"] == "rounds with opening duel here"
     assert f["evidence_total"] == 12 and f["evidence"][0]["game_id"] == "G4"  # newest first
     assert any(x["id"] == f["id"] for x in findings.findings("T1", MAP))  # ranked with the other findings
     (note,) = [x["self_scout_note"] for x in findings.duel_findings("T1", MAP, None, True) if x["id"] == f["id"]]

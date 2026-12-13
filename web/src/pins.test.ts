@@ -57,6 +57,15 @@ describe('refresh', () => {
     expect(out[1].finding.title).toBe('Finding gone') // the title is kept for the note
     expect(out).toHaveLength(3) // nothing new is pinned, and the other scope is untouched
   })
+
+  it('refreshes a pinned Operator usage finding to its title without the rate (issue 46)', () => {
+    const old = finding('op:defender:usage', { title: 'Operator on defense: 32% of rounds' })
+    const out = mergeRefreshed([pin(A, old, { analysisVersion: 38 })], A,
+      [finding('op:defender:usage', { title: 'Operator on defense', rate_label_short: 'rounds with an Operator bought' })], NOW)
+    expect(out[0].finding.title).toBe('Operator on defense')
+    expect(out[0].finding.rate_label_short).toBe('rounds with an Operator bought')
+    expect(pinState(out[0], NOW)).toBe('current')
+  })
 })
 
 describe('reading stored pins', () => {

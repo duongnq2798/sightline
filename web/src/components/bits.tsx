@@ -52,9 +52,11 @@ export function leagueText(baseline?: Rate | null, circles?: Circles | null): st
  *  counts: what k and n count (default "rounds"), printed after the fraction.
  *  variant "card" (finding cards, issue 45): the card prints the big rate on its title line (CardRate), so here the
  *  bar shares a line with the league text its ticks mark, and one ledger line below holds k/n, what n counts and the
- *  95% CI. The aria-label is the same in both. */
-export function RateBar({ r, baseline, label, counts = 'rounds', circles, variant }: {
-  r: Rate; baseline?: Rate | null; label?: string; counts?: string; circles?: Circles | null; variant?: 'card'
+ *  95% CI. The aria-label is the same in both.
+ *  short: the card's ledger line names what n counts with this shorter label (findings.SHORT_LABEL, issue 46), so
+ *  k/n, the label and the interval fit on one line; the aria-label keeps the full ``counts``. */
+export function RateBar({ r, baseline, label, counts = 'rounds', short, circles, variant }: {
+  r: Rate; baseline?: Rate | null; label?: string; counts?: string; short?: string; circles?: Circles | null; variant?: 'card'
 }) {
   const league = leagueText(baseline, circles)
   const two = twoCircles(circles)
@@ -73,7 +75,7 @@ export function RateBar({ r, baseline, label, counts = 'rounds', circles, varian
       {card ? (
         <>
           {league && <span className="lg">{league}</span>}
-          <span className="sub">{frac(r)} {counts} · 95% CI {ci(r)}</span>
+          <span className="sub">{frac(r)} {short ?? counts} · 95% CI {ci(r)}</span>
         </>
       ) : (
         <span className="sub">

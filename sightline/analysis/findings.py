@@ -20,6 +20,20 @@ from sightline.catalog import abilities as cat
 
 SIDE_LABEL = {"attacker": "attack", "defender": "defense"}
 
+# What a finding's n counts, short, for the compact card's ledger line (SELF_REVIEW issue 46), one per kind. The side
+# tag shows the side and the title names the setup, place or site, so neither is repeated; the full ``rate_label``
+# stays on the rate bar's aria-label, the evidence panel and the match sheet. Every label must leave "999/999 <label>
+# · 95% CI 99.5%–>99.9%" within CARD_LINE_CHARS, the characters that fit on one line of the 1280x800 card.
+CARD_LINE_CHARS = 62
+SHORT_LABEL = {
+    "utility_setup": setups.count_label_short,                                   # (agent, per_agent)
+    "operator_usage": lambda: "rounds with an Operator bought",
+    "operator_position": lambda split: f"Operator rounds here before {split}",
+    "operator_forwardness": lambda word: f"Operator rounds {word}",              # "further forward" / "further back"
+    "attack_site": lambda econ_label: f"{econ_label} plants",
+    "opening_duel": lambda: "rounds with opening duel here",
+}
+
 
 def _half_up(x: float) -> int:
     """Round half up, like JavaScript's Math.round (Python's round() sends halves to the even number)."""
@@ -326,7 +340,8 @@ def _setup_findings(team_id: str, map_name: str, classes: tuple[str, ...], since
                 "self_scout_note": (self_scout_opening(s["ability_name"], where, r, eff_lift, eff_base,
                                                        f" within {_metres(eff_base['radius'])}" if by_area else "")
                                     + self_scout_alternative(map_name, side, team_id, s)) if self_scout else None,
-                "rate": r, "rate_label": f"{denom} with this setup", "games": _games_field(r), "baseline": base, "lift": lift, "score": score,
+                "rate": r, "rate_label": f"{denom} with this setup",
+                "rate_label_short": SHORT_LABEL["utility_setup"](s["agent"], bool(s["rate_agent"])), "games": _games_field(r), "baseline": base, "lift": lift, "score": score,
                 "area_baseline": s.get("area_baseline"), "area_lift": s.get("area_lift"), "label": setup_label(s),
                 "per_game": s.get("per_game", []),
                 "layer": {"type": "setup", "setup": {k: s[k] for k in ("id", "x", "y", "radius", "aim", "ability", "ability_name", "class", "points", "side", "position_is_device")}},
@@ -375,6 +390,7 @@ def early_operator_finding(side: str, s: dict, self_scout: bool) -> dict | None:
         "counter": None if self_scout else counter,
         "self_scout_note": "Your Operator's early position is readable from film; vary it between halves." if self_scout else None,
         "rate": before, "rate_label": f"{side_l} Operator rounds fighting {where} before {split}",
+        "rate_label_short": SHORT_LABEL["operator_position"](split),
         "games": _games_field(before), "score": before["lo"] + 0.1, "layer": {"type": "operator_cluster", "side": side, "bucket": 0, "cluster": c},
         "evidence": pr.get("before_evidence", []), "evidence_total": pr.get("before_evidence_total", before["k"]),
         "player": c["players"][0]["name"] if c["players"] else None,
@@ -428,6 +444,7 @@ def operator_forwardness_finding(side: str, s: dict, self_scout: bool) -> dict |
         "self_scout_note": (f"This is a tell: an opponent scouting you would see your Operator {word} than {share}% "
                             f"of teams and {tell}.") if self_scout else None,
         "rate": r, "rate_label": f"{side_l} Operator rounds {word} than the league median",
+        "rate_label_short": SHORT_LABEL["operator_forwardness"](word),
         "games": {"k": a["games"], "n": a["games"]},
         # The same kind of score as the other findings (the rate's lower bound), weighted like the Operator-usage
         # summary, so it cannot rise above a strong setup by default.
@@ -459,9 +476,11 @@ def _operator_findings(team_id: str, map_name: str, since: str | None, self_scou
             stmt += f" The Operator changed hands mid-round {len(s['possession_shifts'])} times."
         out.append({
             "id": f"op:{side}:usage", "kind": "operator_usage", "class": "operator", "side": side,
-            "title": f"Operator on {SIDE_LABEL[side]}: {_pct(r['p'])} of rounds",
+            # The rate is the card's big number; the title does not repeat it (SELF_REVIEW issue 46).
+            "title": f"Operator on {SIDE_LABEL[side]}",
             "statement": stmt, "context": None, "counter": None, "self_scout_note": None,
             "rate": r, "rate_label": f"{SIDE_LABEL[side]} rounds with an Operator bought",
+            "rate_label_short": SHORT_LABEL["operator_usage"](),
             "games": _games_field(r), "score": r["lo"] * 0.8, "layer": {"type": "operator", "side": side},
             "evidence": s.get("op_rate_evidence", []), "evidence_total": s.get("op_rate_evidence_total", r["k"]),
             "player": holder["name"] if holder else None,
@@ -517,7 +536,8 @@ def attack_site_findings(by_economy: dict, self_scout: bool, site_names: dict[st
                             f"{b['no_plant']} of {b['rounds']} {label} rounds had no plant and are not counted."),
                 "counter": None if self_scout else f"On their {label} rounds, shade defensive resources toward {nm} and keep a fast rotate available.",
                 "self_scout_note": f"Your {label} site choice is {_pct(r['p'])} {nm}; an opponent can stack it." if self_scout else None,
-                "rate": r, "rate_label": f"{label} plants on {nm}", "games": _games_field(r), "baseline": lg, "lift": (r["p"] / lg["p"]) if lg["p"] > 0 else None,
+                "rate": r, "rate_label": f"{label} plants on {nm}",
+                "rate_label_short": SHORT_LABEL["attack_site"](label), "games": _games_field(r), "baseline": lg, "lift": (r["p"] / lg["p"]) if lg["p"] > 0 else None,
                 "score": r["lo"], "layer": {"type": "plants", "site": site},
                 "evidence": b["evidence"].get(site, []),
                 "evidence_total": b.get("evidence_total", {}).get(site, len(b["evidence"].get(site, []))), "player": None,
@@ -557,7 +577,8 @@ def duel_findings(team_id: str, map_name: str, since: str | None, self_scout: bo
                 "statement": stmt, "context": context,
                 "counter": None if self_scout else counter,
                 "self_scout_note": note if self_scout else None,
-                "rate": r, "rate_label": f"{side_l} rounds with their opening duel {where}", "games": _games_field(r),
+                "rate": r, "rate_label": f"{side_l} rounds with their opening duel {where}",
+                "rate_label_short": SHORT_LABEL["opening_duel"](), "games": _games_field(r),
                 "baseline": lg, "lift": lift, "score": r["lo"] * _distinctiveness(lift, lg),
                 "won": w, "difference": d,
                 "layer": {"type": "duel", "duel": {k: c[k] for k in ("id", "x", "y", "radius", "side", "points")}},

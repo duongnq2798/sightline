@@ -213,6 +213,8 @@ def test_operator_usage_finding_from_the_store(synth_store, monkeypatch):
     assert "Main holder: p-op name, in 4 of the 5 Operator rounds (80%, 95% CI " in usage["statement"]
     assert usage["evidence_total"] == 4
     assert usage["rate_label"] == "defense rounds with an Operator bought"
+    assert usage["rate_label_short"] == "rounds with an Operator bought"
+    assert usage["title"] == "Operator on defense"  # the rate is the card's big number, not in the title (issue 46)
 
 
 # ---------------------------------------------------------------- findings ranking and wording

@@ -32,6 +32,7 @@ def test_forward_when_the_whole_interval_is_ahead_of_the_league_median():
     assert "over their 20 defense Operator rounds across 4 games is 43% of the way" in f["statement"]
     assert "(95% interval 35%–50%), against a league median of 30%; in 17 of those 20 rounds" in f["statement"]
     assert f["rate_label"] == "defense Operator rounds further forward than the league median"
+    assert f["rate_label_short"] == "Operator rounds further forward"
     assert "bait it" in f["counter"] and (f["rate"]["k"], f["rate"]["n"]) == (17, 20)
 
 
@@ -42,6 +43,7 @@ def test_back_when_the_whole_interval_is_behind_it():
     assert "further back than 93% of 40" in f["statement"] and "in 18 of those 20 rounds" in f["statement"]
     assert "concedes space" in f["counter"]
     assert f["rate_label"] == "attack Operator rounds further back than the league median"
+    assert f["rate_label_short"] == "Operator rounds further back"
 
 
 @pytest.mark.parametrize("kw", [

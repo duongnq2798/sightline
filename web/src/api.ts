@@ -64,6 +64,8 @@ export interface Setup {
   id: string; ability: string; ability_name: string; class: string; position_is_device: boolean
   agent: string | null; side: Side; x: number; y: number; radius: number; casts: number
   rate_side: Rate; rate_agent: Rate | null; games_with: number; games_total: number
+  /** What the rate's n counts, as the setup card prints it: "rounds on Vyse" (per agent-round) or "rounds". */
+  rate_label_short: string
   timing: { median: number | null; p25: number | null; p75: number | null; buy_phase_share: number | null }
   aim: { x: number; y: number; consistency: number }
   players: { name: string; casts: number }[]
@@ -146,6 +148,9 @@ export interface Finding {
   area_baseline?: AreaRate | null; area_lift?: number | null; label?: SetupLabel | null
   /** What the rate's k and n count, e.g. "defense Operator rounds further forward than the league median". */
   rate_label: string
+  /** The same, short, for the compact card (issue 46): neither the side nor the setup, place or site, e.g. "rounds on
+   *  Vyse". Optional only because pins stored before analysis version 39 lack it. */
+  rate_label_short?: string
   /** Distinct games behind the rate's k rounds and n rounds. */
   games?: { k: number; n: number } | null
   evidence: RoundRef[]; evidence_total: number; player: string | null; agent?: string | null

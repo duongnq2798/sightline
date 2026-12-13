@@ -86,7 +86,7 @@ export function SetupRow({ s, active, onClick }: { s: Setup; active: boolean; on
     <button className="finding" aria-current={active} onClick={onClick}>
       <span className="kicker"><SideTag side={s.side} /> <span>{title(s.agent)} · {s.players[0]?.name}</span><ConfGlyph c={r.confidence} /></span>
       <CardTitle title={`${s.ability_name} · ${s.place}`} r={r} />
-      <span className="meta-row"><RateBar r={r} baseline={s.baseline} label={s.ability_name} circles={{ radius: s.radius, area: s.area_baseline }} variant="card" /></span>
+      <span className="meta-row"><RateBar r={r} baseline={s.baseline} label={s.ability_name} counts={s.rate_label_short} circles={{ radius: s.radius, area: s.area_baseline }} variant="card" /></span>
       <span className="foot-row"><Lift lift={s.lift} baseline={s.baseline} area={s.area_baseline} areaLift={s.area_lift} radius={s.radius} /><span className="ledger muted" style={{ fontSize: 11 }}>{clock(s.timing.median)}</span></span>
     </button>
   )
@@ -99,7 +99,7 @@ function SetupDetail({ s, onRound }: { s: Setup; onRound: (r: RoundRef) => void 
     <div>
       <div className="panel">
         <h4>Setup</h4>
-        <p className="statement">{s.players[0]?.name} ({title(s.agent)}) · {s.ability_name}: {r.k} of {r.n} {s.rate_agent ? `rounds on ${title(s.agent)}` : 'rounds'}.</p>
+        <p className="statement">{s.players[0]?.name} ({title(s.agent)}) · {s.ability_name}: {r.k} of {r.n} {s.rate_label_short}.</p>
       </div>
       <div className="panel">
         <h4>Numbers</h4>

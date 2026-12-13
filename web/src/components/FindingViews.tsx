@@ -26,7 +26,7 @@ export function FindingCard({ f, active, pinned, onSelect, onPin }: {
             name, and the Finding panel prints it in full beside the selected card. */}
         <p className="stmt">{f.statement}</p>
         <span className="meta-row">
-          <RateBar r={f.rate} baseline={f.baseline} label={f.title} counts={f.rate_label} circles={circles} variant="card" />
+          <RateBar r={f.rate} baseline={f.baseline} label={f.title} counts={f.rate_label} short={f.rate_label_short} circles={circles} variant="card" />
         </span>
         <span className="foot-row"><Lift lift={f.lift} baseline={f.baseline} area={f.area_baseline} areaLift={f.area_lift} radius={circles?.radius} /></span>
       </button>

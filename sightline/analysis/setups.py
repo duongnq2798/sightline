@@ -41,6 +41,12 @@ DEFAULT_EPS_CM = 260.0
 # to take in other teams doing the same job a few steps away, near enough to stay one area of the map. A setup is
 # called team-specific only when it is rare among other teams in both circles.
 AREA_RADIUS_CM = 800.0
+
+
+def count_label_short(agent: str | None, per_agent: bool) -> str:
+    """What a setup rate's n counts, as the compact card and the Utility list print it (SELF_REVIEW issue 46): the
+    side tag shows the side and the title names the setup, so only the rounds remain: "rounds on Vyse" or "rounds"."""
+    return f"rounds on {agent.title()}" if per_agent and agent else "rounds"
 MAX_EVIDENCE = 60
 
 
@@ -259,6 +265,7 @@ def detect_setups(scope: Scope, classes: tuple[str, ...] = cat.DEVICE_CLASSES, m
                     "rounds_in_circle": len(rkeys),
                     "rate_side": stats.with_games(stats.rate(len(rkeys), len(side_rounds)).as_dict(), rkeys, side_rounds),
                     "rate_agent": stats.with_games(stats.rate(len(rkeys & pool), len(pool)).as_dict(), rkeys & pool, pool) if pool else None,
+                    "rate_label_short": count_label_short(agent, bool(pool)),
                     "games_with": len(games_with),
                     "games_total": len({k[0] for k in side_rounds}),
                     "per_game": per_game,
