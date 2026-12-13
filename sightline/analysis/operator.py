@@ -139,14 +139,15 @@ def _op_rounds(sd: ScopeData) -> dict[tuple[str, int], dict]:
 
 @functools.lru_cache(maxsize=64)
 def league_team_medians(map_name: str, side: str) -> dict[str, tuple[float, int]]:
-    """team id -> (median forwardness, positions) of its Operator holders on this map and side, over valid,
-    full-rate games, using the same sources and holding rules as the scouted team's own positions."""
+    """team id -> (median forwardness, positions) of its Operator holders on this map and side, over every valid
+    game, using the same sources and holding rules as the scouted team's own positions. Low-rate games are
+    included: their positions come from the GRID events' own player state, not the 1 Hz ability supplement."""
     q = ",".join("?" * len(SAMPLE_SOURCES))
     rs = store.rows(f"""
         SELECT rp.team_id, rp.weapon, rp.op_pickup_t, rp.death_t, s.t, s.x, s.y, s.src
         FROM round_players rp JOIN games g ON g.game_id = rp.game_id
         JOIN samples s ON s.game_id = rp.game_id AND s.round_no = rp.round_no AND s.player_id = rp.player_id
-        WHERE rp.map = ? AND rp.side = ? AND g.valid = 1 AND g.low_rate = 0
+        WHERE rp.map = ? AND rp.side = ? AND g.valid = 1
           AND (rp.weapon = ? OR rp.op_pickup_t IS NOT NULL) AND s.t >= 0 AND s.src IN ({q})""",
                     (map_name, side, OP, *SAMPLE_SOURCES))
     vals: dict[str, list[float]] = defaultdict(list)

@@ -45,6 +45,16 @@ def _pct(p: float | None) -> str:
     return f"{_half_up(p * 100)}%"
 
 
+def _pct_apart(lo: float, *refs: float) -> tuple[str, ...]:
+    """``lo`` and the references it is compared with, printed so a strictly larger ``lo`` never reads as equal:
+    whole percent when they differ there, else one decimal (more if still needed), for all of them."""
+    for d in (0, 1, 2, 3):
+        out = tuple(_pct(v) if d == 0 else f"{math.floor(v * 100 * 10 ** d + 0.5) / 10 ** d:.{d}f}%" for v in (lo, *refs))
+        if out[0] not in out[1:]:
+            return out
+    return out
+
+
 def _clock(t: float | None) -> str:
     """Round time phrase. t < 0 is the buy phase; barriers drop at t = 0."""
     if t is None:
@@ -366,8 +376,9 @@ def attack_site_findings(by_economy: dict, self_scout: bool, site_names: dict[st
             nm = (site_names or {}).get(site, site)
             lg = b["league"][site]
             t = b["plant_timing"].get(site)
+            lo_s, chance_s, league_s = _pct_apart(r["lo"], b["chance"], lg["p"])
             stmt = (f"{_pct(r['p'])} of their {label} plants are on {nm} ({r['k']}/{r['n']}{_games(r)}), where chance is "
-                    f"{_pct(b['chance'])} and the league plants {nm} in {_pct(lg['p'])} of {label} plants ({lg['k']}/{lg['n']})")
+                    f"{chance_s} and the league plants {nm} in {league_s} of {label} plants ({lg['k']}/{lg['n']})")
             if t:
                 stmt += f". Median {label} plant on {nm} {_clock(t['median'])} ({t['n']} plants)"
             stmt += f". Site-choice predictability {b['predictability']:.2f} (0 = spread evenly, 1 = always the same site)."
@@ -375,7 +386,7 @@ def attack_site_findings(by_economy: dict, self_scout: bool, site_names: dict[st
                 "id": f"attack:{econ}:{site}", "kind": "attack_site", "class": "site", "side": "attacker",
                 "title": f"{label.capitalize()} attacks lean to {nm}",
                 "statement": stmt,
-                "context": (f"Called a lean because the 95% lower bound ({_pct(r['lo'])}) is above both chance and the league share. "
+                "context": (f"Called a lean because the 95% lower bound ({lo_s}) is above both chance and the league share. "
                             f"{b['no_plant']} of {b['rounds']} {label} rounds had no plant and are not counted."),
                 "counter": None if self_scout else f"On their {label} rounds, shade defensive resources toward {nm} and keep a fast rotate available.",
                 "self_scout_note": f"Your {label} site choice is {_pct(r['p'])} {nm}; an opponent can stack it." if self_scout else None,

@@ -102,10 +102,12 @@ def summarise(rounds: list[dict], site_ids: list[str], site_of: Callable[[dict],
 
 @functools.lru_cache(maxsize=64)
 def _league_rounds(map_name: str) -> tuple[dict, ...]:
-    """Every attack round on the map in valid, full-rate games (the default scope), with the attacking team."""
+    """Every attack round on the map in valid games, with the attacking team: the same games the scouted team's
+    own rounds and the setup baselines are counted from. Low-rate games are included: ``low_rate`` describes the
+    1 Hz ability supplement, and plant positions come from the GRID plant event itself."""
     return tuple(store.rows("""
         SELECT r.att_team, r.round_no, r.att_loadout, r.plant_x, r.plant_y FROM rounds r JOIN games g ON g.game_id = r.game_id
-        WHERE g.map = ? AND g.valid = 1 AND g.low_rate = 0""", (map_name,)))
+        WHERE g.map = ? AND g.valid = 1""", (map_name,)))
 
 
 def league_shares(rounds: Iterable[dict], team_id: str, site_ids: list[str],
