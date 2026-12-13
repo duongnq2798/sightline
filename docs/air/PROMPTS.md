@@ -1251,3 +1251,65 @@ Read AGENTS.md again, then fix issue 45 in one commit. Same rules:
 Update DEVPOST.md, HANDOFF.md and the README only where a stated fact changes (for example the Vitest count), with
 the numbers you measured. Say anything you could not verify. Do not push.
 ```
+
+## Issue 46: the twenty-second prompt, sent 2026-12-13
+
+```
+Your commit 10c95f0 (issue 45) was reviewed outside the IDE: 306 pytest tests and 99 Vitest tests pass, the build
+and sightline check pass. Claude Code measured the compact cards in a browser with emulated viewports: 3 cards
+fully visible at 1280x800 on Cloud9 Lotus and NRG Haven; at 1440x900, 4 for NRG on every map with 4 or more
+findings, but 3 for Cloud9 on Lotus, Haven and Icebox. At 768 and 375 px nothing overflows. The issue 44 rule still
+holds on every NRG map. Your record said 4 cards at 1440x900 for both teams; that did not reproduce, so the review
+noted it in issue 45's row and DEVPOST.md now says "three or four".
+
+This prompt is issue 46, found in that review. Read issue 46's row in docs/judging/SELF_REVIEW.md first.
+
+Part 1, the card's ledger line wraps. The line under the bar is k/n, the full rate_label and the interval:
+"50/79 attack rounds on Vyse with this setup · 95% CI 49%–75%". Measured in the browser: the ledger font (JetBrains
+Mono, 11 px) advances 6.6 px per character; the line's box is 409.6 px wide at 1280x800 and 416 px at 1440x900, so
+62 and 63 characters fit. Longer lines wrap at a word and the card grows from 134 to 148 px; on Cloud9 Lotus 5 of
+the 11 cards wrap, which is why only 3 fit at 1440x900. On the 83 review team-maps (417 findings), the line built
+from k/n, the rate_label and the interval is 60 characters or more on 402 findings; by kind the longest are 65
+(utility setups), 62 (Operator usage), 79 (opening duels), 83 (Operator position) and 85 (Operator forwardness).
+The rate_label patterns, by count: "attack/defense rounds on <agent> with this setup" (313), "defense/attack rounds with
+an Operator bought" (72), "<side> rounds with their opening duel at/on <place>" (23), "full-buy plants on <site>"
+(3), "<side> Operator rounds fighting at <place> before 0:20" (2), "<side> Operator rounds further forward than the
+league median" (2).
+Fix it:
+- Give every finding a short count label for the card, defined once per kind in the analysis (for example a
+  rate_label_short field next to rate_label) rather than cut down by string matching in the frontend. The card
+  repeats neither the side (the side tag shows it) nor the setup or place (the title names it), so for example
+  "rounds on Vyse", "rounds with an Operator bought", "rounds with their opening duel here". It must still say what
+  n counts. The full rate_label stays where it is now: the rate bar's aria-label, the evidence panel and the match
+  sheet.
+- The rule to hold: k/n, the short label and the interval fit on one line at the 1280x800 card (62 characters) for
+  every finding, including the worst case of a 3-digit k and n and an interval printed with decimals at both ends
+  (for example "999/999 … · 95% CI 99.7%–99.9%"). Test it for every kind with the longest agent, place and site
+  names the catalog can produce, not only today's findings.
+- The Utility view's setup list already prints "23/34 rounds"; keep it consistent with whatever the cards print.
+
+Part 2, Operator usage titles repeat the big rate. Their title is "Operator on defense: 32% of rounds", and the
+compact card now prints "32%" again beside it in large type. 72 of the 417 findings are Operator usage findings.
+Give them a title without the rate (for example "Operator on defense"), so the number appears once on the card. No
+other kind's title carries a rate (checked on the 83 team-maps); confirm that in the code and say so. Match-sheet
+pins are keyed by id, so a title change does not break them; check that a pinned Operator usage finding refreshes to
+the new title.
+
+Both parts change API output, so bump ANALYSIS_VERSION once. Tests (pytest and Vitest, synthetic only): the short
+label for every kind, the one-line rule above, the new Operator usage title, and a compact card render that prints
+the short label while the aria-label keeps the full one. Keep compactCard.test.tsx and leagueCircles.test.tsx
+passing. Claude Code will measure the cards again in a browser at 1440x900, 1280x800, 768 and 375 px; say which goals
+you could not measure yourself, and do not write a browser measurement into the docs that you did not take.
+
+Read AGENTS.md again, then fix issue 46 in one commit. Same rules:
+- Before the commit run python -m pytest, cd web && npm test, cd web && npm run build, and python -m sightline
+  check. All must pass.
+- Stage only the files you changed, by name. Never git add -A. Never stage .cache/, .venv/, web/dist/,
+  web/node_modules/, *.sqlite, *.zst, *.jsonl, .claude/, .impeccable/, .idea/httpRequests/, social/.
+- One-line subject, short body, then "Made with Claude Agent in JetBrains Air (PyCharm)." before trailers.
+- Tests use synthetic inputs only. Never claim a tool ran when it did not.
+- Mark issue 46 in SELF_REVIEW.md as fixed, with the date and what changed.
+
+Update DEVPOST.md, HANDOFF.md and the README only where a stated fact changes, with the numbers you measured. Say
+anything you could not verify. Do not push.
+```
