@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { readPins, type Pin } from './pins'
 
 export interface Async<T> { data: T | null; error: unknown; loading: boolean; reload: () => void }
 
@@ -24,4 +25,26 @@ export function useLocalStorage<T>(key: string, initial: T): [T, (v: T) => void]
   })
   const set = useCallback((nv: T) => { setV(nv); try { localStorage.setItem(key, JSON.stringify(nv)) } catch { /* private mode */ } }, [key])
   return [v, set]
+}
+
+/** The match-sheet pins (localStorage ``sl.pins``), read defensively with ``pins.readPins``: old-shape pins are
+ * migrated, entries that fail the shape check are dropped and counted (``dropped``) and the cleaned list is written
+ * back. ``setPins`` takes an updater, so refreshes that finish together do not overwrite each other. */
+export function useStoredPins(): { pins: Pin[]; setPins: (fn: (prev: Pin[]) => Pin[]) => void; dropped: number } {
+  const [init] = useState(() => {
+    let raw: unknown = null
+    try { const s = localStorage.getItem('sl.pins'); raw = s ? JSON.parse(s) : null } catch { raw = 'unreadable' }
+    const r = readPins(raw)
+    try { if (raw !== null) localStorage.setItem('sl.pins', JSON.stringify(r.pins)) } catch { /* private mode */ }
+    return r
+  })
+  const [pins, setV] = useState<Pin[]>(init.pins)
+  const setPins = useCallback((fn: (prev: Pin[]) => Pin[]) => {
+    setV((prev) => {
+      const next = fn(prev)
+      try { localStorage.setItem('sl.pins', JSON.stringify(next)) } catch { /* private mode */ }
+      return next
+    })
+  }, [])
+  return { pins, setPins, dropped: init.dropped }
 }

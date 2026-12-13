@@ -56,6 +56,7 @@ def test_meta_counts_valid_games_per_map_and_lists_the_teams(client):
     assert "totals" not in m
     assert m["date_range"] == {"first": "2025-01-01T00:00:00Z", "last": "2025-01-04T00:00:00Z"}  # valid games only
     assert m["build"]["source"] == "starter" and "placeable" in m["utility_classes"]
+    assert m["analysis_version"] == cache.ANALYSIS_VERSION  # issue 42: pins record it to know when to refresh
 
 
 def test_team_overview_counts_games_and_wins_per_map(client):

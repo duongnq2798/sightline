@@ -2,9 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { api, type Finding, type LastN, type Meta, type RoundRef, type Team } from './api'
 import { ErrorBox, Skeleton, Wordmark } from './components/bits'
 import { RoundReplay } from './components/RoundReplay'
-import { useAsync, useLocalStorage } from './hooks'
+import { useAsync, useLocalStorage, useStoredPins } from './hooks'
+import { isPinned, mergeRefreshed, scopeKey, staleScopes, togglePin as toggle, unpin, type Analysis, type PinScope } from './pins'
 import { Attack } from './views/Attack'
-import { MatchSheet, type PinnedItem } from './views/MatchSheet'
+import { MatchSheet } from './views/MatchSheet'
 import { Operator } from './views/Operator'
 import { Tendencies } from './views/Tendencies'
 import { Utility } from './views/Utility'
@@ -38,7 +39,7 @@ function Shell({ meta }: { meta: Meta }) {
   const teamMaps = overview.data?.maps ?? []
   const map = (mapPref[team.team_id] && teamMaps.some((m) => m.map === mapPref[team.team_id])) ? mapPref[team.team_id] : teamMaps[0]?.map ?? null
   const [tab, setTab] = useLocalStorage<Tab>('sl.tab', 'tendencies')
-  const [pins, setPins] = useLocalStorage<PinnedItem[]>('sl.pins', [])
+  const { pins, setPins, dropped } = useStoredPins()
   const [replay, setReplay] = useState<{ r: RoundRef; player?: string | null } | null>(null)
   const [limits, setLimits] = useState(false)
   const [lastN, setLastN] = useLocalStorage<LastN>('sl.lastn', null)
@@ -49,10 +50,27 @@ function Shell({ meta }: { meta: Meta }) {
   const scope = useAsync(() => (map ? api.scope(team.team_id, map, lastN) : new Promise<never>(() => {})), [team.team_id, map, lastN])
   const sc = scope.data
 
+  // Pins are keyed by team, map, self-scout and Games scope with the finding id (finding ids repeat across team-maps).
+  const analysis: Analysis = useMemo(() => ({ version: meta.analysis_version ?? null, builtAt: meta.build.built_at ?? null }), [meta])
+  const pinScope: PinScope | null = map ? { team: team.team_id, map, selfScout, lastN } : null
   const togglePin = (f: Finding) => {
-    if (pins.some((p) => p.finding.id === f.id)) setPins(pins.filter((p) => p.finding.id !== f.id))
-    else if (map) setPins([...pins, { finding: f, team: team.team_id, teamName: team.name, map, selfScout, pinnedAt: new Date().toISOString() }])
+    if (pinScope) setPins((ps) => toggle(ps, pinScope, team.name, f, analysis, new Date().toISOString()))
   }
+  // When the sheet opens, re-fetch each scope with a pin copied under another analysis and replace the copies.
+  const [failedScopes, setFailedScopes] = useState<string[]>([])
+  const inflight = useRef(new Set<string>())
+  useEffect(() => {
+    if (tab !== 'sheet') return
+    for (const s of staleScopes(pins, analysis)) {
+      const k = scopeKey(s)
+      if (inflight.current.has(k) || failedScopes.includes(k)) continue
+      inflight.current.add(k)
+      api.findings(s.team, s.map, s.selfScout, s.lastN)
+        .then((r) => setPins((ps) => mergeRefreshed(ps, s, r.findings, analysis)))
+        .catch(() => setFailedScopes((f) => (f.includes(k) ? f : [...f, k])))
+        .finally(() => inflight.current.delete(k))
+    }
+  }, [tab, pins, analysis, failedScopes, setPins])
   const a = meta.analysed
 
   return (
@@ -119,14 +137,14 @@ function Shell({ meta }: { meta: Meta }) {
           <div className="empty">This team has no valid games in the data.</div>
         ) : map && (
           <>
-            {tab === 'tendencies' && <Tendencies findings={findings} geom={geom} pinned={pins.map((p) => p.finding.id)} togglePin={togglePin}
+            {tab === 'tendencies' && <Tendencies findings={findings} geom={geom} isPinned={(f) => !!pinScope && isPinned(pins, pinScope, f)} togglePin={togglePin}
               onRound={(r, player) => setReplay({ r, player })} selfScout={selfScout} teamName={team.name} mapName={map} />}
             {tab === 'utility' && <Utility team={team.team_id} map={map} lastN={lastN} geom={geom} onRound={(r, player) => setReplay({ r, player })} />}
             {tab === 'operator' && <Operator team={team.team_id} map={map} lastN={lastN} geom={geom} onRound={(r, player) => setReplay({ r, player })} />}
             {tab === 'attack' && <Attack team={team.team_id} map={map} lastN={lastN} geom={geom} onRound={(r) => setReplay({ r })} />}
           </>
         )}
-        {tab === 'sheet' && <MatchSheet items={pins} unpin={(id) => setPins(pins.filter((p) => p.finding.id !== id))} clear={() => setPins([])} built={meta.build.built_at} source={meta.build.source} />}
+        {tab === 'sheet' && <MatchSheet items={pins} unpin={(key) => setPins((ps) => unpin(ps, key))} clear={() => setPins(() => [])} analysis={analysis} source={meta.build.source} dropped={dropped} failedScopes={failedScopes} />}
       </main>
 
       <footer className="footer">

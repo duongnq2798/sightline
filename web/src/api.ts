@@ -19,6 +19,8 @@ export interface Team {
 
 export interface Meta {
   build: { built_at: string; series: number; source: 'starter' | 'own' }
+  /** ANALYSIS_VERSION of the running analysis code; pins record it to know when their copy is stale. */
+  analysis_version: number
   /** The team being self-scouted (Cloud9 by default; set with SIGHTLINE_HOME_TEAMS). */
   home: { label: string }
   maps: { map: string; games: number }[]

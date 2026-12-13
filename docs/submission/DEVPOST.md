@@ -29,7 +29,7 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
 - **Attack.** Plant-site share for each economy (pistol, eco, half buy, full buy). A site lean is called only when its lower bound, Bonferroni-corrected for every economy-site cell tested for that team and map, beats both chance and the league's share in that economy.
 - **Opening duels.** Where a team's first duel of the round happens, by callout area, shown only as a rare spot: an area well above other teams' rate after a Bonferroni correction over every area tested (Cloud9's Lotus defense at A Top: 11 of 134 rounds against 2.4% of other teams', won 6 of the 11). It is labelled a minority of rounds, not a habit.
 - **Round replay.** Every finding lists its rounds, and any round replays from the recorded casts, kills, plants and positions.
-- **Match sheet.** Pinned findings become one printable page for the players.
+- **Match sheet.** Pinned findings become one printable page for the players. Each pin is kept for its team, map and Games scope, and is refreshed when the analysis changes, so the sheet never prints numbers the current analysis no longer gives.
 - **Self-scout.** Pick Cloud9 and the same findings are phrased as tells an opponent could read (or, for a habit most teams share, as one that gives an opponent little to read), each with a note naming a counted alternative, where other teams most often use the same ability for the same job, or saying plainly that none clears the bar.
 - **Recency.** All games, the last 10 or the last 20, in every view. The top line states the games and dates in scope.
 
@@ -59,7 +59,7 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
 - **App (React + TypeScript, Vite).** The floor plans are drawn from position data rather than Riot artwork. Each repeated setup is drawn as its cast spot and aim ray, the "sightline" the product is named after.
 - **Tests.**
   - 293 pytest tests on synthetic feeds and synthetic stores; 93% line coverage of `sightline/`, 87–100% of each analysis module and 97% of the API.
-  - 59 Vitest tests on the frontend: the helpers that format every printed number, the rate bar's fraction, counts label and interval, the per-game row, the evidence panel's interval note, and the map legend for each kind of layer.
+  - 77 Vitest tests on the frontend: the helpers that format every printed number, the rate bar's fraction, counts label and interval, the per-game row, the evidence panel's interval note, the map legend for each kind of layer, the match-sheet pin rules (keys, refresh, stored-pin checks) and render tests of the match sheet.
   - Invariant checks on the real store: one row per player per round, ten players per round, and others.
   - A check that fails if any licensed data file is tracked by Git.
 
@@ -70,7 +70,7 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
   - Shared run configurations for serve, tests, check and cache warm-up, committed in `.idea/runConfigurations/`.
   - The test runner with coverage, which first measured how thin the analysis tests were: 10–22% on the analysis modules.
 - **Claude Agent in JetBrains Air (inside PyCharm)**
-  - It fixed thirty-two issues from the project's skeptical self-reviews, each as its own commit made from Air:
+  - It fixed thirty-three issues from the project's skeptical self-reviews, each as its own commit made from Air:
     - thrown-trap utility classed as placed devices;
     - site leans tested against zero instead of chance and the league;
     - an early-Operator finding with a hidden denominator;
@@ -98,7 +98,8 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
     - a top line that counted games the feed had rolled back;
     - an opening-duel analysis that borrowed the utility bar and could never fire, rebuilt to judge spots against the league with a correction for the many areas tested;
     - a map legend that described casts and aim for layers that draw neither;
-    - intervals that treated the rounds of one game as independent, and a site-lean test with no correction for the many sites and buys tested.
+    - intervals that treated the rounds of one game as independent, and a site-lean test with no correction for the many sites and buys tested;
+    - match-sheet pins that mixed up findings with the same id on different maps, kept printing numbers from an older analysis, and could blank the app when a stored pin was damaged.
   - The prompts are in the repository word for word (`docs/air/PROMPTS.md`), and the session log with screenshots is in `docs/JETBRAINS.md`.
   - Every Air commit was then reviewed outside the IDE against the real store.
 

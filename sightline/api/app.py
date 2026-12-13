@@ -15,7 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from sightline import __version__, config
 from sightline.analysis import attack, findings, maps, operator, setups, store
 from sightline.analysis.scope import Scope, team_games
-from sightline.api.cache import cached
+from sightline.api.cache import ANALYSIS_VERSION, cached
 from sightline.catalog import abilities as cat
 
 # Validation lives in Annotated so the defaults stay plain values: `sightline warm` calls these functions directly.
@@ -79,7 +79,9 @@ def meta():
             "built_totals": {t: store.scalar(f"SELECT COUNT(*) FROM {t}") for t in ("games", "rounds", "casts", "kills")},
             "utility_classes": cat.UTILITY_CLASSES,
         }
-    return cached("meta", {"home": sorted(config.HOME_TEAMS.items())}, compute)
+    # The analysis version is added outside the cached payload: it is the running code's, so it is never read back
+    # from a cache file (whose key already carries the version) and adding it needed no recompute of any result.
+    return {**cached("meta", {"home": sorted(config.HOME_TEAMS.items())}, compute), "analysis_version": ANALYSIS_VERSION}
 
 
 @app.get("/api/teams/{team_id}")

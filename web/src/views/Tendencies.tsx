@@ -5,9 +5,9 @@ import { EvidencePanel, FindingCard, FindingLayer, MapLegend } from '../componen
 import { MapView } from '../components/MapView'
 import type { Async } from '../hooks'
 
-export function Tendencies({ findings, geom, pinned, togglePin, onRound, selfScout, teamName, mapName }: {
+export function Tendencies({ findings, geom, isPinned, togglePin, onRound, selfScout, teamName, mapName }: {
   findings: Async<{ findings: Finding[] }>; geom: Async<MapGeom>
-  pinned: string[]; togglePin: (f: Finding) => void; onRound: (r: RoundRef, player?: string | null) => void
+  isPinned: (f: Finding) => boolean; togglePin: (f: Finding) => void; onRound: (r: RoundRef, player?: string | null) => void
   selfScout: boolean; teamName: string; mapName: string
 }) {
   const [side, setSide] = useState<Side | 'all'>('all')
@@ -51,7 +51,7 @@ export function Tendencies({ findings, geom, pinned, togglePin, onRound, selfSco
             </Empty>
           )}
           {list.map((f) => (
-            <FindingCard key={f.id} f={f} active={sel?.id === f.id} pinned={pinned.includes(f.id)} onSelect={() => setSelId(f.id)} onPin={() => togglePin(f)} />
+            <FindingCard key={f.id} f={f} active={sel?.id === f.id} pinned={isPinned(f)} onSelect={() => setSelId(f.id)} onPin={() => togglePin(f)} />
           ))}
         </div>
       </section>
