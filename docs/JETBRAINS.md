@@ -1,6 +1,6 @@
 # JetBrains usage
 
-**Status (2026-12-12): PyCharm and JetBrains Air in use.** Self-review issues 3, 4, 5, 7, 8, 9, 10, 14, 15, 16, 17, 18, 19, 20, 23, 24, 25, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42 and 43, and the place wording, were fixed by the Claude Agent inside Air and committed from there (40 commits, including an HTTP Client request file). Before 2026-12-12 nothing in this repository was produced in a JetBrains tool. The shared run configurations in `.idea/runConfigurations/` and `AGENTS.md` were written outside the IDE, to prepare the project for it. This file records what actually happened, with evidence, and never claims usage that did not happen.
+**Status (2026-12-12): PyCharm and JetBrains Air in use.** Self-review issues 3, 4, 5, 7, 8, 9, 10, 14, 15, 16, 17, 18, 19, 20, 23, 24, 25, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43 and 44, and the place wording, were fixed by the Claude Agent inside Air and committed from there (41 commits, including an HTTP Client request file). Before 2026-12-12 nothing in this repository was produced in a JetBrains tool. The shared run configurations in `.idea/runConfigurations/` and `AGENTS.md` were written outside the IDE, to prepare the project for it. This file records what actually happened, with evidence, and never claims usage that did not happen.
 
 ## Log
 
@@ -249,6 +249,16 @@
   - On the restarted server: `findings`, `scope`, `setups`, `operator` and `attack` return 404 with "Unknown team: …" or "Unknown map: …"; NRG on Breeze, a map it never played, still gets an empty 200. `/api/meta` reports analysis version 38.
   - In a browser: the source note reads as specified; the Operator view's bars print the CI on a second line ("Full buy 2% · 2/87, 95% CI 0.6%–8%" for Cloud9 Lotus); the Attack table prints "48% (42/88)" with "95% CI 38%–58%" under it. Ability samples, used by the Operator view, take the GRID event's own position, so the note's "Operator positions come from the events themselves" holds. The owner's local storage was saved first and restored afterwards.
   - Found: a setup card's lift chip can name a different circle from the rate bar beside it. Cloud9's Shear card prints "league 4%" on the bar (the 3.2 m circle) and "Team-specific · 3.4× league" on the chip (the 8 m circle), where 63% over 4% reads as about 15×. The same holds on 137 of the 315 setup cards on the 83 team-maps, every card whose smaller lift is the area's, including "between" cards such as Cloud9's Toxic Screen at A Lobby ("league 47%", "1.0× league"). Opened as issue 44.
+
+### 2026-12-13: nineteenth Air session (issue 44)
+
+- **Prompt.** The twentieth prompt in [air/PROMPTS.md](air/PROMPTS.md), from Claude Code's review of issue 43: a setup card's lift chip could use the 8 m area circle while its rate bar printed only the team-circle league, so Cloud9's Lotus Shear card read "league 4%" beside "3.4× league" (137 of 315 cards on the 83 review team-maps). It asked for every league number on a two-circle card to name its circle, with the chip's multiple dividing out of numbers the card prints.
+- **What it did.** `0d6e6f3`, frontend only: on a setup card whose area circle is wider than its own, the rate bar prints both league rates with their radii ("league 4% within 3.2 m, 19% within 8 m"), draws a second, fainter tick for the area rate and says the same in its aria-label; the chip names the circle of its multiple ("Team-specific · 3.4× league within 8 m"); an own circle that would round to "8 m" prints "7.9 m". Cards with one circle and non-setup findings read as before. New `web/src/components/leagueCircles.test.tsx`, with a rule check run over a table of synthetic setups. `ANALYSIS_VERSION` stays 38.
+- **Review outside the IDE**, by Claude Code:
+  - 306 pytest tests and 93 Vitest tests passed (86 before); `npm run build` and `sightline check` passed.
+  - In a browser, every Tendencies card of Cloud9 and NRG on every map they played was read from the page and checked against the rule, allowing for the rounding of each printed number: 75 cards, 55 with a multiple on the chip, 45 of them naming a circle, none broken. Cloud9's Shear card reads "63% · 50/79 … league 4% within 3.2 m, 19% within 8 m" and "Team-specific · 3.4× league within 8 m". The owner's local storage was saved first and restored afterwards.
+  - On the 83 review team-maps, 5 setups have an own circle between 7.5 m and 8 m; their league sentences print the own radius to one decimal (7.5 m to 7.9 m), as the card does.
+  - Nit, not opened as an issue: the two ticks differ only in opacity, so the bar alone does not say which is which; the text beside it and each tick's tooltip do.
 
 ## Setup
 
