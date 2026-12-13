@@ -5,12 +5,14 @@
 from __future__ import annotations
 
 from collections import Counter, defaultdict
+from datetime import date
 from pathlib import Path
 from typing import Annotated
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import AfterValidator
 
 from sightline import __version__, config
 from sightline.analysis import attack, findings, maps, operator, setups, store
@@ -20,6 +22,18 @@ from sightline.catalog import abilities as cat
 
 # Validation lives in Annotated so the defaults stay plain values: `sightline warm` calls these functions directly.
 LastN = Annotated[int | None, Query(ge=1, le=200)]
+
+
+def _calendar_date(v: str | None) -> str | None:
+    """A real calendar day, YYYY-MM-DD (the scope compares it with game start times as text), or 422."""
+    if v is not None:
+        date.fromisoformat(v)  # ValueError for 2025-02-30 → 422
+    return v
+
+
+# Every route that takes a since uses this (SELF_REVIEW issue 49): a malformed date is 422, never an empty result
+# that reads as "nothing clears the bar". No route takes an until.
+Since = Annotated[str | None, Query(pattern=r"^\d{4}-\d{2}-\d{2}$"), AfterValidator(_calendar_date)]
 
 app = FastAPI(title="Sightline API", version=__version__)
 
@@ -159,7 +173,7 @@ def _scope(team: str, map_name: str, side: str | None, since: str | None, last_n
 
 
 @app.get("/api/findings")
-def get_findings(team: str, map: str, since: str | None = None, self_scout: bool = False,
+def get_findings(team: str, map: str, since: Since = None, self_scout: bool = False,
                  last_n: LastN = None):
     _need_store()
     _need_team_map(team, map)
@@ -168,7 +182,7 @@ def get_findings(team: str, map: str, since: str | None = None, self_scout: bool
 
 
 @app.get("/api/scope")
-def get_scope(team: str, map: str, since: str | None = None, last_n: LastN = None):
+def get_scope(team: str, map: str, since: Since = None, last_n: LastN = None):
     """The games a scoped analysis uses: count and date range, for the header's top line."""
     _need_store()
     _need_team_map(team, map)
@@ -184,8 +198,8 @@ def get_scope(team: str, map: str, since: str | None = None, last_n: LastN = Non
 
 
 @app.get("/api/setups")
-def get_setups(team: str, map: str, side: str | None = None, classes: str = ",".join(cat.DEVICE_CLASSES), since: str | None = None,
-               last_n: int | None = None, exclude_low_rate: bool = False, min_rounds: Annotated[int, Query(ge=2, le=20)] = 3):
+def get_setups(team: str, map: str, side: str | None = None, classes: str = ",".join(cat.DEVICE_CLASSES), since: Since = None,
+               last_n: LastN = None, exclude_low_rate: bool = False, min_rounds: Annotated[int, Query(ge=2, le=20)] = 3):
     _need_store()
     _need_team_map(team, map)
     cls = tuple(sorted(c for c in classes.split(",") if c in cat.UTILITY_CLASSES))
@@ -197,7 +211,7 @@ def get_setups(team: str, map: str, side: str | None = None, classes: str = ",".
 
 
 @app.get("/api/operator")
-def get_operator(team: str, map: str, side: str | None = None, since: str | None = None, last_n: int | None = None,
+def get_operator(team: str, map: str, side: str | None = None, since: Since = None, last_n: LastN = None,
                  exclude_low_rate: bool = False):
     _need_store()
     _need_team_map(team, map)
@@ -206,7 +220,7 @@ def get_operator(team: str, map: str, side: str | None = None, since: str | None
 
 
 @app.get("/api/attack")
-def get_attack(team: str, map: str, since: str | None = None, last_n: int | None = None):
+def get_attack(team: str, map: str, since: Since = None, last_n: LastN = None):
     _need_store()
     _need_team_map(team, map)
     sc = _scope(team, map, None, since, last_n, False)

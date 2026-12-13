@@ -58,7 +58,7 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
 - **API (FastAPI)** with a versioned result cache, so a changed method never serves a stale answer.
 - **App (React + TypeScript, Vite).** The floor plans are drawn from position data rather than Riot artwork. Each repeated setup is drawn as its cast spot and aim ray, the "sightline" the product is named after.
 - **Tests.**
-  - 329 pytest tests on synthetic feeds and synthetic stores; 94% line coverage of `sightline/`, 87–100% of each analysis module and 98% of the API.
+  - 380 pytest tests on synthetic feeds and synthetic stores; 94% line coverage of `sightline/`, 87–100% of each analysis module and 98% of the API.
   - 113 Vitest tests on the frontend: the helpers that format every printed number, the rate bar's fraction, counts label and interval, the per-game row, the evidence panel's interval note, the map legend for each kind of layer, the league label and rows for both circles, a check that every setup card's lift multiple divides out of the rates the card prints, render tests that a compact card keeps every required number and its full statement, a check that every kind's card line (k/n, short count label, interval) fits on one line in the worst case, the match-sheet pin rules (keys, refresh, stored-pin checks) and render tests of the match sheet.
   - Invariant checks on the real store: one row per player per round, ten players per round, and others.
   - A check that fails if any licensed data file is tracked by Git.
@@ -70,7 +70,7 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
   - Shared run configurations for serve, tests, check and cache warm-up, committed in `.idea/runConfigurations/`.
   - The test runner with coverage, which first measured how thin the analysis tests were: 10–22% on the analysis modules.
 - **Claude Agent in JetBrains Air (inside PyCharm)**
-  - It fixed thirty-nine issues from the project's skeptical self-reviews, each as its own commit made from Air:
+  - It fixed forty issues from the project's skeptical self-reviews, each as its own commit made from Air:
     - thrown-trap utility classed as placed devices;
     - site leans tested against zero instead of chance and the league;
     - an early-Operator finding with a hidden denominator;
@@ -105,7 +105,8 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
     - finding cards so tall that the board showed one at a time, now compact enough to show four at 1440x900 and three at 1280x800;
     - card count lines long enough to wrap ("50/79 attack rounds on Vyse with this setup"), now a short label defined once per kind in the analysis ("rounds on Vyse"), and Operator usage titles that printed the rate the card already shows in large type;
     - setup labels that called a 45% league share rare and printed a 1.98 lift as 2.0×, now worded with this team's share and every league share with its count;
-    - a match sheet that put "Vary it:" before self-scout notes saying there is nothing to vary, now led by words chosen from a note kind the analysis sets.
+    - a match sheet that put "Vary it:" before self-scout notes saying there is nothing to vary, now led by words chosen from a note kind the analysis sets;
+    - query checks on some routes only, so a negative game count or a malformed date answered 200 with an empty result; every route now answers 422.
   - The prompts are in the repository word for word (`docs/air/PROMPTS.md`), and the session log with screenshots is in `docs/JETBRAINS.md`.
   - Every Air commit was then reviewed outside the IDE against the real store.
 

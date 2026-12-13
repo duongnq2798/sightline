@@ -68,7 +68,7 @@ If the data repository lives somewhere else, set `STL_DATA_DIR` to its path. `py
 
 For frontend work, run `npm run dev` in `web/` while `python -m sightline serve` runs; Vite proxies `/api` to it.
 
-In PyCharm, [`api.http`](api.http) calls every `/api` route with the HTTP Client (environment `local` in `http-client.env.json`) and checks each response's shape and invariants, such as k ≤ n and lo ≤ p ≤ hi.
+In PyCharm, [`api.http`](api.http) calls every `/api` route with the HTTP Client (environment `local` in `http-client.env.json`) and checks each response's shape and invariants, such as k ≤ n and lo ≤ p ≤ hi, and that a bad `last_n` or `since` is answered 422.
 
 ### With your own GRID data
 

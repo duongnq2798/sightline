@@ -78,3 +78,32 @@ def test_findings_passes_last_n_to_every_analysis(monkeypatch):
     monkeypatch.setattr(attack, "attack_patterns", lambda scope: scopes.append(scope) or {"by_economy": {}})
     findings.findings("T1", MAP, last_n=20)
     assert len(scopes) == 4 and all(s.last_n_games == 20 for s in scopes)
+
+
+# --- issue 49: the same input checks on every route --------------------------------------------------------------
+
+SCOPED = ["/api/findings", "/api/scope", "/api/setups", "/api/operator", "/api/attack"]
+
+
+@pytest.mark.parametrize("path", SCOPED)
+@pytest.mark.parametrize("last_n", ["-3", "0", "201", "ten"])
+def test_every_route_rejects_a_bad_last_n(client, path, last_n):
+    r = client.get(path, params={"team": "T1", "map": MAP, "last_n": last_n})
+    assert r.status_code == 422, (path, last_n, r.status_code)
+
+
+@pytest.mark.parametrize("path", SCOPED)
+@pytest.mark.parametrize("since", ["garbage", "2025-02-30", "2025-1-5", "2025-01-01T00:00:00Z", ""])
+def test_every_route_rejects_a_since_that_is_not_a_date(client, path, since):
+    r = client.get(path, params={"team": "T1", "map": MAP, "since": since})
+    assert r.status_code == 422, (path, since, r.status_code)
+
+
+@pytest.mark.parametrize("path", SCOPED)
+def test_every_route_accepts_a_valid_since_and_last_n(client, path):
+    assert client.get(path, params={"team": "T1", "map": MAP, "since": "2025-01-10", "last_n": 10}).status_code == 200
+
+
+def test_a_since_narrows_the_games(client):
+    r = client.get("/api/scope", params={"team": "T1", "map": MAP, "since": "2025-01-21"}).json()
+    assert (r["games"], r["first"]) == (5, "2025-01-21")

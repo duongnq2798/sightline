@@ -302,3 +302,57 @@ GET {{host}}/api/attack?team=99999&map={{map}}
         client.assert(response.body.detail.indexOf("Unknown team") === 0, "detail");
     });
 %}
+
+### last_n is checked on every route (issue 49): a negative last_n on the Operator route is 422
+GET {{host}}/api/operator?team={{team}}&map={{map}}&last_n=-3
+
+> {%
+    client.test("operator last_n=-3: 422", function () {
+        client.assert(response.status === 422, "status " + response.status);
+    });
+%}
+
+### last_n=0 on the Attack route is 422
+GET {{host}}/api/attack?team={{team}}&map={{map}}&last_n=0
+
+> {%
+    client.test("attack last_n=0: 422", function () {
+        client.assert(response.status === 422, "status " + response.status);
+    });
+%}
+
+### last_n above 200 on the Setups route is 422
+GET {{host}}/api/setups?team={{team}}&map={{map}}&last_n=201
+
+> {%
+    client.test("setups last_n=201: 422", function () {
+        client.assert(response.status === 422, "status " + response.status);
+    });
+%}
+
+### A since that is not a date is 422, not an empty list of findings
+GET {{host}}/api/findings?team={{team}}&map={{map}}&since=garbage
+
+> {%
+    client.test("findings since=garbage: 422", function () {
+        client.assert(response.status === 422, "status " + response.status);
+    });
+%}
+
+### A since that is not a real calendar day is 422
+GET {{host}}/api/scope?team={{team}}&map={{map}}&since=2025-02-30
+
+> {%
+    client.test("scope since=2025-02-30: 422", function () {
+        client.assert(response.status === 422, "status " + response.status);
+    });
+%}
+
+### A valid since is accepted
+GET {{host}}/api/operator?team={{team}}&map={{map}}&since=2025-01-01
+
+> {%
+    client.test("operator since=2025-01-01: 200", function () {
+        client.assert(response.status === 200, "status " + response.status);
+    });
+%}
