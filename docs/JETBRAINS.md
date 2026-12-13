@@ -1,6 +1,6 @@
 # JetBrains usage
 
-**Status (2026-12-12): PyCharm and JetBrains Air in use.** Self-review issues 3, 4, 5, 7, 8, 9, 10, 14, 15, 16, 17, 18, 19, 20, 23, 24, 25, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40 and 41, and the place wording, were fixed by the Claude Agent inside Air and committed from there (37 commits, including an HTTP Client request file). Before 2026-12-12 nothing in this repository was produced in a JetBrains tool. The shared run configurations in `.idea/runConfigurations/` and `AGENTS.md` were written outside the IDE, to prepare the project for it. This file records what actually happened, with evidence, and never claims usage that did not happen.
+**Status (2026-12-12): PyCharm and JetBrains Air in use.** Self-review issues 3, 4, 5, 7, 8, 9, 10, 14, 15, 16, 17, 18, 19, 20, 23, 24, 25, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41 and 42, and the place wording, were fixed by the Claude Agent inside Air and committed from there (38 commits, including an HTTP Client request file). Before 2026-12-12 nothing in this repository was produced in a JetBrains tool. The shared run configurations in `.idea/runConfigurations/` and `AGENTS.md` were written outside the IDE, to prepare the project for it. This file records what actually happened, with evidence, and never claims usage that did not happen.
 
 ## Log
 
@@ -228,6 +228,15 @@
   - The 83 team-maps dumped before and after: 490 findings to 417. Setups 381 to 315: all 64 that the pre-prompt sketch predicted, plus 2 whose game-allowing lower bound lands just under 25% (24.96% and 24.95%). 30 setups drop from high to medium, as predicted. Opening duels 28 to 23; site leans 5 to 3 (4313 Pearl full buy and 53638 Split pistol go; Cloud9's Haven full-buy C lean stays, corrected over its 9 tested cells). 6 Operator usage findings move from medium to low and stay. No other kind changes and no finding was added.
   - NRG Haven Viper wall: 30 of 41, design effect 3.71, 95% CI 44%–90%, now "Often" rather than "Most rounds". Cloud9 Lotus Shear: design effect 1.63, 49%–75%. NRG's Toxic Screen at A Garden, steady across its 4 games: design effect 1.0, unchanged at 78%–96%.
   - In a browser, the NRG Haven card reads "95% CI 44%–90%", and the evidence panel's Rate row adds "the interval allows for rounds of the same game being alike". Cloud9's Haven Attack view says the lean is "corrected for the 9 economy-site cells tested".
+
+### 2026-12-13: seventeenth Air session (issue 42)
+
+- **Prompt.** The eighteenth prompt in [air/PROMPTS.md](air/PROMPTS.md). Claude Code found the faults by reading the views and reproduced them in a browser before writing it: match-sheet pins were keyed by the finding id, which 16 ids share across team-maps (`op:defender:usage` on 58), so pinning NRG Bind's Operator finding removed Ascent's; a pin copied before issue 41 still printed NRG Haven's Viper wall at 95% CI 58%–84%; a malformed stored pin blanked the app.
+- **What it did.** `af3094e`: the pin rules in a pure module, `web/src/pins.ts` (key by team, map, self-scout, Games scope and id; toggle; refresh and merge; a shape check that migrates old pins and drops unreadable ones). Pins record their scope, the analysis version and the data build; `/api/meta` gives `analysis_version`, outside the cached payload, so no `ANALYSIS_VERSION` bump. The sheet re-fetches stale pins when it opens, lists a finding no longer produced without numbers, prints the scope when it is not All, calls the footer date the data build, and wraps each item in an error boundary. First view tests: `pins.test.ts` and `MatchSheet.test.tsx`.
+- **Review outside the IDE**, by Claude Code:
+  - 293 pytest tests and 77 Vitest tests passed (59 before); `npm run build` and `sightline check` passed.
+  - In a browser on the restarted server: NRG Ascent's and Bind's "Operator on defense" pin independently, and Bind's again under Last 10, which the sheet labels "LAST 10 GAMES". Old-shape pins written by hand into local storage: NRG Haven's Viper wall with its pre-issue-41 rate was refreshed and printed "Often … 95% CI 44%–90%" with the note that it was pinned before the scope was recorded; a pin under an id Lotus no longer produces read "No longer a finding in the current analysis (pinned 2026-12-12)" with no numbers; a pin with `layer: null` was dropped and the sheet said "1 stored pin could not be read". The footer reads "data built 2026-12-12 · analysis version 36". The owner's stored pins were saved first and restored afterwards.
+  - Not checked in a browser: the error boundary's fallback, because the shape check drops a malformed pin before it renders; it is covered by a unit test that renders the fallback directly.
 
 ## Setup
 
