@@ -1511,3 +1511,91 @@ Update DEVPOST.md, HANDOFF.md, the README and docs/judging/*.md only where a sta
 the methodology may say Operator usage has no baseline), with numbers you measured on the real store. Say anything
 you could not verify. Do not push.
 ```
+
+## Issues 52 to 57: the twenty-sixth prompt, sent 2026-12-14
+
+```
+Your commits ace0cba and f687437 (issue 50) were reviewed outside the IDE: 391 pytest tests and 122 Vitest tests
+pass, the build and sightline check pass. League Operator shares counted by hand from the store match the API (NRG
+Haven defense 1966/8061, NRG Lotus 1059/6725); on the 83 review team-maps no rate, score or order changed, and of 72
+Operator usage findings 59 read about as often, 10 more often and 3 less often. In the browser the board keeps 4
+cards at 1440x900 and 3 at 1280x800 on eleven Cloud9 and NRG maps with the summary shown. One correction: your docs
+counted 12 Operator usage findings and 17 team-maps for Cloud9 and NRG; the recount (Cloud9 79, Cloud9 GC 3429, NRG 97,
+all 12 maps) gives 11 and 16, and the docs now say so. Issue 50 is closed.
+
+This prompt is issues 52 to 57, from the 2026-12-14 (b) outside re-score. Read their rows in
+docs/judging/SELF_REVIEW.md first. Each was checked by Claude Code on the running API or in the code. The demo video
+will be re-recorded from the app after this, and it shows NRG Ascent's Operator finding and Cloud9 Lotus self-scout,
+so issues 52 and 53 matter most.
+
+Issue 52, the summary contradicts the board, and the Operator forwardness finding has no map layer.
+- /api/findings?team=97&map=ascent: the summary says "Nothing on this map clears its league test: … no Operator rate
+  clearly above or below other teams'", beside the top finding "Their Operator usually plays further forward than 97%
+  of 78 other teams' … (95% interval 28%–51%), against a league median of 25%", which passed a league test. Either
+  list forwardness (and Operator position, if it has a league test) in the summary by a stated rule, with its numbers
+  and counts, or make the empty sentence say only what was checked. Choose, say why, and keep one definition of
+  "differs from the league" used by the summary, its rule text and the docs.
+- The same finding's map says "No map layer for this finding" (web/src/components/marks.ts:65). Draw what the
+  finding claims: for example the team's median position band and the league median on the axis from spawn to spawn,
+  or the per-round positions it counted. Use only data the finding already has or the API can give; the legend must
+  name what is drawn.
+
+Issue 53, Arc Rose is described as a flank watch that "spots" lurks. Cloud9 Lotus: "Xeppaa (Vyse) covers the flank
+with Arc Rose 42 m from B site, nearer their spawn than any site"; in scouting mode the counter says "A retake or lurk
+through that path will be spotted"; in self-scout it is a tell. Arc Rose is Vyse's flash; it does not detect anyone.
+Cause: sightline/catalog/abilities.py:49 classes it "placeable", and findings.py:351 applies the flank wording and
+COUNTERS_FLANK (findings.py:123) to every placeable. Use the flank-watch wording and the "will be spotted" counter
+only for abilities that reveal or alarm on enemies, by a per-ability property in the catalog checked against each
+ability's official description (do not guess: if you cannot confirm what an ability does, give it neutral wording).
+Check Shear and every other placeable the same way. Other placeables get neutral wording about where and when they are
+set, without a claim of what they detect. Report which abilities changed wording and how many findings on the 83
+review team-maps change.
+
+Issue 54, an attack smoke counter infers timing it did not count. NRG Haven attack, Toxic Screen at A Garden: "cast
+… during the buy phase … Expect the sightline along that aim line to be cut then, as their execute starts"
+(COUNTERS_CAST smoke attacker, findings.py:110, and the stall attacker line). "As their execute starts" is not
+counted. Say only the timing the finding counted.
+
+Issue 55, self-scout statements are still in the third person. README.md:22 says self-scout gives "the same findings,
+phrased as habits an opponent could read", but in self-scout the statements read "Their opening duel is at A Top …
+They won 6 of those 11" under "Your tells", and the Attack view heads "Where they hit" for Cloud9. Make the
+self-scout statements and view headers address the team ("Your opening duel …", "Where you hit"), or make the README
+say exactly what changes. Prefer the first if the templates allow it without duplicating every sentence by hand.
+
+Issue 56, two rules for map-standard. Cloud9 Lotus "Toxic Screen lineup at A Lobby": label "between", chip "1.0×
+league within 8 m" with no map-standard tag, but its score uses the map-standard factor (0.226) and its self-scout kind
+is map_standard; ANALYTICAL_METHODOLOGY.md:23 says map-standard is decided by the team's circle. Use one rule for the
+label, the chip, the score and the self-scout kind, state it in the methodology, and report how many labels and which
+top-3 orders change on the 83 review team-maps.
+
+Issue 57, smaller faults found in the same review:
+- Attack view: a site's circle size follows the cluster's spread, not its plant share, so on Cloud9 Haven full buy
+  site A (22%) is drawn larger than C (62%). Make size (or no size) honest: either scale by share with the share
+  printed, or one size for all.
+- Utility view: "1 MOST CONSISTENT SETUPS" (web/src/views/Utility.tsx:48): singular for one.
+- Unknown /api/* paths return 200 with the app's HTML (GET /api/teams returns text/html), from the catch-all at
+  sightline/api/app.py:284. Answer 404 JSON for any unknown /api/ path.
+- The map chips overflow at 1440x900 for teams with many maps (Cloud9: Split is cut at the right edge). If the row
+  scrolls, make that visible; otherwise let it wrap or fit, without pushing the board below 4 cards at 1440x900.
+
+Bump ANALYSIS_VERSION once for the analysis changes. Tests (pytest and Vitest, synthetic inputs only) for: the summary
+rule and its empty text against forwardness; the forwardness layer's legend; flank wording only for revealing
+abilities; counters without uncounted timing; self-scout second-person statements and headers (or the README line);
+one map-standard rule across label, chip, score and kind; site circle size; the singular label; 404 for unknown API
+paths. Keep all existing tests passing. Claude Code will re-run the findings on the 83 review team-maps and check the
+board, Attack and Utility views and the match sheet in a browser at 1440x900, 1280x800, 768 and 375 px; say what you
+could not check yourself, and do not write a browser measurement into the docs that you did not take.
+
+Read AGENTS.md again, then fix issues 52 to 57, one commit per issue (57 may be one commit). Same rules:
+- Before each commit run python -m pytest, cd web && npm test, cd web && npm run build, and python -m sightline
+  check. All must pass.
+- Stage only the files you changed, by name. Never git add -A. Never stage .cache/, .venv/, web/dist/,
+  web/node_modules/, video/, *.sqlite, *.zst, *.jsonl, .claude/, .impeccable/, .idea/httpRequests/, social/.
+- One-line subject, short body, then "Made with Claude Agent in JetBrains Air (PyCharm)." before trailers.
+- Tests use synthetic inputs only. Never claim a tool ran when it did not.
+- Mark each issue in SELF_REVIEW.md as fixed, with the date and what changed.
+
+Update DEVPOST.md, HANDOFF.md, the README and docs/judging/*.md only where a stated fact changes, with numbers you
+measured on the real store; count findings over every team id that has them. Say anything you could not verify. Do
+not push. Do not touch video/ (Claude Code has uncommitted changes there).
+```
