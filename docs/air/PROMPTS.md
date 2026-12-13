@@ -780,3 +780,70 @@ Finish with the three commit hashes, the measured numbers asked for above, the q
 check of the new evidence row and the new finding at 1440 px and 375 px if you can take one, and anything you
 could not verify. Do not push.
 ```
+
+## Issue 39: the fifteenth prompt, sent 2026-12-13
+
+```
+Your commits ff5d251, b99378b and fbd6648 (issues 36, 37 and 38) were reviewed outside the IDE: 269 pytest
+tests and 49 Vitest tests pass, the build and sightline check pass. In the 83-team-map dump only the 381 setup
+statements and the new per_game field changed; for every setup the per-game counts add up to k, n and the game
+counts, newest first, and NRG Haven's 10/11, 11/12, 9/13, 0/5 match its evidence list. The top line and the
+per-game row look right at 1440 px and fit at 375 px. Thank you for reporting plainly that no opening-duel
+cluster clears the bar.
+
+That result is issue 39: read its row in docs/judging/SELF_REVIEW.md first. The fault was in the last prompt,
+which told you to reuse the setups' clustering and their 25% lower-bound bar; opening duels are spread out
+(the busiest 2.6 m cluster holds at most 14% of a side's rounds). The owner chose this fix: judge a duel spot
+by how far it is above the league, by callout area, and label it a rare spot, not a habit.
+
+Claude Code measured this rule on the store before writing this prompt (a sketch, not production code):
+- Group the team's opening-duel positions on a side by callout area (maps.place; skip positions that get the
+  "N m from site" fallback). For each area: k = side rounds with the team's opening duel there, n = side
+  rounds; league k and n = other teams' opening duels in that area over their side rounds, every valid game.
+- On the 83 team-maps (166 team-map-sides), 545 areas have k >= 6 in at least 3 games. Without a correction,
+  88 of them have a Newcombe 95% difference lower bound above 0, where about 14 would by chance alone.
+- With a Bonferroni correction over the areas tested in each team-map and side (z for 0.05 / (2 x areas)),
+  28 spots on 24 team-maps pass, at lifts of 1.9 to 5.0. The correction keeps the chance of any false spot
+  per team-map-side at 5% or less, which matters because a coach reads one team-map at a time. Cloud9 has 5 (for example Lotus defense at A Top:
+  11 of 134 rounds, 9 games, against 2.4% of other teams' rounds, won 6 of 11); NRG has none.
+
+Read AGENTS.md again, then fix issue 39 in one commit. Same rules:
+- Before committing run python -m pytest, cd web && npm test, cd web && npm run build, and python -m
+  sightline check. All must pass.
+- Stage only the files you changed, by name. Never git add -A. Never stage .cache/, .venv/, web/dist/,
+  web/node_modules/, *.sqlite, *.zst, *.jsonl, .claude/, .impeccable/, .idea/httpRequests/, social/.
+- One-line subject, short body, then "Made with Claude Agent in JetBrains Air (PyCharm)." before trailers.
+- Bump ANALYSIS_VERSION in sightline/api/cache.py.
+- Mark issues 38 and 39 in SELF_REVIEW.md as fixed, with the date and what changed.
+- Tests use synthetic inputs only. Never claim a tool ran when it did not.
+
+What to build:
+- Replace the DBSCAN clusters in duels.py with the per-area counts above, and the setups' bar with: at least
+  6 rounds, at least 3 games, and a Newcombe 95% difference interval against the league whose lower bound is
+  above 0 after a Bonferroni correction over the areas tested for that team, map and side. Put the corrected
+  interval in stats.py as a reusable function with its own tests (z from the corrected level; the uncorrected
+  case must equal two_proportion_diff).
+- Before relying on it, run a null check and report it: replace one team's duels with an equal-sized random
+  sample of other teams' duels on the same map and side, many times, and count how often the rule fires. It
+  should fire in about 5% of team-map-sides or fewer.
+- Finding wording, template only: title "Opening duels at {area}"; statement "Their opening duel is {area} in
+  k/n {side} rounds across g games (p), against {league p} of other teams' {side} rounds (lift x). They won
+  w of those k (interval)." Context: "A rare spot, not a habit: it is in a minority of their rounds, but well
+  above the league, after allowing for the {m} areas tested." plus the median time and players. Counter and
+  self-scout note in the style of issue 34, claiming only what is counted. Correlation, not cause.
+- Rank with the same score rule as other findings; they will rank low, which is right. Add a "Duels" kind
+  filter on the board next to Utility, Operator and Attack. Draw the area's duel points on the floor plan,
+  filled for won and hollow for lost, with its rounds as evidence.
+- Remove the KNOWN_LIMITATIONS line that says the finding never fires, and say instead what the correction
+  is and that a rare spot is a minority of rounds.
+- Tests on synthetic feeds: a spot that fires, one that fails only because of the correction, one below the
+  game minimum, a won share with its counts.
+
+Report: for the 83 team-maps (the six teams with most rounds plus Cloud9 79 and NRG 97, each map with at
+least 40 of their rounds) how many duel findings appear and on how many team-maps, the null-check rate, and
+the Cloud9 Lotus A Top finding verbatim (or why it differs from the numbers above). Update DEVPOST.md,
+HANDOFF.md, ANALYTICAL_METHODOLOGY.md and TECHNICAL_ARCHITECTURE.md only where a stated fact changes.
+
+Finish with the commit hash, the measured numbers, the quoted text, a screenshot check of the finding and the
+Duels filter at 1440 px and 375 px if you can take one, and anything you could not verify. Do not push.
+```
