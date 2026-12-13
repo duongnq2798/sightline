@@ -1039,3 +1039,89 @@ what happens to pins already stored in the old shape (they must keep working or 
 the test counts, and anything you checked in a browser. Update KNOWN_LIMITATIONS.md, HANDOFF.md, DEVPOST.md and the
 README only where a stated fact changes (test counts do). Say anything you could not verify. Do not push.
 ```
+
+## Issue 43: the nineteenth prompt, sent 2026-12-13
+
+```
+Your commit af3094e (issue 42) was reviewed outside the IDE: 293 pytest tests and 77 Vitest tests pass, the build
+and sightline check pass. In a browser on the restarted server, NRG's Ascent and Bind Operator findings pin
+independently and again under Last 10; an old-shape pin of NRG Haven's Viper wall was refreshed to 95% CI 44-90%;
+a pin under an id no longer produced showed the note without numbers; a pin with layer null was dropped with a
+notice.
+
+This prompt is issue 43, from a new outside re-score (a fresh Claude agent acting as a skeptical judge, read-only,
+not shown earlier scores). Claude Code checked every point below against the store and the running app. Read
+issue 43's row in docs/judging/SELF_REVIEW.md first. The owner chose the two-circle rule for part 1 and to fix
+the smaller points in a second commit.
+
+Part 1, "Team-specific" depends on how tightly the team itself casts. A setup's league baseline counts other
+teams' casts inside the team's own circle (setups.py: radius = max(eps, 80th percentile of the team's distances),
+then _league_baseline at that radius). A precise team gets a small circle, a small league share and a large lift;
+a loose team gets a large circle and is called map-standard. Measured by Claude Code with
+setups._league_baseline at wider circles around the same centre:
+- Cloud9 Lotus attack, "Shear at attacker spawn", 50/79: league 148/3,601 = 4.1% at its 3.2 m circle (lift 15.4,
+  "Team-specific", and DEVPOST.md's second insight); 318 (8.8%) at 5 m, 673 (18.7%, lift 3.4) at 8 m, 921 (25.6%)
+  at 10 m, 1,637 (45.5%, lift 1.4) at 13.5 m.
+- NRG Lotus attack has a card with the same title, "Shear at attacker spawn", 47/117, circle 13.5 m, league
+  1,592/3,563 (45%), lift 0.9, "Map-standard". A coach comparing the two cards sees a contradiction.
+- NRG Haven, Toxic Screen at A Sewer, 30/41: 66/1,458 = 4.5% at 2.6 m, 176/1,458 = 12.1% at 8 m (lift 6.1). It
+  holds.
+- Across the 315 setup findings of the 83 review team-maps (the current dump): 123 are "Team-specific" (lift 2 or
+  more at the team's circle). With lift 2 or more required both at the team's circle and at a circle of
+  max(team radius, 8 m) around the same centre, 56 stay team-specific and 67 are specific only at the exact spot.
+  98 map-standard and 93 in between are unchanged by this rule.
+Build the two-circle rule:
+- Keep the setup's own rate and circle as they are. Compute the league baseline at the team's circle (as now) and
+  at an area circle of radius max(team radius, 8 m) around the same centre, with the same denominator. Put the
+  area constant in one place with a comment saying why 8 m (about three times the smoke clustering distance).
+- "Team-specific" only when the lift is 2 or more at both circles. When it is 2 or more at the team's circle but
+  not at the area circle, say so in plain words: the exact spot is rare among other teams, the area is not, with
+  both league shares and both radii in metres. "Map-standard" stays as now.
+- Wherever lift decides something (the label, the distinctiveness bonus in the score, the self-scout opening
+  "This is a tell"), use the smaller of the two lifts.
+- Each setup finding carries the area baseline (k, n, p and its interval, the radius) and its lift next to the
+  existing ones; the evidence panel shows both rows. League baselines stay plain Wilson, as issue 41 decided.
+- Bump ANALYSIS_VERSION.
+- Tests with synthetic casts: a tight team inside a ring of other teams' casts a few metres out is not
+  team-specific; a spot no other team uses within 8 m stays team-specific; the score and self-scout opening use
+  the smaller lift.
+Report, on the 83 team-maps before and after: setup labels by kind, how many top findings change, the Cloud9 Lotus
+Shear and NRG Haven Viper context sentences verbatim, and NRG Lotus "Shear at attacker spawn". Rewrite DEVPOST.md's
+second insight with the numbers you read; if the Cloud9 Shear is no longer a strong example, say so and propose a
+better one from the store rather than keeping the old claim.
+
+Part 2, smaller points, all checked by Claude Code:
+- The empty state on the board (Tendencies.tsx:50) says every pattern has "at least 4 rounds from at least 3
+  games and, even at the low end of the 95% interval, in at least a quarter of them". Operator usage and opening-
+  duel findings have no such floor: NRG Ascent "Operator on defense: 44% of rounds" has a lower bound of 16%;
+  Cloud9 Lotus's opening-duel spots are minority-of-rounds by design. Make the text say what each kind needs.
+- "What it can't see" (App.tsx, the source paragraph) says "Nothing is invented, interpolated or generated by a
+  language model", but feed.py takes cast positions from the supplement's interpolated field, and
+  KNOWN_LIMITATIONS.md says VCT Americas cast positions are interpolated between frames up to about 1 s apart.
+  Make the sentence true.
+- Rates printed without their count or interval, against AGENTS.md: the Operator usage statement ("64% of
+  full-buy rounds", "Main holder: mada (100% of Operator rounds)", for NRG Ascent defense, with no k/n); the
+  "Them" column in the Attack table (a share only); Utility's per-agent and per-side rates (count, no interval);
+  the Operator view's HBar (share and k/n, the interval only as a band); the opening-kill rate (k/n, no
+  interval). Print the count and the 95% interval wherever a team rate is printed, in a form that fits the place
+  (a table cell can carry k/n with the interval in a title or second line).
+- Team rates on the Operator and Attack views still use plain Wilson: Operator by_economy, opening_kill_rate and
+  round_win (with and without), and Attack site_win. Build them with stats.with_games like the others, so every
+  team rate allows for rounds of one game being alike, as the evidence panel says. League rates stay plain.
+- An unknown team or map returns HTTP 200 with empty results (/api/findings?team=97&map=nomap and team=99999 give
+  {"findings":[]}; /api/attack?team=97&map=nomap gives rounds 0), so the board says "No tendency clears the
+  evidence bar" for a typo. Return 404 with a plain message for a team or map not in the store, and test it.
+- Bump ANALYSIS_VERSION if any analysis output changes.
+
+Read AGENTS.md again, then fix issue 43 in two commits (Part 1, then Part 2). Same rules:
+- Before each commit run python -m pytest, cd web && npm test, cd web && npm run build, and python -m sightline
+  check. All must pass.
+- Stage only the files you changed, by name. Never git add -A. Never stage .cache/, .venv/, web/dist/,
+  web/node_modules/, *.sqlite, *.zst, *.jsonl, .claude/, .impeccable/, .idea/httpRequests/, social/.
+- One-line subject, short body, then "Made with Claude Agent in JetBrains Air (PyCharm)." before trailers.
+- Tests use synthetic inputs only. Never claim a tool ran when it did not.
+- Mark issue 43 in SELF_REVIEW.md as fixed, with the date and what changed.
+
+Update DEVPOST.md, ANALYTICAL_METHODOLOGY.md, KNOWN_LIMITATIONS.md, HANDOFF.md and the README only where a stated
+fact changes, with the numbers you read from the store. Say anything you could not verify. Do not push.
+```
