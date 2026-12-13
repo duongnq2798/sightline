@@ -83,10 +83,26 @@ COUNTERS = {
     "thrown": "Their {ability} is thrown from the same spot {where} {time}, aimed the same way (aim consistency {r}). "
               "Where it lands is not in the data: walk that aim line in practice to find the trap, or punish the thrower at that spot.",
     "recon": "Their {ability} comes from the same spot (aim consistency {r}). Stay out of its sightline early, or punish the thrower at that spot {time}.",
-    "smoke": "Plan for vision to be denied {where} {time}; have a pre-planned wide swing or a flank route that does not rely on that sightline.",
-    "stall": "Expect {ability} {where} {time}. Delay the push until it expires, or enter through a different lane.",
     "flash": "Their {ability} is thrown from a consistent spot {time}. Hold off-angles that the flash does not cover, or turn away on audio cues.",
-    "damage": "Their {ability} is a predictable clear {where} {time}. Do not hold that exact spot at that time.",
+}
+
+# Smoke, stall and damage setups are located at the caster (position_is_device is false): the data shows where
+# the ability is cast from, when and with what aim, never where it lands. These counters claim only that.
+# Keyed by the scouted team's side: "defender" means the reader attacks into it.
+_CAST_FROM = "Their {ability} is cast from the same spot {where} {time}, with the same aim (consistency {r}); where it lands is not in the data. "
+COUNTERS_CAST = {
+    "smoke": {
+        "defender": _CAST_FROM + "Expect the sightline along that aim line to be cut then: time your push around it, or contest the caster at that spot.",
+        "attacker": _CAST_FROM + "Expect the sightline along that aim line to be cut then, as their execute starts: take it as the cue to reposition, or punish the caster at that spot.",
+    },
+    "stall": {
+        "defender": _CAST_FROM + "Time your push around it, or contest the caster at that spot.",
+        "attacker": _CAST_FROM + "Expect it as their execute starts: play off that aim line until it ends, or punish the caster at that spot.",
+    },
+    "damage": {
+        "defender": _CAST_FROM + "Do not stand on that aim line then, and contest the caster at that spot.",
+        "attacker": _CAST_FROM + "Do not hold on that aim line then, and punish the caster at that spot.",
+    },
 }
 
 
@@ -138,6 +154,15 @@ def outcome_sentence(o: dict | None) -> str | None:
             f"against {_pct(o['win_without'])} without it ({o['k_without']}/{o['n_without']}); difference "
             f"{_signed_points(o['diff'])} points, 95% CI {_signed_points(o['lo'])} to {_signed_points(o['hi'])}. "
             "This is a correlation, not a cause.")
+
+
+def self_scout_opening(ability: str, where: str, r: dict, lift: float | None, base: dict | None) -> str:
+    """A tell only when the habit is not map-standard (lift 1.25 or more, or no usable baseline)."""
+    seen = f"{ability} {where} in {_pct(r['p'])} of rounds"
+    if base and base.get("n", 0) >= 20 and lift is not None and lift < 1.25:
+        return (f"Most teams do this: an opponent scouting you would see {seen}, but other teams do the same in "
+                f"{_pct(base['p'])} of comparable rounds, so it gives them little to read. ")
+    return f"This is a tell: an opponent scouting you would see {seen}. "
 
 
 def self_scout_alternative(map_name: str, side: str, team_id: str, s: dict) -> str:
@@ -196,15 +221,20 @@ def _setup_findings(team_id: str, map_name: str, classes: tuple[str, ...], since
             if flank:
                 stmt = stmt.replace(f"places {s['ability_name']} {where_full}",
                                     f"covers the flank with {s['ability_name']} {where_full}, nearer their spawn than any site,")
-            counter = (COUNTERS_FLANK if flank else COUNTERS.get(s["class"], COUNTERS["stall"])).format(
-                ability=s["ability_name"], where=where_full, time=time, r=f"{s['aim']['consistency']:.2f}")
+            if flank:
+                tpl = COUNTERS_FLANK
+            elif s["class"] in COUNTERS:
+                tpl = COUNTERS[s["class"]]
+            else:  # smoke, stall, damage and anything unclassified: located at the caster
+                tpl = COUNTERS_CAST.get(s["class"], COUNTERS_CAST["stall"])[side]
+            counter = tpl.format(ability=s["ability_name"], where=where_full, time=time, r=f"{s['aim']['consistency']:.2f}")
             score = r["lo"] * _distinctiveness(lift, base) + (0.05 if s["class"] in cat.DEVICE_CLASSES else 0)
             out.append({
                 "id": f"setup:{s['id']}", "kind": "utility_setup", "class": s["class"], "side": side,
                 "title": f"{s['ability_name']} {where}" if s["class"] == "placeable" else f"{s['ability_name']} lineup {where}",
                 "statement": stmt, "context": context,
                 "counter": None if self_scout else counter,
-                "self_scout_note": (f"This is a tell: an opponent scouting you would see {s['ability_name']} {where} in {_pct(r['p'])} of rounds. "
+                "self_scout_note": (self_scout_opening(s["ability_name"], where, r, lift, base)
                                     + self_scout_alternative(map_name, side, team_id, s)) if self_scout else None,
                 "rate": r, "rate_label": f"{denom} with this setup", "games": _games_field(r), "baseline": base, "lift": lift, "score": score,
                 "layer": {"type": "setup", "setup": {k: s[k] for k in ("id", "x", "y", "radius", "aim", "ability", "ability_name", "class", "points", "side", "position_is_device")}},

@@ -29,7 +29,7 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
 - **Attack.** Plant-site share for each economy (pistol, eco, half buy, full buy). A site lean is called only when its 95% lower bound beats both chance and the league's share in that economy.
 - **Round replay.** Every finding lists its rounds, and any round replays from the recorded casts, kills, plants and positions.
 - **Match sheet.** Pinned findings become one printable page for the players.
-- **Self-scout.** Pick Cloud9 and the same findings are phrased as tells an opponent could read, each with a note naming a counted alternative, where other teams most often use the same ability for the same job, or saying plainly that none clears the bar.
+- **Self-scout.** Pick Cloud9 and the same findings are phrased as tells an opponent could read (or, for a habit most teams share, as one that gives an opponent little to read), each with a note naming a counted alternative, where other teams most often use the same ability for the same job, or saying plainly that none clears the bar.
 - **Recency.** All games, the last 10 or the last 20, in every view. The top line states the games and dates in scope.
 
 ### Two insights from the data
@@ -37,7 +37,7 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
 1. **For Cloud9's prep against NRG**, the team Cloud9 met most often in this data (8 games).
    - On Haven defense, s0m's Viper puts up Toxic Screen from the same spot at A Sewer (14 m from B site), with near-identical aim, in **30 of 41 rounds** across 3 of the 4 games (73%, 95% CI 58–84%).
    - Other teams' Vipers do that in **66 of 1,458** comparable rounds (4.5%).
-   - Counter: plan for that vision to be denied during the buy phase, with a route that does not depend on that sightline.
+   - Counter: the data shows where the screen is cast from, when and with what aim, not where it lands. So expect the sightline along that aim line to be cut during the buy phase, and time the push around it or contest the caster at A Sewer.
 2. **Self-scout, Cloud9 on Lotus attack.**
    - Xeppaa sets Shear on Vyse by the attacker spawn, watching the flank, in **50 of 79 rounds** across 7 games (63%).
    - The league does it in **148 of 3,601** comparable rounds (4.1%).

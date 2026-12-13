@@ -266,3 +266,54 @@ def test_operator_usage_from_one_game_is_not_ranked(synth_store):
     d = operator.profile(Scope(team_id="T1", map=MAP, side="defender"))["sides"]["defender"]
     assert (d["op_rate"]["games_k"], d["op_rate"]["games_n"]) == (1, 1)
     assert findings._operator_findings("T1", MAP, None, False) == []
+
+
+# --- issue 34: counters claim only what a caster position shows; a tell only when it is not map-standard -----
+
+CAST_COUNTER_ENDINGS = {
+    ("smoke", "defender"): "Expect the sightline along that aim line to be cut then: time your push around it, or contest the caster at that spot.",
+    ("smoke", "attacker"): "Expect the sightline along that aim line to be cut then, as their execute starts: take it as the cue to reposition, or punish the caster at that spot.",
+    ("stall", "defender"): "Time your push around it, or contest the caster at that spot.",
+    ("stall", "attacker"): "Expect it as their execute starts: play off that aim line until it ends, or punish the caster at that spot.",
+    ("damage", "defender"): "Do not stand on that aim line then, and contest the caster at that spot.",
+    ("damage", "attacker"): "Do not hold on that aim line then, and punish the caster at that spot.",
+}
+
+
+def _cast_setup(cls, side):
+    s = _fake_setup(8.0, 3, 30, side=side, cls=cls)
+    return {**s, "position_is_device": False, "ability_name": "Test Cast"}
+
+
+@pytest.mark.parametrize("cls,side", sorted(CAST_COUNTER_ENDINGS))
+def test_caster_position_counters_say_where_it_is_cast_from(monkeypatch, cls, side):
+    (f,) = _setup_finding(monkeypatch, _cast_setup(cls, side))
+    assert f["counter"].startswith("Their Test Cast is cast from the same spot ")
+    assert "during the buy phase, with the same aim (consistency 0.90); where it lands is not in the data. " in f["counter"]
+    assert f["counter"].endswith(CAST_COUNTER_ENDINGS[(cls, side)])
+
+
+@pytest.mark.parametrize("side", ["defender", "attacker"])
+def test_a_caster_position_smoke_counter_never_claims_vision_is_denied_at_the_spot(monkeypatch, side):
+    (f,) = _setup_finding(monkeypatch, _cast_setup("smoke", side))
+    c = f["counter"].lower()
+    assert "denied" not in c and "vision" not in c and "plan for" not in c
+
+
+def test_placeable_counter_is_unchanged(monkeypatch):
+    (f,) = _setup_finding(monkeypatch, _fake_setup(8.0, 3, 30))
+    assert f["counter"].startswith("Expect Test Placed ") and "Clear it with recon, a utility trade or a planned break" in f["counter"]
+
+
+def test_a_map_standard_habit_is_not_called_a_tell(monkeypatch):
+    (f,) = _setup_finding(monkeypatch, _fake_setup(1.03, 96, 100, k=70, n=71), self_scout=True)
+    note = f["self_scout_note"]
+    assert "tell" not in note.lower()
+    assert note.startswith("Most teams do this: an opponent scouting you would see Test Placed")
+    assert "other teams do the same in 96% of comparable rounds, so it gives them little to read." in note
+
+
+@pytest.mark.parametrize("lift,bk,bn", [(1.25, 40, 100), (8.0, 3, 30), (8.0, 1, 10)])
+def test_a_distinctive_or_unbaselined_habit_is_still_a_tell(monkeypatch, lift, bk, bn):
+    (f,) = _setup_finding(monkeypatch, _fake_setup(lift, bk, bn), self_scout=True)
+    assert f["self_scout_note"].startswith("This is a tell: an opponent scouting you would see Test Placed")
