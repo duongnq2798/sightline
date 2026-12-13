@@ -1,6 +1,6 @@
 # JetBrains usage
 
-**Status (2026-12-12): PyCharm and JetBrains Air in use.** Self-review issues 3, 4, 5, 7, 8, 9, 10, 14, 15, 16, 17, 18, 19, 20, 23, 24, 25, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36 and 37, and the place wording, were fixed by the Claude Agent inside Air and committed from there, and issue 38 was built there (33 commits, including an HTTP Client request file). Before 2026-12-12 nothing in this repository was produced in a JetBrains tool. The shared run configurations in `.idea/runConfigurations/` and `AGENTS.md` were written outside the IDE, to prepare the project for it. This file records what actually happened, with evidence, and never claims usage that did not happen.
+**Status (2026-12-12): PyCharm and JetBrains Air in use.** Self-review issues 3, 4, 5, 7, 8, 9, 10, 14, 15, 16, 17, 18, 19, 20, 23, 24, 25, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38 and 39, and the place wording, were fixed by the Claude Agent inside Air and committed from there (34 commits, including an HTTP Client request file). Before 2026-12-12 nothing in this repository was produced in a JetBrains tool. The shared run configurations in `.idea/runConfigurations/` and `AGENTS.md` were written outside the IDE, to prepare the project for it. This file records what actually happened, with evidence, and never claims usage that did not happen.
 
 ## Log
 
@@ -197,6 +197,17 @@
   - The 83 team-maps dumped before and after: 462 findings, ids, order and every rate unchanged; only the 381 setup statements and their new `per_game` field differ. For every setup finding the per-game counts add up to its k, n and game counts, and run newest first. NRG Haven: 10/11, 11/12, 9/13 and 0/5, and the evidence list holds 10, 11, 9 and 0 rounds from the same games.
   - In a browser: the top line reads as the commit says (375 px: "817 GRID series · 40,595 rounds"), the per-game row sits in the evidence panel at 1440 px, and at 375 px it fits with no sideways scroll.
   - Opening duels re-measured on the 83 team-maps: 869 clusters, the largest holding 14% of a side's rounds and the median 3%; best lower bound 8.6% (Team Liquid Visa, Haven attack, 28/228). Grouped by callout area instead, the busiest area still holds only 7–11% of a side's rounds for Cloud9 on Lotus and NRG on Haven and Lotus. Opening duels are spread out; a 25% lower bound cannot be met at any grouping tried. Recorded as issue 39.
+
+### 2026-12-13: fourteenth Air session (issue 39)
+
+- **Prompt.** The fifteenth prompt in [air/PROMPTS.md](air/PROMPTS.md) carried the owner's choice for issue 39 and Claude Code's measurement of the rule before any code: per callout area, a Newcombe difference against the league, Bonferroni-corrected, at least 6 rounds in 3 games; 28 spots on 24 of the 83 review team-maps. The first paste did not reach Air (its input box showed only its own suggested reply, unsent); the second did.
+- **What it did.** `3a04959`: `duels.py` counts opening duels per callout area and keeps an area as a rare spot only when the corrected lower bound is above zero; `stats.two_proportion_diff_corrected` and `stats.bonferroni_z`, with `two_proportion_diff` now its one-test case. It found that correcting only over the areas that already meet the minimums lets 13% of team-map-sides fire on random league duels, so it corrects over every area with a duel (4.9%). Findings read "A rare spot, not a habit"; a Duels filter on the board; duel points on the floor plan, filled when won. `ANALYSIS_VERSION` 34.
+- **Review outside the IDE**, by Claude Code:
+  - 276 pytest tests and 49 Vitest tests passed; `npm run build` and `sightline check` passed.
+  - The 83 team-maps dumped before and after: every existing finding unchanged, and 28 opening-duel findings added on 24 team-maps, the same 28 spots Claude Code measured before the prompt (the commit's 24 on 21 counts a different selection of team-maps). They rank low on their boards, mostly last, as intended.
+  - Null check run separately: on each of the 166 team-map-sides, 40 random draws of other teams' duels (as many as the team had, on its own rounds), through `duels.rare_spots`: 333 of 6,640 draws fire, 5.0%.
+  - Cloud9 Lotus, verbatim: "Their opening duel is at A Top in 11/134 defense rounds across 9 of their 13 games (8%), against 2% of other teams' defense rounds (lift 3.4). They won 6 of those 11 (95% CI 28%–79%)." Context: "A rare spot, not a habit … after allowing for the 21 areas tested (difference +5.8 points, corrected interval +0.9 to +15.9)."
+  - In a browser at 1440 px: the Duels filter shows Cloud9's two Lotus spots, and the floor plan draws the 11 duels at A Top, 6 filled. At 375 px nothing scrolls sideways. One fault: the map legend still reads "Attack casts · Defense casts · Mean aim (sightline) · Dashed ring" for a duel layer, which has no casts or aim and does not explain filled and hollow (issue 40).
 
 ## Setup
 
