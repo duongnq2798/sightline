@@ -1125,3 +1125,63 @@ Read AGENTS.md again, then fix issue 43 in two commits (Part 1, then Part 2). Sa
 Update DEVPOST.md, ANALYTICAL_METHODOLOGY.md, KNOWN_LIMITATIONS.md, HANDOFF.md and the README only where a stated
 fact changes, with the numbers you read from the store. Say anything you could not verify. Do not push.
 ```
+
+## Issue 44: the twentieth prompt, sent 2026-12-13
+
+```
+Your commits 7b8e804 and 92be87f (issue 43) were reviewed outside the IDE: 306 pytest tests and 86 Vitest tests
+pass, the build and sightline check pass. On the 83 review team-maps, 56 of 123 team-specific setups stay, 67
+become rare spots, 1 is promoted (no other team's cast within its 2.6 m), and no finding's k, n or interval
+changed. The five endpoints return 404 for an unknown team or map; the Operator bars and the Attack table print
+their intervals in a browser.
+
+This prompt is issue 44, found in that review. Read issue 44's row in docs/judging/SELF_REVIEW.md first.
+
+The problem. A setup card prints two league numbers that can come from different circles:
+- The rate bar (RateBar in web/src/components/bits.tsx, used by FindingCard in FindingViews.tsx and by the setup
+  list in views/Utility.tsx) prints "league X%" and draws its grey tick from f.baseline, the team's own circle.
+- The chip (Lift in bits.tsx) prints the smaller of the two lifts, which is often the area circle's.
+Cloud9 Lotus, "Shear at attacker spawn", 50/79 (63%): the bar says "league 4%" (148/3601 within 3.2 m), the chip
+says "Team-specific · 3.4× league" (673/3601 within 8 m). A coach dividing 63% by 4% gets about 15×, not 3.4×.
+Claude Code counted 137 of the 315 setup cards on the 83 review team-maps where the chip's number is the area
+lift while the bar prints the team-circle league. "Between" cards are affected too: Cloud9 Lotus, Toxic Screen
+lineup at A Lobby, 65/79 (82%): bar "league 47%", chip "1.0× league". The "Rare spot" chip already names its
+circle ("Rare spot · 1.0× league within 8 m") and is the model to follow.
+A further case: team 3416 on Split, Razorvine lineup at B Tower: no other team's cast within its 2.6 m (0/447),
+21% (92/447) within 8 m. The bar says "league 0%" and the chip "Team-specific · 2.6× league".
+
+What to build:
+- On a setup card that has two circles (area radius wider than its own), every league number names its circle:
+  the bar's league text and its tick's title say "within 3.2 m" (or its radius), and the chip says which circle
+  its multiple comes from (for example "Team-specific · 3.4× league within 8 m"). Use metres1, as the rare-spot
+  chip and LeagueRows do. Pick wording that stays short on the card; the full numbers stay in the evidence panel.
+- The rule to hold on every card: the multiple on the chip equals the card's rate divided by a league rate the
+  card itself prints for the circle the chip names (up to rounding). If the card prints only the team-circle
+  league, either the chip uses that circle or the card also shows the area league; choose one and say why.
+- RateBar's aria-label carries the same circle wording as its visible text.
+- A card with one circle (its own radius is already 8 m or wider, or a non-setup finding) reads as it does now.
+- No change to the analysis: labels, ranks, scores and numbers stay as they are. No ANALYSIS_VERSION bump if
+  nothing in the API output changes.
+
+Tests (Vitest, synthetic numbers only):
+- The Shear-like case (63%, team circle 4% at 3.2 m, area 18.7% at 8 m): the chip names 8 m and the bar's league
+  text names 3.2 m (or whatever your rule above prints), and the printed numbers divide.
+- The "between" case where the area lift is the smaller, the null-lift case (0 other-team casts in the team's
+  circle), a one-circle card, and a non-setup finding.
+- One test that renders cards from a small table of synthetic setups and checks the rule above for each.
+Then check the rule on the real store as well: for the setup findings of a few team-maps from the running app or
+from findings.findings(), confirm the chip's multiple matches the printed rate over the printed league of the
+circle it names, and report how many cards you checked. Do not commit any store output.
+
+Read AGENTS.md again, then fix issue 44 in one commit. Same rules:
+- Before the commit run python -m pytest, cd web && npm test, cd web && npm run build, and python -m sightline
+  check. All must pass.
+- Stage only the files you changed, by name. Never git add -A. Never stage .cache/, .venv/, web/dist/,
+  web/node_modules/, *.sqlite, *.zst, *.jsonl, .claude/, .impeccable/, .idea/httpRequests/, social/.
+- One-line subject, short body, then "Made with Claude Agent in JetBrains Air (PyCharm)." before trailers.
+- Tests use synthetic inputs only. Never claim a tool ran when it did not.
+- Mark issue 44 in SELF_REVIEW.md as fixed, with the date and what changed.
+
+Update DEVPOST.md, HANDOFF.md and the README only where a stated fact changes (for example the Vitest count),
+with the numbers you measured. Say anything you could not verify. Do not push.
+```
