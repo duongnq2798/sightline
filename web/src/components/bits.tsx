@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { AreaRate, Confidence, Rate, Side } from '../api'
+import type { AreaRate, Confidence, Finding, Rate, Side } from '../api'
 import { CONF_HINT, CONF_LABEL, ci, frac, liftText, metres1, pct, share, sideShort } from '../format'
 
 export const sideColor = (s: Side | null | undefined) => (s === 'attacker' ? 'var(--atk)' : 'var(--def)')
@@ -136,6 +136,26 @@ export function Lift({ lift, baseline, area, areaLift, radius }: {
   if (lift != null && lift < 1.25) return <span className="lift" title="Other teams do this about as often">Map-standard</span>
   if (eff === null) return null
   return <span className="lift">{liftText(eff)}× league{within}</span>
+}
+
+const points1 = (v: number) => { const n = Math.floor(v * 1000 + 0.5) / 10; return n > 0 ? `+${n.toFixed(1)}` : n < 0 ? `−${(-n).toFixed(1)}` : '0.0' }
+
+/** Operator usage against the league (issue 50): worded by the interval of the difference, never by the lift alone,
+ *  so a lift of 0.5 with an interval that includes zero reads "About as often as league". */
+export function LeagueDirection({ d, lift }: { d: NonNullable<Finding['league_difference']>; lift?: number | null }) {
+  const ci = `difference ${points1(d.diff)} points, 95% CI ${points1(d.lo)} to ${points1(d.hi)}`
+  if (d.direction === 'same') return <span className="lift" title={`The interval of the difference includes zero (${ci})`}>About as often as league</span>
+  const word = d.direction === 'more' ? 'More' : 'Less'
+  return <span className={d.direction === 'more' ? 'lift specific' : 'lift'} title={`${word} often than other teams on this map and side (${ci})`}>{word} often than league{lift != null ? ` · ${liftText(lift)}×` : ''}</span>
+}
+
+/** The chip a finding card and the match sheet print: Operator usage by its difference interval, every other kind by
+ *  its lift (with the setup's two circles). */
+export function FindingChip({ f }: { f: Finding }) {
+  if (f.league_difference) return <LeagueDirection d={f.league_difference} lift={f.lift} />
+  if (f.kind === 'operator_usage') return null // an older pin, or too few rounds to compare
+  const radius = f.layer.type === 'setup' ? f.layer.setup.radius : undefined
+  return <Lift lift={f.lift} baseline={f.baseline} area={f.area_baseline} areaLift={f.area_lift} radius={radius} />
 }
 
 /** League rows for a setup: its own circle, and the area circle when that is wider. */

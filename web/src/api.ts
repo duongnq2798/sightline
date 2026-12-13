@@ -163,6 +163,9 @@ export interface Finding {
   per_game?: PerGame[]
   /** Opening-duel findings: of the k duels at the spot, how many the team won. */
   won?: Rate
+  /** Operator usage (issue 50): team minus league share, Newcombe 95% interval (team side game-allowing), and the
+   *  direction that interval supports: more or less only when it excludes zero. */
+  league_difference?: { diff: number; lo: number; hi: number; direction: 'more' | 'less' | 'same' } | null
   /** Opening-duel findings: team share minus league share, Newcombe interval Bonferroni-corrected over `tests` areas. */
   difference?: { diff: number; lo: number; hi: number; tests: number }
 }

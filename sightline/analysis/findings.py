@@ -491,6 +491,44 @@ def operator_forwardness_finding(side: str, s: dict, self_scout: bool) -> dict |
     }
 
 
+def league_direction(diff: dict | None) -> str | None:
+    """"more", "less" or "same" from a team-minus-league difference: more or less only when the 95% interval of the
+    difference excludes zero; None when the difference is not reportable (too few rounds on either side)."""
+    if not diff or not diff.get("reportable"):
+        return None
+    if diff["lo"] > 0:
+        return "more"
+    if diff["hi"] < 0:
+        return "less"
+    return "same"
+
+
+def operator_league_text(side: str, r: dict, lg: dict, diff: dict | None) -> tuple[str, str | None, str | None, str | None]:
+    """The league sentence, the counter, the self-scout note and its kind for Operator usage (issue 50), each worded
+    by the difference's interval: more or less often only when it excludes zero. Correlation only: nothing says why."""
+    side_l = SIDE_LABEL[side]
+    direction = league_direction(diff)
+    lg_s = f"{_pct(lg['p'])} of their {side_l} rounds on this map ({lg['k']}/{lg['n']})"
+    if direction is None:
+        return f" Other teams field one in {lg_s}; too few rounds to compare.", None, None, None
+    d = (f"difference {_signed_points1(diff['diff'])} points, 95% CI {_signed_points1(diff['lo'])} to "
+         f"{_signed_points1(diff['hi'])}")
+    seen = f"An opponent scouting you would see an Operator in {_pct(r['p'])} of your {side_l} rounds ({r['k']}/{r['n']})"
+    if direction == "same":
+        return (f" Other teams field one in {lg_s}: about as often, since the interval of the difference includes zero ({d}).",
+                None, f"{seen}, about as often as other teams ({_pct(lg['p'])}, {lg['k']}/{lg['n']}).", "map_standard")
+    word = "more" if direction == "more" else "less"
+    text = f" Other teams field one in {lg_s}: they field it {word} often than other teams ({d})."
+    if direction == "more":
+        counter = (f"Expect an Operator on their {side_l} more often than against other teams: plan utility for its "
+                   f"angle before the first peek.")
+    else:
+        counter = (f"They field an Operator on {side_l} less often than other teams: a dry peek is less likely to meet "
+                   f"one, though it still appears in {r['k']} of {r['n']} rounds.")
+    note = f"{seen}, {word} often than other teams ({_pct(lg['p'])}, {lg['k']}/{lg['n']})."
+    return text, counter, note, "tell"
+
+
 def _operator_findings(team_id: str, map_name: str, since: str | None, self_scout: bool,
                        last_n: int | None = None) -> list[dict]:
     prof = operator.profile(Scope(team_id=team_id, map=map_name, since=since, last_n_games=last_n))
@@ -510,11 +548,25 @@ def _operator_findings(team_id: str, map_name: str, since: str | None, self_scou
             stmt += f". Main holder: {holder['name']}, in {h['k']} of the {h['n']} Operator rounds ({_pct(h['p'])}, {_ci(h)})."
         if s["possession_shifts"]:
             stmt += f" The Operator changed hands mid-round {len(s['possession_shifts'])} times."
+        lg, diff = s.get("op_league"), s.get("op_diff")
+        counter = note = kind = None
+        if not stmt.endswith("."):
+            stmt += "."
+        if lg and lg["n"] > 0:
+            text, counter, note, kind = operator_league_text(side, r, lg, diff)
+            stmt += text
         out.append({
             "id": f"op:{side}:usage", "kind": "operator_usage", "class": "operator", "side": side,
             # The rate is the card's big number; the title does not repeat it (SELF_REVIEW issue 46).
             "title": f"Operator on {SIDE_LABEL[side]}",
-            "statement": stmt, "context": None, "counter": None, "self_scout_note": None, "self_scout_kind": None,
+            "statement": stmt, "context": None,
+            "counter": None if self_scout else counter,
+            "self_scout_note": note if self_scout else None, "self_scout_kind": kind if self_scout and note else None,
+            "baseline": lg if lg and lg["n"] > 0 else None,
+            "lift": (r["p"] / lg["p"]) if lg and lg["p"] > 0 else None,
+            # Team minus league with Newcombe's interval (team side game-allowing); direction from that interval.
+            "league_difference": ({"diff": diff["diff"], "lo": diff["lo"], "hi": diff["hi"], "direction": league_direction(diff)}
+                                  if diff and diff.get("reportable") else None),
             "rate": r, "rate_label": f"{SIDE_LABEL[side]} rounds with an Operator bought",
             "rate_label_short": SHORT_LABEL["operator_usage"](),
             "games": _games_field(r), "score": r["lo"] * 0.8, "layer": {"type": "operator", "side": side},

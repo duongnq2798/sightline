@@ -1,6 +1,6 @@
 import type { Finding, MapGeom, PerGame, RoundRef } from '../api'
 import { clock, metres, pct, roundsShown, selfScoutLead, title } from '../format'
-import { CardTitle, ConfGlyph, LeagueRows, Lift, PinIcon, RateBar, SideTag } from './bits'
+import { CardTitle, ConfGlyph, FindingChip, LeagueRows, PinIcon, RateBar, SideTag } from './bits'
 import { MARK, drawsAim, legendItems, ringDash, sideMark, type Swatch } from './marks'
 import { Sightline, type Project } from './MapView'
 
@@ -28,7 +28,7 @@ export function FindingCard({ f, active, pinned, onSelect, onPin }: {
         <span className="meta-row">
           <RateBar r={f.rate} baseline={f.baseline} label={f.title} counts={f.rate_label} short={f.rate_label_short} circles={circles} variant="card" />
         </span>
-        <span className="foot-row"><Lift lift={f.lift} baseline={f.baseline} area={f.area_baseline} areaLift={f.area_lift} radius={circles?.radius} /></span>
+        <span className="foot-row"><FindingChip f={f} /></span>
       </button>
       <button className="pin" aria-pressed={pinned} onClick={onPin} aria-label={pinned ? `Remove “${f.title}” from the match sheet` : `Pin “${f.title}” to the match sheet`} title={pinned ? 'Pinned to the match sheet' : 'Pin to the match sheet'}>
         <PinIcon filled={pinned} />
@@ -140,6 +140,7 @@ export function EvidencePanel({ f, onRound, selfScout }: { f: Finding; onRound: 
           {f.per_game && f.per_game.length > 0 && <><dt>By game</dt><dd><PerGameRow games={f.per_game} /></dd></>}
           <dt>Rate</dt><dd>{pct(f.rate.p)} (95% CI {pct(f.rate.lo)}–{pct(f.rate.hi)}){f.rate.deff !== undefined && <span className="muted"> · the interval allows for rounds of the same game being alike</span>}</dd>
           <dt>How often, at worst</dt><dd><ConfGlyph c={f.rate.confidence} /></dd>
+          {f.league_difference && <><dt>Against league</dt><dd>{signedPoints(f.league_difference.diff)} points (95% CI {signedPoints(f.league_difference.lo)} to {signedPoints(f.league_difference.hi)}) · {f.league_difference.direction === 'same' ? 'about as often: the interval includes zero' : `${f.league_difference.direction} often than other teams`}</dd></>}
           {f.difference && <><dt>Above league</dt><dd>{signedPoints(f.difference.diff)} points (95% CI {signedPoints(f.difference.lo)} to {signedPoints(f.difference.hi)}, corrected for {f.difference.tests} areas)</dd></>}
           {f.won && <><dt>Duels won</dt><dd>{f.won.k} of {f.won.n} ({pct(f.won.p)}, 95% CI {pct(f.won.lo)}–{pct(f.won.hi)}) · filled dots won, hollow lost</dd></>}
           {s ? <LeagueRows baseline={f.baseline} radius={s.radius} area={f.area_baseline} />

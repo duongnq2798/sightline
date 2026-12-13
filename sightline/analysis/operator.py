@@ -138,6 +138,30 @@ def _op_rounds(sd: ScopeData) -> dict[tuple[str, int], dict]:
 
 
 @functools.lru_cache(maxsize=64)
+def league_op_counts(map_name: str, side: str) -> dict[str, tuple[int, int]]:
+    """team id -> (rounds with an Operator bought, rounds) on this map and side, over every valid game (low-rate games
+    included, as every league baseline since issue 33). Counted by the same rule as a team's own ``op_rate``: a round
+    of the ``rounds`` table the team played on this side, counted when one of its players held the Operator in the
+    inventory at the end of the buy phase (``round_players.weapon``)."""
+    team_col = "att_team" if side == "attacker" else "def_team"
+    n = store.rows(f"""SELECT r.{team_col} team_id, COUNT(*) n FROM rounds r JOIN games g ON g.game_id = r.game_id
+                       WHERE g.map = ? AND g.valid = 1 GROUP BY 1""", (map_name,))
+    k = store.rows(f"""SELECT r.{team_col} team_id, COUNT(DISTINCT r.game_id || ':' || r.round_no) k
+                       FROM rounds r JOIN games g ON g.game_id = r.game_id
+                       JOIN round_players rp ON rp.game_id = r.game_id AND rp.round_no = r.round_no AND rp.team_id = r.{team_col}
+                       WHERE g.map = ? AND g.valid = 1 AND rp.weapon = ? GROUP BY 1""", (map_name, OP))
+    ks = {r["team_id"]: r["k"] for r in k}
+    return {r["team_id"]: (ks.get(r["team_id"], 0), r["n"]) for r in n if r["team_id"]}
+
+
+def league_op_rate(map_name: str, side: str, exclude_team: str) -> dict:
+    """Other teams' share of rounds with an Operator bought on this map and side (the scouted team excluded), with its
+    plain Wilson interval, as the other league baselines."""
+    counts = [v for t, v in league_op_counts(map_name, side).items() if t != exclude_team]
+    return stats.rate(sum(k for k, _ in counts), sum(n for _, n in counts)).as_dict()
+
+
+@functools.lru_cache(maxsize=64)
 def league_team_medians(map_name: str, side: str) -> dict[str, tuple[float, int]]:
     """team id -> (median forwardness, positions) of its Operator holders on this map and side, over every valid
     game, using the same sources and holding rules as the scouted team's own positions. Low-rate games are
@@ -296,10 +320,17 @@ def profile(scope: Scope) -> dict:
         hist = Counter(int(s["t"] // 5) * 5 for s in samples if s["t"] < 100)
         op_bought = [k for k in op_keys if ops[k]["start_holder"]]
         non_op = [k for k in rk if k not in ops]
+        # Against other teams on the same map and side (issue 50): the team's rate with its game-allowing interval,
+        # the league's with the plain Wilson one, Newcombe's interval on the difference (one test per side).
+        op_league = league_op_rate(scope.map, side, scope.team_id)
+        op_diff = stats.two_proportion_diff(len(op_bought), len(rk), op_league["k"], op_league["n"],
+                                            games1=stats.per_game_counts(op_bought, rk))
         out["sides"][side] = {
             "rounds": len(rk),
             "op_rounds": len(op_keys),
             "op_rate": stats.with_games(stats.rate(len(op_bought), len(rk)).as_dict(), op_bought, rk),
+            "op_league": op_league,
+            "op_diff": op_diff,
             # Every team rate here allows for rounds of one game being alike (stats.with_games), as elsewhere.
             "by_economy": {b: stats.keyed_rate(econ_op[b], econ_tot[b]) for b in ("pistol", "eco", "half", "full")},
             "holders": [{"player_id": p, "name": names.get(p, p), "rounds": n,
