@@ -13,8 +13,9 @@ league baseline alike, so the two rates are counted by one rule. For each setup 
 * aim: mean direction and its consistency R, which separates a fixed lineup from a loose habit
 * who: casting players and agents
 * the league baseline: how often *other* teams use the same ability within the same radius on that map
-  and side. A high lift means a team-specific habit worth preparing for; a low lift means a map-standard
-  setup that everyone uses
+  and side, and again within the area circle (at least ``AREA_RADIUS_CM`` around the same centre). A high
+  lift in both means a team-specific habit worth preparing for; a high lift only in the team's own circle
+  means the exact spot is rare but the area is not; a low lift means a map-standard setup that everyone uses
 * the outcome association: the team's round win rate with and without the setup (correlation only)
 """
 from __future__ import annotations
@@ -34,6 +35,12 @@ from sightline.catalog import abilities as cat
 # like other thrown utility, and use the default.
 EPS_CM = {"placeable": 320.0}
 DEFAULT_EPS_CM = 260.0
+# The area circle (SELF_REVIEW issue 43). The league baseline is counted inside the team's own circle, so a team that
+# casts very precisely gets a small circle, a small league share and a large lift. A second baseline is counted in a
+# circle of at least 8 m around the same centre, about three times the smoke clustering distance (2.6 m): far enough
+# to take in other teams doing the same job a few steps away, near enough to stay one area of the map. A setup is
+# called team-specific only when it is rare among other teams in both circles.
+AREA_RADIUS_CM = 800.0
 MAX_EVIDENCE = 60
 
 
@@ -281,6 +288,10 @@ def detect_setups(scope: Scope, classes: tuple[str, ...] = cat.DEVICE_CLASSES, m
                     setup["baseline"] = base
                     team_p = setup["rate_agent"]["p"] if setup["rate_agent"] else setup["rate_side"]["p"]
                     setup["lift"] = (team_p / base["p"]) if base["p"] > 0 else None
+                    area_r = max(radius, AREA_RADIUS_CM)
+                    area = base if area_r == radius else _league_baseline(scope.map, side, scope.team_id, ability, agent, cx, cy, area_r)
+                    setup["area_baseline"] = {**area, "radius": area_r}
+                    setup["area_lift"] = (team_p / area["p"]) if area["p"] > 0 else None
                 setups.append(setup)
         def strength(s):
             r = s["rate_agent"] or s["rate_side"]

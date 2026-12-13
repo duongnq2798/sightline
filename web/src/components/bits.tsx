@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import type { Confidence, Rate, Side } from '../api'
-import { CONF_HINT, CONF_LABEL, ci, frac, pct, sideShort } from '../format'
+import type { AreaRate, Confidence, Rate, Side } from '../api'
+import { CONF_HINT, CONF_LABEL, ci, frac, metres1, pct, sideShort } from '../format'
 
 export const sideColor = (s: Side | null | undefined) => (s === 'attacker' ? 'var(--atk)' : 'var(--def)')
 
@@ -43,11 +43,39 @@ export function RateBar({ r, baseline, label, counts = 'rounds' }: { r: Rate; ba
   )
 }
 
-export function Lift({ lift, baseline }: { lift?: number | null; baseline?: Rate | null }) {
-  if (!baseline || baseline.n < 20 || lift === null || lift === undefined) return null
-  if (lift >= 2) return <span className="lift specific" title="Much more often than other teams in comparable rounds">Team-specific · {lift.toFixed(1)}× league</span>
-  if (lift < 1.25) return <span className="lift" title="Other teams do this about as often">Map-standard</span>
-  return <span className="lift">{lift.toFixed(1)}× league</span>
+/** The smaller of a setup's two lifts (its own circle and the area circle), as findings.smaller_lift: a null lift
+ *  (no other team's cast in that circle) counts as larger than any number. */
+export function smallerLift(lift: number | null | undefined, areaLift: number | null | undefined): number | null {
+  const a = lift ?? null, b = areaLift ?? null
+  return a === null ? b : b === null ? a : Math.min(a, b)
+}
+
+/** The league label, decided as findings.setup_label: team-specific only when the lift is 2 or more in both the
+ *  team's circle and the area circle (SELF_REVIEW issue 43); map-standard by the team's circle, as before. */
+export function Lift({ lift, baseline, area, areaLift }: {
+  lift?: number | null; baseline?: Rate | null; area?: AreaRate | null; areaLift?: number | null
+}) {
+  if (!baseline || baseline.n < 20) return null
+  const eff = area ? smallerLift(lift, areaLift) : (lift ?? null)
+  if (eff !== null && eff >= 2) return <span className="lift specific" title="Much more often than other teams in comparable rounds, at this spot and in the area around it">Team-specific · {eff.toFixed(1)}× league</span>
+  if (lift != null && lift >= 2 && area && areaLift != null) {
+    return <span className="lift" title={`Other teams rarely use this exact spot, but within ${metres1(area.radius)} they do this ${pct(area.p)} of the time`}>Rare spot · {areaLift.toFixed(1)}× league within {metres1(area.radius)}</span>
+  }
+  if (lift != null && lift < 1.25) return <span className="lift" title="Other teams do this about as often">Map-standard</span>
+  if (eff === null) return null
+  return <span className="lift">{eff.toFixed(1)}× league</span>
+}
+
+/** League rows for a setup: its own circle, and the area circle when that is wider. */
+export function LeagueRows({ baseline, radius, area }: { baseline?: Rate | null; radius: number; area?: AreaRate | null }) {
+  if (!baseline || baseline.n === 0) return null
+  const two = area && area.radius !== radius
+  return (
+    <>
+      <dt>League</dt><dd>{pct(baseline.p)} ({baseline.k}/{baseline.n}){two ? ` within ${metres1(radius)} of this spot` : ''}</dd>
+      {two && <><dt>League, area</dt><dd>{pct(area.p)} ({area.k}/{area.n}) within {metres1(area.radius)}</dd></>}
+    </>
+  )
 }
 
 export function Skeleton({ h = 80, style }: { h?: number; style?: React.CSSProperties }) {

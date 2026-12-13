@@ -106,7 +106,7 @@ def test_setup_finding_from_the_store_is_worded_with_counts_and_league(synth_sto
     assert "p1 name (Testagent) places Test Placed" in f["statement"]
     assert "in 7/10 defense rounds on Testagent across both of those games (70%)" in f["statement"]
     assert f["games"] == {"k": 2, "n": 2}
-    assert f["context"] == "Team-specific: other teams do this in only 7% of comparable rounds (2/30)."
+    assert f["context"] == "Team-specific: other teams do this in only 7% of comparable rounds (2/30) within 3.2 m of this spot, and 7% (2/30) within 8 m."
     assert f["evidence_total"] == 7
 
 
@@ -245,7 +245,7 @@ def _setup_finding(monkeypatch, s, self_scout=False):
 
 @pytest.mark.parametrize("lift,bk,bn,expected", [
     (8.0, 3, 30, "Team-specific: other teams do this in only 10% of comparable rounds (3/30)."),
-    (1.1, 22, 30, "Map-standard: the league does the same in 73% of comparable rounds."),
+    (1.1, 22, 30, "Map-standard: the league does the same in 73% of comparable rounds within 1.5 m of this spot."),
     (1.5, 16, 30, "League rate in comparable rounds: 53% (16/30)."),
     (8.0, 1, 10, "Not enough comparable league rounds for a baseline."),
 ])

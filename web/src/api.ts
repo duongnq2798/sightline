@@ -56,6 +56,10 @@ export interface MapGeom {
 }
 
 export interface SetupPoint { x: number; y: number; t: number | null; vx: number | null; vy: number | null; game_id: string; round_no: number }
+/** A league rate counted within ``radius`` (cm) of a setup's centre. */
+export type AreaRate = Rate & { radius: number }
+export type SetupLabel = 'team_specific' | 'spot_only' | 'map_standard' | 'between'
+
 export interface Setup {
   id: string; ability: string; ability_name: string; class: string; position_is_device: boolean
   agent: string | null; side: Side; x: number; y: number; radius: number; casts: number
@@ -71,6 +75,8 @@ export interface Setup {
   outcome: { diff: number | null; lo: number | null; hi: number | null; n_with: number; n_without: number; reportable: boolean; win_with?: number; win_without?: number }
   points: SetupPoint[]; evidence: RoundRef[]; evidence_total: number
   baseline?: Rate; lift?: number | null
+  /** The league baseline in the area circle, at least 8 m around the same centre (SELF_REVIEW issue 43), and its lift. */
+  area_baseline?: AreaRate; area_lift?: number | null
 }
 export interface SetupsResult { games: number; sides: Partial<Record<Side, { rounds: number; setups: Setup[] }>> }
 
@@ -135,6 +141,8 @@ export interface Finding {
   id: string; kind: 'utility_setup' | 'operator_usage' | 'operator_position' | 'operator_forwardness' | 'attack_site' | 'opening_duel'; class: string; side: Side
   title: string; statement: string; context: string | null; counter: string | null; self_scout_note: string | null
   rate: Rate; baseline?: Rate | null; lift?: number | null; score: number; layer: Layer
+  /** Setup findings: the area-circle baseline and lift, and the label both lifts decide (null without a usable baseline). */
+  area_baseline?: AreaRate | null; area_lift?: number | null; label?: SetupLabel | null
   /** What the rate's k and n count, e.g. "defense Operator rounds further forward than the league median". */
   rate_label: string
   /** Distinct games behind the rate's k rounds and n rounds. */

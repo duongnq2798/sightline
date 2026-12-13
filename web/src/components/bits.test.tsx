@@ -1,8 +1,9 @@
 // The rate bar prints issue 29's counts label (SELF_REVIEW issue 31). Rendered to static HTML: no browser, no API.
 import { renderToStaticMarkup } from 'react-dom/server'
+import type { ReactElement } from 'react'
 import { describe, expect, it } from 'vitest'
 import type { Finding, Rate } from '../api'
-import { RateBar } from './bits'
+import { LeagueRows, Lift, RateBar, smallerLift } from './bits'
 import { EvidencePanel, FindingCard, PerGameRow } from './FindingViews'
 
 const DASH = '–'
@@ -111,5 +112,41 @@ describe('EvidencePanel interval note (issue 41)', () => {
   it('says nothing for a rate whose interval does not', () => {
     const html = renderToStaticMarkup(<EvidencePanel f={{ ...f, rate: r }} onRound={() => {}} selfScout={false} />)
     expect(html).not.toContain(NOTE)
+  })
+})
+
+describe('Lift and league rows: the two-circle rule (issue 43)', () => {
+  const base: Rate = { k: 148, n: 3601, p: 148 / 3601, lo: 0.035, hi: 0.048, confidence: 'low' }
+  const area = { k: 673, n: 3601, p: 673 / 3601, lo: 0.17, hi: 0.2, confidence: 'low' as const, radius: 800 }
+  const html = (el: ReactElement) => renderToStaticMarkup(el).replace(/<!-- -->/g, '')
+
+  it('takes the smaller lift, a null lift counting as larger than any number', () => {
+    expect(smallerLift(15.4, 3.4)).toBe(3.4)
+    expect(smallerLift(null, 3.4)).toBe(3.4)
+    expect(smallerLift(2.5, null)).toBe(2.5)
+    expect(smallerLift(null, undefined)).toBeNull()
+  })
+
+  it('calls a setup team-specific only when both lifts are 2 or more, with the smaller one', () => {
+    expect(html(<Lift lift={15.4} baseline={base} area={area} areaLift={3.4} />)).toContain('Team-specific · 3.4× league')
+  })
+
+  it('calls a rare exact spot in a common area a rare spot, not team-specific', () => {
+    const out = html(<Lift lift={15.4} baseline={base} area={area} areaLift={1.4} />)
+    expect(out).not.toContain('Team-specific')
+    expect(out).toContain('Rare spot · 1.4× league within 8 m')
+  })
+
+  it('keeps map-standard and the single-lift labels for findings without an area circle', () => {
+    expect(html(<Lift lift={1.1} baseline={base} area={area} areaLift={0.9} />)).toContain('Map-standard')
+    expect(html(<Lift lift={2.5} baseline={base} />)).toContain('Team-specific · 2.5× league')
+    expect(html(<Lift lift={2.5} baseline={{ ...base, n: 10 }} />)).toBe('')
+  })
+
+  it('prints both league rows with their radii', () => {
+    const out = html(<dl><LeagueRows baseline={base} radius={320} area={area} /></dl>)
+    expect(out).toContain('<dt>League</dt><dd>4% (148/3601) within 3.2 m of this spot</dd>')
+    expect(out).toContain('<dt>League, area</dt><dd>19% (673/3601) within 8 m</dd>')
+    expect(html(<dl><LeagueRows baseline={base} radius={1350} area={{ ...area, radius: 1350 }} /></dl>)).not.toContain('area')
   })
 })

@@ -181,12 +181,74 @@ def outcome_sentence(o: dict | None) -> str | None:
             "This is a correlation, not a cause.")
 
 
-def self_scout_opening(ability: str, where: str, r: dict, lift: float | None, base: dict | None) -> str:
-    """A tell only when the habit is not map-standard (lift 1.25 or more, or no usable baseline)."""
+def _metres(cm: float) -> str:
+    """"3.2 m", "8 m": a radius in metres to one decimal, without a trailing ".0"."""
+    v = _half_up(cm / 10) / 10
+    return f"{v:g} m"
+
+
+def smaller_lift(s: dict) -> tuple[float | None, dict | None, bool]:
+    """The smaller of a setup's two lifts (its own circle and the area circle, SELF_REVIEW issue 43), the baseline
+    it was measured against, and whether that is the area baseline. A lift of None (no other team's cast in that
+    circle) counts as larger than any number; both None gives None."""
+    lift, base = s.get("lift"), s.get("baseline")
+    area, area_lift = s.get("area_baseline"), s.get("area_lift")
+    if area is None or area_lift is None or area.get("radius") == s.get("radius"):
+        return lift, base, False
+    if lift is None or area_lift < lift:
+        return area_lift, area, True
+    return lift, base, False
+
+
+def setup_label(s: dict) -> str | None:
+    """'team_specific' (lift 2 or more in both circles), 'spot_only' (2 or more in the team's circle only),
+    'map_standard' (under 1.25 in the team's circle, as before issue 43), 'between', or None without a usable
+    baseline (fewer than 20 comparable league rounds)."""
+    base, lift = s.get("baseline"), s.get("lift")
+    if not base or base.get("n", 0) < 20:
+        return None
+    eff, _, _ = smaller_lift(s)
+    if eff is not None and eff >= 2:
+        return "team_specific"
+    if lift is not None and lift >= 2:
+        return "spot_only"
+    if lift is not None and lift < 1.25:
+        return "map_standard"
+    return "between"
+
+
+def setup_context(s: dict) -> str:
+    """The league sentence of a setup finding: its label in plain words, with both league shares and radii."""
+    base, area = s.get("baseline"), s.get("area_baseline")
+    label = setup_label(s)
+    if label is None:
+        return "Not enough comparable league rounds for a baseline."
+    two = area is not None and area.get("radius") != s.get("radius")
+    spot = f"within {_metres(s['radius'])} of this spot"
+    if label == "team_specific":
+        text = f"Team-specific: other teams do this in only {_pct(base['p'])} of comparable rounds ({base['k']}/{base['n']})"
+        if two:
+            text += f" {spot}, and {_pct(area['p'])} ({area['k']}/{area['n']}) within {_metres(area['radius'])}"
+        return text + "."
+    if label == "spot_only":
+        return (f"Rare at this exact spot, not in the area: other teams do this in only {_pct(base['p'])} of comparable rounds "
+                f"({base['k']}/{base['n']}) {spot}, but in {_pct(area['p'])} ({area['k']}/{area['n']}) within {_metres(area['radius'])}.")
+    if label == "map_standard":
+        return f"Map-standard: the league does the same in {_pct(base['p'])} of comparable rounds {spot}."
+    text = f"League rate in comparable rounds: {_pct(base['p'])} ({base['k']}/{base['n']})"
+    if two:
+        text += f" {spot}, {_pct(area['p'])} ({area['k']}/{area['n']}) within {_metres(area['radius'])}"
+    return text + "."
+
+
+def self_scout_opening(ability: str, where: str, r: dict, lift: float | None, base: dict | None, within: str = "") -> str:
+    """A tell only when the habit is not map-standard (lift 1.25 or more, or no usable baseline). For a setup,
+    ``lift`` and ``base`` are the smaller of its two lifts and that lift's baseline (``within``: " within 8 m"
+    when it is the area circle's)."""
     seen = f"{ability} {where} in {_pct(r['p'])} of rounds"
     if base and base.get("n", 0) >= 20 and lift is not None and lift < 1.25:
         return (f"Most teams do this: an opponent scouting you would see {seen}, but other teams do the same in "
-                f"{_pct(base['p'])} of comparable rounds, so it gives them little to read. ")
+                f"{_pct(base['p'])} of comparable rounds{within}, so it gives them little to read. ")
     return f"This is a tell: an opponent scouting you would see {seen}. "
 
 
@@ -233,15 +295,9 @@ def _setup_findings(team_id: str, map_name: str, classes: tuple[str, ...], since
                 stmt += agent_presence(agent, r.get("games_n"), s.get("games_total") or 0)
             lift = s.get("lift")
             base = s.get("baseline")
-            if base and base["n"] >= 20:
-                if lift is not None and lift >= 2:
-                    context = f"Team-specific: other teams do this in only {_pct(base['p'])} of comparable rounds ({base['k']}/{base['n']})."
-                elif lift is not None and lift < 1.25:
-                    context = f"Map-standard: the league does the same in {_pct(base['p'])} of comparable rounds."
-                else:
-                    context = f"League rate in comparable rounds: {_pct(base['p'])} ({base['k']}/{base['n']})."
-            else:
-                context = "Not enough comparable league rounds for a baseline."
+            # Wherever lift decides something (label, score, self-scout tell), the smaller of the two lifts decides it.
+            eff_lift, eff_base, by_area = smaller_lift(s)
+            context = setup_context(s)
             assoc = outcome_sentence(s.get("outcome"))
             if assoc:
                 context += " " + assoc
@@ -256,15 +312,17 @@ def _setup_findings(team_id: str, map_name: str, classes: tuple[str, ...], since
             else:  # smoke, stall, damage and anything unclassified: located at the caster
                 tpl = COUNTERS_CAST.get(s["class"], COUNTERS_CAST["stall"])[side]
             counter = tpl.format(ability=s["ability_name"], where=where_full, time=time, r=f"{s['aim']['consistency']:.2f}")
-            score = r["lo"] * _distinctiveness(lift, base) + (0.05 if s["class"] in cat.DEVICE_CLASSES else 0)
+            score = r["lo"] * _distinctiveness(eff_lift, eff_base) + (0.05 if s["class"] in cat.DEVICE_CLASSES else 0)
             out.append({
                 "id": f"setup:{s['id']}", "kind": "utility_setup", "class": s["class"], "side": side,
                 "title": f"{s['ability_name']} {where}" if s["class"] == "placeable" else f"{s['ability_name']} lineup {where}",
                 "statement": stmt, "context": context,
                 "counter": None if self_scout else counter,
-                "self_scout_note": (self_scout_opening(s["ability_name"], where, r, lift, base)
+                "self_scout_note": (self_scout_opening(s["ability_name"], where, r, eff_lift, eff_base,
+                                                       f" within {_metres(eff_base['radius'])}" if by_area else "")
                                     + self_scout_alternative(map_name, side, team_id, s)) if self_scout else None,
                 "rate": r, "rate_label": f"{denom} with this setup", "games": _games_field(r), "baseline": base, "lift": lift, "score": score,
+                "area_baseline": s.get("area_baseline"), "area_lift": s.get("area_lift"), "label": setup_label(s),
                 "per_game": s.get("per_game", []),
                 "layer": {"type": "setup", "setup": {k: s[k] for k in ("id", "x", "y", "radius", "aim", "ability", "ability_name", "class", "points", "side", "position_is_device")}},
                 "evidence": s["evidence"], "evidence_total": s.get("evidence_total", len(s["evidence"])),

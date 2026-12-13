@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { api, type LastN, type MapGeom, type RoundRef, type Setup, type Side } from '../api'
-import { ConfGlyph, Empty, ErrorBox, Lift, RateBar, SideTag, Skeleton, sideColor } from '../components/bits'
+import { ConfGlyph, Empty, ErrorBox, LeagueRows, Lift, RateBar, SideTag, Skeleton, sideColor } from '../components/bits'
 import { MapView, Sightline } from '../components/MapView'
 import { clock, clockRange, pct, roundsShown, title } from '../format'
 import { useAsync, type Async } from '../hooks'
@@ -87,7 +87,7 @@ function SetupRow({ s, active, onClick }: { s: Setup; active: boolean; onClick: 
       <span className="kicker"><SideTag side={s.side} /> {title(s.agent)} · {s.players[0]?.name}</span>
       <h3>{s.ability_name} · {s.place}</h3>
       <span className="meta-row"><RateBar r={r} baseline={s.baseline} label={s.ability_name} /></span>
-      <span className="meta-row"><ConfGlyph c={r.confidence} /><Lift lift={s.lift} baseline={s.baseline} /><span className="ledger muted" style={{ fontSize: 11 }}>{clock(s.timing.median)}</span></span>
+      <span className="meta-row"><ConfGlyph c={r.confidence} /><Lift lift={s.lift} baseline={s.baseline} area={s.area_baseline} areaLift={s.area_lift} /><span className="ledger muted" style={{ fontSize: 11 }}>{clock(s.timing.median)}</span></span>
     </button>
   )
 }
@@ -107,7 +107,7 @@ function SetupDetail({ s, onRound }: { s: Setup; onRound: (r: RoundRef) => void 
           <dt>Per agent-round</dt><dd>{s.rate_agent ? `${pct(s.rate_agent.p)} (${s.rate_agent.k}/${s.rate_agent.n})` : '–'}</dd>
           <dt>Per side-round</dt><dd>{pct(s.rate_side.p)} ({s.rate_side.k}/{s.rate_side.n})</dd>
           <dt>Games with it</dt><dd>{s.games_with} of {s.games_total}</dd>
-          <dt>League</dt><dd>{s.baseline ? `${pct(s.baseline.p)} (${s.baseline.k}/${s.baseline.n})` : '–'}</dd>
+          {s.baseline ? <LeagueRows baseline={s.baseline} radius={s.radius} area={s.area_baseline} /> : <><dt>League</dt><dd>–</dd></>}
           <dt>Timing</dt><dd>median {clock(s.timing.median)} · middle half {clockRange(s.timing.p25, s.timing.p75)}</dd>
           <dt>Buy phase</dt><dd>{pct(s.timing.buy_phase_share)} of casts</dd>
           <dt>Aim spread</dt><dd>R = {s.aim.consistency.toFixed(2)}</dd>

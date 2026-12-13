@@ -1,6 +1,6 @@
 import type { Finding, MapGeom, PerGame, RoundRef } from '../api'
 import { clock, metres, pct, roundsShown, title } from '../format'
-import { ConfGlyph, Lift, PinIcon, RateBar, SideTag } from './bits'
+import { ConfGlyph, LeagueRows, Lift, PinIcon, RateBar, SideTag } from './bits'
 import { MARK, drawsAim, legendItems, ringDash, sideMark, type Swatch } from './marks'
 import { Sightline, type Project } from './MapView'
 
@@ -25,7 +25,7 @@ export function FindingCard({ f, active, pinned, onSelect, onPin }: {
         </span>
         <span className="meta-row">
           <ConfGlyph c={f.rate.confidence} />
-          <Lift lift={f.lift} baseline={f.baseline} />
+          <Lift lift={f.lift} baseline={f.baseline} area={f.area_baseline} areaLift={f.area_lift} />
         </span>
       </button>
       <button className="pin" aria-pressed={pinned} onClick={onPin} aria-label={pinned ? `Remove “${f.title}” from the match sheet` : `Pin “${f.title}” to the match sheet`} title={pinned ? 'Pinned to the match sheet' : 'Pin to the match sheet'}>
@@ -140,7 +140,8 @@ export function EvidencePanel({ f, onRound, selfScout }: { f: Finding; onRound: 
           <dt>How often, at worst</dt><dd><ConfGlyph c={f.rate.confidence} /></dd>
           {f.difference && <><dt>Above league</dt><dd>{signedPoints(f.difference.diff)} points (95% CI {signedPoints(f.difference.lo)} to {signedPoints(f.difference.hi)}, corrected for {f.difference.tests} areas)</dd></>}
           {f.won && <><dt>Duels won</dt><dd>{f.won.k} of {f.won.n} ({pct(f.won.p)}, 95% CI {pct(f.won.lo)}–{pct(f.won.hi)}) · filled dots won, hollow lost</dd></>}
-          {f.baseline && f.baseline.n > 0 && <><dt>League</dt><dd>{pct(f.baseline.p)} ({f.baseline.k}/{f.baseline.n})</dd></>}
+          {s ? <LeagueRows baseline={f.baseline} radius={s.radius} area={f.area_baseline} />
+            : f.baseline && f.baseline.n > 0 && <><dt>League</dt><dd>{pct(f.baseline.p)} ({f.baseline.k}/{f.baseline.n})</dd></>}
           {s && <><dt>Ability</dt><dd>{s.ability_name} · {title(f.agent)}</dd></>}
           {s && <><dt>Aim spread</dt><dd>R = {s.aim.consistency.toFixed(2)} {s.aim.consistency > 0.9 ? '(fixed lineup)' : ''}</dd></>}
           {s && <><dt>Spot</dt><dd>{s.position_is_device ? 'device position (placed at caster)' : 'throw spot; landing not in data'}</dd></>}

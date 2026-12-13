@@ -1,6 +1,6 @@
 # Devpost submission text
 
-Paste each section into the matching Devpost field. Numbers were read from the built store on 2026-12-12 (`ANALYSIS_VERSION` 25; on 2026-12-13, 26 changed only the team overview's fields, 27 made interval ends exact and rounds exact halves up, as the app does, 28 counted low-rate games in every league baseline, 29 reworded counters and self-scout notes, 30 corrected the team overview's player game counts, 31 added per-game counts to setups, 32 the analysed totals, 33 and 34 the opening-duel rare spots, 35 made every team rate's interval allow for rounds of one game being alike, 36 corrected the site-lean test for the economy-site cells tested); re-read them if the store is rebuilt. Test and coverage figures were measured on 2026-12-13.
+Paste each section into the matching Devpost field. Numbers were read from the built store on 2026-12-12 (`ANALYSIS_VERSION` 25; on 2026-12-13, 26 changed only the team overview's fields, 27 made interval ends exact and rounds exact halves up, as the app does, 28 counted low-rate games in every league baseline, 29 reworded counters and self-scout notes, 30 corrected the team overview's player game counts, 31 added per-game counts to setups, 32 the analysed totals, 33 and 34 the opening-duel rare spots, 35 made every team rate's interval allow for rounds of one game being alike, 36 corrected the site-lean test for the economy-site cells tested, 37 required a team-specific setup to be rare in the area around its spot as well); re-read them if the store is rebuilt. Test and coverage figures were measured on 2026-12-13.
 
 **Project name:** Sightline
 
@@ -23,7 +23,7 @@ The answers are already in the match data, but nobody can count 42,000 rounds by
 
 Pick a team and a map. Sightline ranks what that team repeats, and draws each habit on a floor plan built from recorded player positions.
 
-- **Tendencies.** Ranked findings. Each one is a sentence filled with counted rounds, a 95% interval that allows for rounds of one game being alike, the rate other teams show in comparable rounds, and a suggested counter. A habit the whole league shares is labelled *map-standard* and ranked down. A habit at twice the league rate or more is labelled *team-specific*.
+- **Tendencies.** Ranked findings. Each one is a sentence filled with counted rounds, a 95% interval that allows for rounds of one game being alike, the rate other teams show in comparable rounds, and a suggested counter. A habit the whole league shares is labelled *map-standard* and ranked down. A habit at twice the league rate or more, both at its exact spot and within at least 8 m of it, is labelled *team-specific*; one that is rare only at its exact spot says so.
 - **Utility.** Repeated setups found by clustering every cast of an ability, with timing, aim consistency and the round-win difference with and without the setup (stated as correlation, with a Newcombe interval, and hidden below 10 rounds on either side).
 - **Operator.** Who holds it, on which buys, and where it fights in the first 20 seconds. Its median position is ranked against the medians of the other teams on the same map and side, and becomes a finding only when a distribution-free 95% interval for it lies clear of the league median.
 - **Attack.** Plant-site share for each economy (pistol, eco, half buy, full buy). A site lean is called only when its lower bound, Bonferroni-corrected for every economy-site cell tested for that team and map, beats both chance and the league's share in that economy.
@@ -41,8 +41,8 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
    - Counter: the data shows where the screen is cast from, when and with what aim, not where it lands. So expect the sightline along that aim line to be cut during the buy phase, and time the push around it or contest the caster at A Sewer.
 2. **Self-scout, Cloud9 on Lotus attack.**
    - Xeppaa sets Shear on Vyse by the attacker spawn, watching the flank, in **50 of 79 rounds** on Vyse across all 7 of those games (63%); Vyse was in 7 of Cloud9's 13 Lotus games.
-   - The league does it in **148 of 3,601** comparable rounds (4.1%).
-   - An opponent scouting Cloud9 would see it.
+   - Other teams' Vyses set it within the same 3.2 m in **148 of 3,601** comparable rounds (4.1%), and anywhere within 8 m in **673 of 3,601** (18.7%). So the area is used by other teams too; Cloud9's exact, repeated spot is what stands out, at 3.4 times the league's area rate.
+   - An opponent scouting Cloud9 would see it. NRG sets Shear around the same spawn too (47 of 117 rounds), but its casts spread over 13.5 m, where the league does the same in 45% of rounds, so NRG's card reads map-standard.
 
 ## How I built it
 
@@ -58,8 +58,8 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
 - **API (FastAPI)** with a versioned result cache, so a changed method never serves a stale answer.
 - **App (React + TypeScript, Vite).** The floor plans are drawn from position data rather than Riot artwork. Each repeated setup is drawn as its cast spot and aim ray, the "sightline" the product is named after.
 - **Tests.**
-  - 293 pytest tests on synthetic feeds and synthetic stores; 93% line coverage of `sightline/`, 87–100% of each analysis module and 97% of the API.
-  - 77 Vitest tests on the frontend: the helpers that format every printed number, the rate bar's fraction, counts label and interval, the per-game row, the evidence panel's interval note, the map legend for each kind of layer, the match-sheet pin rules (keys, refresh, stored-pin checks) and render tests of the match sheet.
+  - 298 pytest tests on synthetic feeds and synthetic stores; 93% line coverage of `sightline/`, 87–100% of each analysis module and 97% of the API.
+  - 82 Vitest tests on the frontend: the helpers that format every printed number, the rate bar's fraction, counts label and interval, the per-game row, the evidence panel's interval note, the map legend for each kind of layer, the league label and rows for both circles, the match-sheet pin rules (keys, refresh, stored-pin checks) and render tests of the match sheet.
   - Invariant checks on the real store: one row per player per round, ten players per round, and others.
   - A check that fails if any licensed data file is tracked by Git.
 
@@ -70,7 +70,7 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
   - Shared run configurations for serve, tests, check and cache warm-up, committed in `.idea/runConfigurations/`.
   - The test runner with coverage, which first measured how thin the analysis tests were: 10–22% on the analysis modules.
 - **Claude Agent in JetBrains Air (inside PyCharm)**
-  - It fixed thirty-three issues from the project's skeptical self-reviews, each as its own commit made from Air:
+  - It fixed thirty-four issues from the project's skeptical self-reviews, each as its own commit made from Air:
     - thrown-trap utility classed as placed devices;
     - site leans tested against zero instead of chance and the league;
     - an early-Operator finding with a hidden denominator;
@@ -99,7 +99,8 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
     - an opening-duel analysis that borrowed the utility bar and could never fire, rebuilt to judge spots against the league with a correction for the many areas tested;
     - a map legend that described casts and aim for layers that draw neither;
     - intervals that treated the rounds of one game as independent, and a site-lean test with no correction for the many sites and buys tested;
-    - match-sheet pins that mixed up findings with the same id on different maps, kept printing numbers from an older analysis, and could blank the app when a stored pin was damaged.
+    - match-sheet pins that mixed up findings with the same id on different maps, kept printing numbers from an older analysis, and could blank the app when a stored pin was damaged;
+    - a team-specific label that depended on how tightly the team itself casts.
   - The prompts are in the repository word for word (`docs/air/PROMPTS.md`), and the session log with screenshots is in `docs/JETBRAINS.md`.
   - Every Air commit was then reviewed outside the IDE against the real store.
 
@@ -109,7 +110,7 @@ What was not done in JetBrains tools: most of the original pipeline, analysis an
 
 - **Honest statistics.**
   - The first site-lean test compared a team's share with zero, so nearly every team "leaned" somewhere. Testing against chance and the league cut attack findings from 380 to 14 across the 159 team-maps measured at the time.
-  - A team's setup rate and the league baseline were first counted by different rules, which inflated lift (Shear on Lotus went from a reported 60/79 to 48/79). Later the shared circle itself proved too tight for very tight clusters: NRG's Haven baseline went from 6 of 1,458 rounds to 66, and the lift from 178 to 16. Shear now reads 50/79 against 148/3,601.
+  - A team's setup rate and the league baseline were first counted by different rules, which inflated lift (Shear on Lotus went from a reported 60/79 to 48/79). Later the shared circle itself proved too tight for very tight clusters: NRG's Haven baseline went from 6 of 1,458 rounds to 66, and the lift from 178 to 16. Shear now reads 50/79 against 148/3,601. A re-score then showed the label still depended on how tightly the team itself casts (Shear's lift is 15.4 in its 3.2 m circle, 3.4 within 8 m), so a setup is now team-specific only when it is rare in an area of at least 8 m as well: 79 of 143 team-specific setups on the 84 review team-maps became "rare at this exact spot".
 - **A bug hiding in plain sight.** Operator "forwardness" was measured between spawn points taken at the end of the buy phase, when defenders have already walked to their sites, so the two "spawns" were 34 m apart instead of 114 m. The Air agent traced it to the raw feed, fixed the parser and rebuilt the store.
 - **Maps nobody recognised.** The feed gives positions but no site names, and the floor plans drawn from those positions looked oddly unfamiliar. Matching the plant clusters to published site positions showed that GRID uses the game's own world coordinates, and laying the floor plans over the published minimaps showed why they looked wrong: every map was drawn mirrored. The maps are now drawn as in the game, and sites and spots carry callout names ("at A Lobby", "on B site").
 - **The data licence.** GRID data cannot be redistributed, so Sightline runs locally and builds its store from the official data repository. Nothing derived from the data is in the repo.

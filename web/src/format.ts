@@ -37,6 +37,8 @@ export function spawnAxis(v: number | null | undefined): string {
 export const ci = (r: Rate) => `${pct(r.lo)}–${pct(r.hi)}`
 export const frac = (r: Rate) => `${r.k}/${r.n}`
 export const metres = (cm: number | null | undefined) => (cm === null || cm === undefined ? '–' : `${Math.round(cm / 100)} m`)
+/** A radius to one decimal, as the analysis prints it: "3.2 m", "8 m". */
+export const metres1 = (cm: number) => `${Math.round(cm / 10) / 10} m`
 
 /** How often the habit happens, at worst: from the low end of the Wilson 95% interval (stats.confidence_label).
  *  The API keys (high/medium/low/insufficient) stay; only the words a reader sees say what they measure. */
