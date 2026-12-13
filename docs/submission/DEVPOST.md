@@ -108,7 +108,7 @@ What was not done in JetBrains tools: most of the original pipeline, analysis an
 ## Accomplishments that I'm proud of
 
 - Every finding lists the rounds it was counted from, and every round opens as a replay of the recorded events.
-- The mistakes are public. `AI_SHOWCASE.md` lists fourteen errors the AI made, how each was caught and what changed.
+- The mistakes are public. `AI_SHOWCASE.md` lists fifteen errors the AI made, how each was caught and what changed.
 - A coach can bring their own GRID files (`python -m sightline build --feeds <folder>`) and self-scout their own team, so the tool keeps working after the hackathon.
 
 ## What I learned
