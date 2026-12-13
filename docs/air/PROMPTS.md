@@ -1185,3 +1185,69 @@ Read AGENTS.md again, then fix issue 44 in one commit. Same rules:
 Update DEVPOST.md, HANDOFF.md and the README only where a stated fact changes (for example the Vitest count),
 with the numbers you measured. Say anything you could not verify. Do not push.
 ```
+
+## Issue 45: the twenty-first prompt, sent 2026-12-13
+
+```
+Your commit 0d6e6f3 (issue 44) was reviewed outside the IDE: 306 pytest tests and 93 Vitest tests pass, the build
+and sightline check pass. In a browser, all 79 Tendencies cards of Cloud9 and NRG on every map they played were
+read from the page and checked: 53 carry a multiple on the chip, 46 name a circle, and none breaks the rule that
+the multiple is the card's rate over a league rate the card prints.
+
+This prompt is issue 45, a design issue. The 2026-12-13 (b) re-score gave Design 6, its lowest score, and called
+the cards "walls of statistics". Claude Code measured the Tendencies board in a browser (Cloud9 on Lotus, 11
+findings), before writing this. Read issue 45's row in docs/judging/SELF_REVIEW.md first.
+- At 1440x900 the findings list starts at y=288 and is 556 px tall; cards are 257-313 px tall at a 338 px column,
+  so one card is fully visible at a time and the 11 findings take 3,246 px of scrolling.
+- At 1280x800 the list is 439 px tall and the cards 296-352 px: again one card fully visible.
+- Inside a card at 1280x800: kicker 17 px, title 20 px, statement 137 px, rate row 71 px (the sub line wraps to
+  three lines: "50/79 attack rounds on Vyse with this setup · 95% CI 49%–75% · league 4% within 3.2 m, 19% within
+  8 m"), chip row 43 px.
+- The statement on a card is 175-234 characters, and the selected card's statement is repeated word for word in
+  the Finding panel on the right.
+The list is where a coach scans and compares; at one card per screen it cannot do that job.
+
+The owner chose compact cards. Build them:
+- Goal: at least 4 cards fully visible in the findings list at 1440x900 and at least 3 at 1280x800, on Cloud9 Lotus
+  and NRG Haven. That is a typical card height of about 130-150 px at the current column width. Do not get there
+  by shrinking type below 12 px or by removing information the rules require.
+- Every card keeps: the side tag and kind, the title, the big rate, k/n with what n counts and the 95% CI (AGENTS.md:
+  every rate carries its count and interval), the league rate(s) the chip divides by (the issue 44 rule, checked by
+  web/src/components/leagueCircles.test.tsx, must still hold), the confidence glyph, the league chip, and the pin
+  button with its accessible name.
+- The statement: on the card it may be shortened visually (for example clamped to two lines), because the full
+  sentence is in the Finding panel when the card is selected. The full sentence must stay in the DOM and in the
+  card's accessible name, so a screen reader still hears it. Do not rewrite or shorten the statement text in the
+  analysis; this is a frontend change only, and no API output changes (no ANALYSIS_VERSION bump).
+- Reorganise the number rows so they stop wrapping into three lines at a 338 px column: decide what sits on one line
+  with the big rate and what moves to a second line, and keep the k/n, CI and league numbers readable in the ledger
+  voice. Keep the visual language that exists (tokens in styles.css, the ledger font for numbers, the accent only for
+  the team-specific chip and the selection mark); add no new colours.
+- Apply the same density to the Utility view's setup list (SetupRow in views/Utility.tsx), which shares the card
+  styles, so the two lists look like one system.
+- Check the narrow layouts still work: 768 px (one column) and 375 px, with no horizontal overflow and nothing
+  clipped. Focus stays visible on the card and the pin button; nothing new moves when prefers-reduced-motion is set.
+- The match sheet and its print view are not part of this change; leave them as they are unless a shared style
+  forces a change, and then say which.
+
+Tests (Vitest, synthetic findings only):
+- A render test of FindingCard that checks the card still contains the title, the big rate, k/n with its count
+  label, the 95% CI, the league text, the chip and the pin button's accessible name, and that the full statement is
+  present in the markup (whatever the visual clamp).
+- Keep leagueCircles.test.tsx passing; update its selectors only if the markup it reads moved, and say so.
+- If you add a CSS rule the layout depends on (for example a line clamp), test that the class is applied.
+You cannot measure layout in a browser from the IDE; say which of the goals above you could not check, and Claude
+Code will measure them in a browser at 1440x900, 1280x800, 768 and 375 px in the review.
+
+Read AGENTS.md again, then fix issue 45 in one commit. Same rules:
+- Before the commit run python -m pytest, cd web && npm test, cd web && npm run build, and python -m sightline
+  check. All must pass.
+- Stage only the files you changed, by name. Never git add -A. Never stage .cache/, .venv/, web/dist/,
+  web/node_modules/, *.sqlite, *.zst, *.jsonl, .claude/, .impeccable/, .idea/httpRequests/, social/.
+- One-line subject, short body, then "Made with Claude Agent in JetBrains Air (PyCharm)." before trailers.
+- Tests use synthetic inputs only. Never claim a tool ran when it did not.
+- Mark issue 45 in SELF_REVIEW.md as fixed, with the date and what changed.
+
+Update DEVPOST.md, HANDOFF.md and the README only where a stated fact changes (for example the Vitest count), with
+the numbers you measured. Say anything you could not verify. Do not push.
+```
