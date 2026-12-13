@@ -140,3 +140,58 @@ def test_summary_counts_the_games_behind_each_share():
     out = attack.summarise(_rounds([("S2", 40)] * 9 + [("S1", 40)]), SITES, _site, {})
     assert (out["full"]["sites"]["S2"]["games_k"], out["full"]["sites"]["S2"]["games_n"]) == (3, 3)
     assert out["full"]["sites"]["S1"]["games_k"] == 1
+
+
+# --- issue 41: the lean test is corrected for the economy-site cells tested -----------------------------------
+
+S3 = ["S1", "S2", "S3"]
+
+
+def _league3():
+    """Other teams' full-buy plants: 28 of 60 on S1 (46.7%), the rest on S2 and S3."""
+    return attack.league_shares(_rounds([("S1", 50)] * 28 + [("S2", 50)] * 16 + [("S3", 50)] * 16, team="OTHER"),
+                                "T1", S3, _site)
+
+
+def test_the_correction_counts_every_economy_with_a_plant_times_the_sites():
+    team = _rounds([("S1", 40)] * 10 + [("S2", 40)] * 2)
+    assert attack.summarise(team, S3, _site, {})["full"]["tests"] == 3
+    eco = _rounds([("S2", 40)] * 3, loadout=ECO, start=30)
+    no_plant = _rounds([("no_plant", None)] * 4, loadout=PISTOL, start=1)  # a bucket with no plant is not tested
+    out = attack.summarise(team + eco + no_plant, S3, _site, {})
+    assert out["full"]["tests"] == out["eco"]["tests"] == 6
+    assert set(out["full"]["lean_bound"]) == set(S3)
+
+
+def test_a_lean_that_holds_for_one_bucket_is_dropped_once_more_cells_are_tested():
+    team = _rounds([("S1", 40)] * 10 + [("S2", 40)] + [("S3", 40)])  # 10 of 12 full-buy plants on S1, 3 games
+    one = attack.summarise(team, S3, _site, _league3())["full"]
+    assert one["leans"] == ["S1"] and one["tests"] == 3
+    assert one["lean_bound"]["S1"] < one["sites"]["S1"]["lo"]  # corrected for 3 cells: below the 95% bound …
+    assert one["lean_bound"]["S1"] > 28 / 60  # … but still above the league
+    two = attack.summarise(team + _rounds([("S2", 40)] * 3, loadout=ECO, start=30), S3, _site, _league3())["full"]
+    assert two["tests"] == 6 and two["lean_bound"]["S1"] < 28 / 60 < two["sites"]["S1"]["lo"]
+    assert two["leans"] == []  # the uncorrected 95% bound would have called it
+
+
+def test_the_corrected_bound_allows_for_games_and_matches_bonferroni_z():
+    k_keys = [("G1", r) for r in range(10)]
+    n_keys = k_keys + [("G2", r) for r in range(10)] + [("G3", r) for r in range(10)]  # all in one of 3 games
+    z = stats.bonferroni_z(12)
+    assert attack.corrected_bound(None, None, 10, 30, 12) == stats.wilson(10, 30, z)[0]
+    assert attack.corrected_bound(k_keys, n_keys, 10, 30, 12) == stats.game_rate([(10, 10), (0, 10), (0, 10)], z)["lo"]
+    assert attack.corrected_bound(k_keys, n_keys, 10, 30, 12) < stats.wilson(10, 30, z)[0]
+
+
+def test_lean_uses_the_bound_it_is_given():
+    r = stats.rate(18, 20).as_dict()
+    assert attack.lean(r, 2, stats.rate(30, 60).as_dict())["lean"] is True
+    assert attack.lean(r, 2, stats.rate(30, 60).as_dict(), lo=0.49)["lean"] is False
+
+
+def test_the_finding_says_the_bound_is_corrected_and_for_how_many_cells():
+    team = _rounds([("S1", 40)] * 10 + [("S2", 40)] + [("S3", 40)])
+    (f,) = findings.attack_site_findings(attack.summarise(team, S3, _site, _league3()), self_scout=False)
+    assert f["context"].startswith("Called a lean because the lower bound (")
+    assert "), corrected for the 3 economy-site cells tested, is above both chance and the league share." in f["context"]
+    assert f["score"] == f["rate"]["lo"]  # ranked by the 95% bound, as before

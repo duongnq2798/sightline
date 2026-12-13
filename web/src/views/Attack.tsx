@@ -48,7 +48,7 @@ export function Attack({ team, map, lastN, geom, onRound }: {
                 </table>
                 <p className="muted" style={{ margin: '8px 0 0', fontSize: 12 }}>
                   Share of their plants by site. {cur.planted} of {cur.rounds} rounds planted; {cur.no_plant} without a plant.
-                  A lean needs at least 6 plants and the 95% lower bound above both chance and the league's share in {ECON_LABEL[econ].toLowerCase()} rounds.
+                  A lean needs at least 6 plants from 3 games and a lower bound above both chance and the league's share in {ECON_LABEL[econ].toLowerCase()} rounds{cur.tests ? `, corrected for the ${cur.tests} economy-site cells tested` : ''}.
                 </p>
               </div>
               <div className="card">

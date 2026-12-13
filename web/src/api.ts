@@ -109,8 +109,11 @@ export interface AttackEconomy {
   chance: number | null
   /** Other teams' share of plants per site in this economy; null when under 20 league plants. */
   league: Record<string, Rate | null>
-  /** Sites whose 95% lower bound is above both chance and the league share. */
+  /** Sites whose lower bound, Bonferroni-corrected for the ``tests`` economy-site cells, is above both chance and the league share. */
   leans: string[]
+  tests?: number
+  /** Each site's corrected lower bound, the one the lean test uses. */
+  lean_bound?: Record<string, number>
   predictability: number | null
   plant_timing: Record<string, { median: number; p25: number; p75: number; n: number }>
   site_win: Record<string, Rate>

@@ -1,6 +1,6 @@
 # Devpost submission text
 
-Paste each section into the matching Devpost field. Numbers were read from the built store on 2026-12-12 (`ANALYSIS_VERSION` 25; on 2026-12-13, 26 changed only the team overview's fields, 27 made interval ends exact and rounds exact halves up, as the app does, 28 counted low-rate games in every league baseline, 29 reworded counters and self-scout notes, 30 corrected the team overview's player game counts, 31 added per-game counts to setups, 32 the analysed totals, 33 and 34 the opening-duel rare spots, 35 made every team rate's interval allow for rounds of one game being alike); re-read them if the store is rebuilt. Test and coverage figures were measured on 2026-12-13.
+Paste each section into the matching Devpost field. Numbers were read from the built store on 2026-12-12 (`ANALYSIS_VERSION` 25; on 2026-12-13, 26 changed only the team overview's fields, 27 made interval ends exact and rounds exact halves up, as the app does, 28 counted low-rate games in every league baseline, 29 reworded counters and self-scout notes, 30 corrected the team overview's player game counts, 31 added per-game counts to setups, 32 the analysed totals, 33 and 34 the opening-duel rare spots, 35 made every team rate's interval allow for rounds of one game being alike, 36 corrected the site-lean test for the economy-site cells tested); re-read them if the store is rebuilt. Test and coverage figures were measured on 2026-12-13.
 
 **Project name:** Sightline
 
@@ -26,7 +26,7 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
 - **Tendencies.** Ranked findings. Each one is a sentence filled with counted rounds, a 95% interval that allows for rounds of one game being alike, the rate other teams show in comparable rounds, and a suggested counter. A habit the whole league shares is labelled *map-standard* and ranked down. A habit at twice the league rate or more is labelled *team-specific*.
 - **Utility.** Repeated setups found by clustering every cast of an ability, with timing, aim consistency and the round-win difference with and without the setup (stated as correlation, with a Newcombe interval, and hidden below 10 rounds on either side).
 - **Operator.** Who holds it, on which buys, and where it fights in the first 20 seconds. Its median position is ranked against the medians of the other teams on the same map and side, and becomes a finding only when a distribution-free 95% interval for it lies clear of the league median.
-- **Attack.** Plant-site share for each economy (pistol, eco, half buy, full buy). A site lean is called only when its 95% lower bound beats both chance and the league's share in that economy.
+- **Attack.** Plant-site share for each economy (pistol, eco, half buy, full buy). A site lean is called only when its lower bound, Bonferroni-corrected for every economy-site cell tested for that team and map, beats both chance and the league's share in that economy.
 - **Opening duels.** Where a team's first duel of the round happens, by callout area, shown only as a rare spot: an area well above other teams' rate after a Bonferroni correction over every area tested (Cloud9's Lotus defense at A Top: 11 of 134 rounds against 2.4% of other teams', won 6 of the 11). It is labelled a minority of rounds, not a habit.
 - **Round replay.** Every finding lists its rounds, and any round replays from the recorded casts, kills, plants and positions.
 - **Match sheet.** Pinned findings become one printable page for the players.
@@ -58,7 +58,7 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
 - **API (FastAPI)** with a versioned result cache, so a changed method never serves a stale answer.
 - **App (React + TypeScript, Vite).** The floor plans are drawn from position data rather than Riot artwork. Each repeated setup is drawn as its cast spot and aim ray, the "sightline" the product is named after.
 - **Tests.**
-  - 288 pytest tests on synthetic feeds and synthetic stores; 93% line coverage of `sightline/`, 87–100% of each analysis module and 97% of the API.
+  - 293 pytest tests on synthetic feeds and synthetic stores; 93% line coverage of `sightline/`, 87–100% of each analysis module and 97% of the API.
   - 59 Vitest tests on the frontend: the helpers that format every printed number, the rate bar's fraction, counts label and interval, the per-game row, the evidence panel's interval note, and the map legend for each kind of layer.
   - Invariant checks on the real store: one row per player per round, ten players per round, and others.
   - A check that fails if any licensed data file is tracked by Git.
@@ -98,7 +98,7 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
     - a top line that counted games the feed had rolled back;
     - an opening-duel analysis that borrowed the utility bar and could never fire, rebuilt to judge spots against the league with a correction for the many areas tested;
     - a map legend that described casts and aim for layers that draw neither;
-    - intervals that treated the rounds of one game as independent.
+    - intervals that treated the rounds of one game as independent, and a site-lean test with no correction for the many sites and buys tested.
   - The prompts are in the repository word for word (`docs/air/PROMPTS.md`), and the session log with screenshots is in `docs/JETBRAINS.md`.
   - Every Air commit was then reviewed outside the IDE against the real store.
 

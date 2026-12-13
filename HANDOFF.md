@@ -23,7 +23,7 @@ Last updated 2026-12-12. Read this first when picking the project up in a new se
 | `11ce243` | PyCharm run configurations (`.idea/runConfigurations/`), `AGENTS.md`, `docs/JETBRAINS.md` setup |
 
 **State at the last check:**
-- 276 pytest tests passing, 93% line coverage of `sightline/`, 97% of `sightline/api/app.py`; 57 frontend tests (`cd web && npm test`, Vitest 5.1.2) (2026-12-13). `ANALYSIS_VERSION` 34.
+- 293 pytest tests passing, 93% line coverage of `sightline/`, 97% of `sightline/api/app.py`; 59 frontend tests (`cd web && npm test`, Vitest 5.1.2) (2026-12-13). `ANALYSIS_VERSION` 36.
 - `python -m sightline check` reports OK.
 - The UI was checked at 1440, 1280, 1024, 768 and 375 px.
 
@@ -82,6 +82,7 @@ Last updated 2026-12-12. Read this first when picking the project up in a new se
    - Issue 40 sent to Air as the sixteenth prompt: the legend is fixed text for all five layer kinds (setup, duel, Operator disc, plant ring, none); build it from the drawn layer, with Vitest tests.
    - Issue 40 done in Air (`e14144f`), reviewed: the legend follows each layer kind in the browser; 57 Vitest tests. Rows still open in SELF_REVIEW: 1 (in progress) and 21 (README screenshots, the owner's decision).
    - Opened issue 41 from the re-score (game-allowing intervals; a correction for the site-lean test). Owner chose both; sent to Air as the seventeenth prompt. Measured first: 64 of 381 setups fall below the bar; NRG Haven's Viper lower bound 58% -> 44%; 1 of 5 leans dropped.
+   - Issue 41 done in Air in two commits (game-allowing intervals; Bonferroni-corrected site leans). On the 84 review team-maps: setups 402 → 332, 29 high → medium, duel spots 24 → 21, lean findings 4 → 2. NRG Haven Viper 95% CI 44–90% (was 58–84%), Cloud9 Lotus Shear 49–75% (was 52–73%); both still rank 1. Waiting for Claude Code's review.
 
    After the analysis changes, bump `ANALYSIS_VERSION` in `sightline/api/cache.py`.
 2. Keep recording each Air session in `docs/JETBRAINS.md` and `docs/air/PROMPTS.md`, and each statistical bug caught by review in `AI_SHOWCASE.md`.

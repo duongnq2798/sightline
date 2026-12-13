@@ -9,8 +9,11 @@ A site *lean* is judged against two references, not against 0:
 * chance: 1 / k, with k the number of sites on the map
 * the league: the share of other teams' plants on that site in the same economy bucket
 
-A bucket leans to a site only when the Wilson 95% lower bound of the team's share is above both, and the
-team planted at least MIN_PLANTS times in that bucket.
+A bucket leans to a site only when the lower bound of the team's share is above both, and the team planted at
+least MIN_PLANTS times in that bucket from at least ``stats.MIN_GAMES`` games. The bound is Bonferroni-corrected
+over every economy-site cell tested for the team, map and side (each economy bucket with a plant, times the
+sites), so that looking at up to 4 x 3 cells does not let a chance lean through; and, like every team rate, it
+allows for rounds of one game being alike (``stats.game_rate``).
 """
 from __future__ import annotations
 
@@ -42,19 +45,30 @@ def timing(ts: Iterable[float | None]) -> dict | None:
     return {"median": ts[len(ts) // 2], "p25": ts[len(ts) // 4], "p75": ts[(3 * len(ts)) // 4], "n": len(ts)}
 
 
-def lean(r: dict, n_sites: int, league: dict | None) -> dict:
+def lean(r: dict, n_sites: int, league: dict | None, lo: float | None = None) -> dict:
     """Is the team's share on one site above chance (1/k) and above the league's share for that site?
 
+    ``lo`` is the lower bound the test uses (the corrected one from ``corrected_bound``); by default the rate's own.
     The league reference counts only when it rests on at least MIN_LEAGUE_PLANTS plants; without it no lean
     is called, because one of the two references is missing."""
+    lo = r["lo"] if lo is None else lo
     chance = 1.0 / n_sites if n_sites else None
     league_ok = bool(league) and league["n"] >= MIN_LEAGUE_PLANTS
     # Plants from fewer than stats.MIN_GAMES games are shown but never called a lean (rounds of one game
     # share a plan, so they are not independent).
     enough_games = r.get("games_k") is None or r["games_k"] >= stats.MIN_GAMES
     is_lean = (chance is not None and league_ok and r["n"] >= MIN_PLANTS and enough_games
-               and r["lo"] > chance and r["lo"] > league["p"])
+               and lo > chance and lo > league["p"])
     return {"chance": chance, "league": league if league_ok else None, "lean": is_lean}
+
+
+def corrected_bound(k_keys, n_keys, k: int, n: int, tests: int) -> float:
+    """The lower bound of a plant share at the Bonferroni level for ``tests`` cells (``stats.bonferroni_z``),
+    allowing for rounds of one game being alike when the round keys are known (else plain Wilson at that z)."""
+    z = stats.bonferroni_z(tests)
+    if k_keys is None:
+        return stats.wilson(k, n, z)[0]
+    return stats.game_rate(stats.per_game_counts(k_keys, n_keys), z)["lo"]
 
 
 def summarise(rounds: list[dict], site_ids: list[str], site_of: Callable[[dict], str],
@@ -67,6 +81,9 @@ def summarise(rounds: list[dict], site_ids: list[str], site_of: Callable[[dict],
     for r in rounds:
         groups[economy_bucket(r["round_no"], r["att_loadout"])].append((r, site_of(r)))
     out = {}
+    # Every economy-site cell looked at: each bucket with at least one plant, times the sites. The correction
+    # counts all of them, not only the cells that meet the minimums (as for opening-duel areas).
+    tests = len(site_ids) * sum(1 for rs in groups.values() if any(s != "no_plant" for _, s in rs))
     for b in ECONOMIES:
         rs = groups.get(b)
         if not rs:
@@ -74,11 +91,14 @@ def summarise(rounds: list[dict], site_ids: list[str], site_of: Callable[[dict],
         c = Counter(s for _, s in rs)
         planted = sum(v for k, v in c.items() if k != "no_plant")
         shares = {s: stats.rate(c.get(s, 0), planted).as_dict() for s in site_ids}
+        keys = None
         if all("game_id" in r for r, _ in rs):  # distinct games behind each share (k) and behind all plants (n)
             planted_keys = [(r["game_id"], r["round_no"]) for r, q in rs if q != "no_plant"]
-            shares = {s: stats.with_games(shares[s], [(r["game_id"], r["round_no"]) for r, q in rs if q == s], planted_keys)
-                      for s in site_ids}
-        refs = {s: lean(shares[s], len(site_ids), league.get(b, {}).get(s)) for s in site_ids}
+            keys = {s: [(r["game_id"], r["round_no"]) for r, q in rs if q == s] for s in site_ids}
+            shares = {s: stats.with_games(shares[s], keys[s], planted_keys) for s in site_ids}
+        bound = {s: corrected_bound(keys[s] if keys else None, planted_keys if keys else None,
+                                    shares[s]["k"], planted, tests) for s in site_ids} if planted else {}
+        refs = {s: lean(shares[s], len(site_ids), league.get(b, {}).get(s), bound.get(s)) for s in site_ids}
         wins: dict[str, list[int]] = defaultdict(lambda: [0, 0])
         for r, s in rs:
             wins[s][0] += 1 if r["won"] else 0
@@ -91,6 +111,8 @@ def summarise(rounds: list[dict], site_ids: list[str], site_of: Callable[[dict],
             "chance": (1.0 / len(site_ids)) if site_ids else None,
             "league": {s: refs[s]["league"] for s in site_ids},
             "leans": [s for s in site_ids if refs[s]["lean"]],
+            "tests": tests,  # economy-site cells the lean test is corrected for
+            "lean_bound": bound,  # each site's corrected lower bound, the one the lean test uses
             "predictability": stats.predictability([c.get(s, 0) for s in site_ids]) if planted else None,
             "plant_timing": {s: t for s in site_ids if (t := timing(r["plant_t"] for r, q in rs if q == s))},
             "site_win": {s: stats.rate(w, n).as_dict() for s, (w, n) in wins.items()},

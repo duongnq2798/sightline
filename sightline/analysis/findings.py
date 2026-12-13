@@ -421,7 +421,7 @@ def _attack_findings(team_id: str, map_name: str, since: str | None, self_scout:
 
 
 def attack_site_findings(by_economy: dict, self_scout: bool, site_names: dict[str, str] | None = None) -> list[dict]:
-    """One finding per (economy, site) whose Wilson lower bound beats both chance and the league share.
+    """One finding per (economy, site) whose corrected lower bound beats both chance and the league share.
 
     ``site_names`` maps the stable site id (S1, …) to its display phrase ("B site"); ids stay in finding ids."""
     out = []
@@ -435,7 +435,10 @@ def attack_site_findings(by_economy: dict, self_scout: bool, site_names: dict[st
             nm = (site_names or {}).get(site, site)
             lg = b["league"][site]
             t = b["plant_timing"].get(site)
-            lo_s, chance_s, league_s = _pct_apart(r["lo"], b["chance"], lg["p"])
+            m = b.get("tests")
+            lo_s, chance_s, league_s = _pct_apart(b.get("lean_bound", {}).get(site, r["lo"]), b["chance"], lg["p"])
+            why = (f"the lower bound ({lo_s}), corrected for the {m} economy-site cells tested, is above both chance and the league share"
+                   if m else f"the 95% lower bound ({lo_s}) is above both chance and the league share")
             stmt = (f"{_pct(r['p'])} of their {label} plants are on {nm} ({r['k']}/{r['n']}{_games(r)}), where chance is "
                     f"{chance_s} and the league plants {nm} in {league_s} of {label} plants ({lg['k']}/{lg['n']})")
             if t:
@@ -445,7 +448,7 @@ def attack_site_findings(by_economy: dict, self_scout: bool, site_names: dict[st
                 "id": f"attack:{econ}:{site}", "kind": "attack_site", "class": "site", "side": "attacker",
                 "title": f"{label.capitalize()} attacks lean to {nm}",
                 "statement": stmt,
-                "context": (f"Called a lean because the 95% lower bound ({lo_s}) is above both chance and the league share. "
+                "context": (f"Called a lean because {why}. "
                             f"{b['no_plant']} of {b['rounds']} {label} rounds had no plant and are not counted."),
                 "counter": None if self_scout else f"On their {label} rounds, shade defensive resources toward {nm} and keep a fast rotate available.",
                 "self_scout_note": f"Your {label} site choice is {_pct(r['p'])} {nm}; an opponent can stack it." if self_scout else None,

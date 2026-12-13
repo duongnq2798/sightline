@@ -46,13 +46,14 @@ def _economy(lo, league_p, chance=1 / 3):
     r = {"k": 6, "n": 9, "p": 6 / 9, "lo": lo, "hi": 0.9, "confidence": "medium", "games_k": 3, "games_n": 4}
     lg = {"k": 147, "n": 419, "p": league_p, "lo": 0.3, "hi": 0.4, "confidence": "medium"}
     return {"pistol": {"rounds": 12, "planted": 9, "no_plant": 3, "sites": {"S3": r}, "chance": chance,
-                       "league": {"S3": lg}, "leans": ["S3"], "predictability": 0.3, "plant_timing": {},
+                       "league": {"S3": lg}, "leans": ["S3"], "tests": 12, "lean_bound": {"S3": lo},
+                       "predictability": 0.3, "plant_timing": {},
                        "site_win": {}, "evidence": {}, "evidence_total": {}}}
 
 
 def test_a_lower_bound_and_league_share_equal_at_whole_percent_get_one_decimal():
     (f,) = findings.attack_site_findings(_economy(lo=0.3542, league_p=0.3508), self_scout=False, site_names={"S3": "C site"})
-    assert "lower bound (35.4%)" in f["context"]
+    assert "lower bound (35.4%), corrected for the 12 economy-site cells tested" in f["context"]
     assert "the league plants C site in 35.1% of pistol plants" in f["statement"]
     assert "chance is 33.3%" in f["statement"]
 
