@@ -72,6 +72,7 @@ Last updated 2026-12-12. Read this first when picking the project up in a new se
    - Issues 23, 24, 25 (second re-score) done in Air (`cf8f85a`, `0624603`, `8514845`, `1db09b2`), reviewed: 608 → 369 findings for the ten warmed teams (habits from fewer than 3 games are not ranked), 35 of 95 team-maps empty; new Operator-position finding on 3 team-maps; both demo findings keep rank 1.
    - Issues 27, 17 (`3be4aac`, `1f686e6`) and 29, 28 (`612f6d4`, `0a4a85a`) done in Air, reviewed; 464 findings unchanged by 29 and 28 apart from the new `rate_label`; 26 of 26 spawn markers on drawn floor.
    - Issues 30, 31 done in Air (`36862da`, `7dc18b8`), reviewed. Their new `pct` rule opened issue 32 (a perfect rate's upper bound prints ">99.9%"; card and statement disagree): open, for the next Air prompt.
+   - Issue 32 done in Air (`4c0d1cd`), reviewed: exact Wilson ends, one percentage rule; 464 findings keep ids, k, n, p and order, 22 change text by an exact half rounded up; the 66/66 card reads "94%–100%".
 
    After the analysis changes, bump `ANALYSIS_VERSION` in `sightline/api/cache.py`.
 2. Keep recording each Air session in `docs/JETBRAINS.md` and `docs/air/PROMPTS.md`, and each statistical bug caught by review in `AI_SHOWCASE.md`.

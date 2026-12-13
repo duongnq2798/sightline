@@ -1,6 +1,6 @@
 # JetBrains usage
 
-**Status (2026-12-12): PyCharm and JetBrains Air in use.** Self-review issues 3, 4, 5, 7, 8, 9, 10, 14, 15, 16, 17, 18, 19, 20, 23, 24, 25, 27, 28, 29, 30 and 31, and the place wording, were fixed by the Claude Agent inside Air and committed from there (26 commits, including an HTTP Client request file). Before 2026-12-12 nothing in this repository was produced in a JetBrains tool. The shared run configurations in `.idea/runConfigurations/` and `AGENTS.md` were written outside the IDE, to prepare the project for it. This file records what actually happened, with evidence, and never claims usage that did not happen.
+**Status (2026-12-12): PyCharm and JetBrains Air in use.** Self-review issues 3, 4, 5, 7, 8, 9, 10, 14, 15, 16, 17, 18, 19, 20, 23, 24, 25, 27, 28, 29, 30, 31 and 32, and the place wording, were fixed by the Claude Agent inside Air and committed from there (27 commits, including an HTTP Client request file). Before 2026-12-12 nothing in this repository was produced in a JetBrains tool. The shared run configurations in `.idea/runConfigurations/` and `AGENTS.md` were written outside the IDE, to prepare the project for it. This file records what actually happened, with evidence, and never claims usage that did not happen.
 
 ## Log
 
@@ -159,6 +159,16 @@
 - **Review outside the IDE**, by Claude Code:
   - 223 pytest tests and 24 Vitest tests passed; `npm run build` and `sightline check` passed. Coverage re-measured with `coverage run --source=sightline -m pytest`: 93% of `sightline/`, 97% of `sightline/api/app.py`, 87–100% per analysis module, as the commits say.
   - Found a fault the new `pct` rule introduced (issue 32). The Wilson upper bound for k = n comes out of floating point as 0.9999999999999999, not 1, so the card now prints a 66/66 setup as "100%" over "95% CI 94%–>99.9%", an upper bound below the rate. The live API returns that value. In the 464-finding dump, 7 setups have k = n. The Python `_pct` used for statement text was not changed, so the two printers no longer agree on values such as 199/200. The Vitest cases pass 1 exactly and never meet the floating-point value.
+
+### 2026-12-13: eleventh Air session (issue 32)
+
+- **Prompt.** The twelfth prompt in [air/PROMPTS.md](air/PROMPTS.md) asked for exact Wilson interval ends, one percentage rule in Python and the app, tests for every n from 1 to 3,000 and for a perfect rate's rate bar, and a count of the findings whose text changes.
+- **What it did.** `4c0d1cd`: `stats.wilson` returns exactly 0 at k = 0 and exactly 1 at k = n. `findings._pct` follows the app's `pct` rule and arithmetic, rounding halves up as `Math.round` does (Python's `round()` rounds them to the even number); the holder share, percentiles, spawn-axis share and outcome difference in statements round the same way. One case table, `web/src/pct_cases.json`, is read by both the pytest and the Vitest tests. It also checked the Newcombe interval (208 of 649,636 intervals ended a few 1e-16 outside [−1, 1] before the fix, none after, with the Newcombe code unchanged) and `median_ci` (it returns two input values and does no arithmetic). `ANALYSIS_VERSION` 27.
+- **Review outside the IDE**, by Claude Code:
+  - 247 pytest tests and 47 Vitest tests passed; `npm run build` and `sightline check` passed.
+  - The 83 team-maps (464 findings) dumped before and after the commit: ids, order, k, n, p and `rate_label` unchanged. The 7 upper bounds of 0.9999999999999999 (one 0.9999999999999998) are now 1.0. Text changed in 6 statements and 16 context lines, 22 findings in all, and every change is an exact half rounded up (52% → 53%, 62% → 63%, 12% → 13%, +12 → +13 points), which is how the card already printed them. For Cloud9 and NRG the change is the 2 Cloud9 Lotus context lines the commit names; its message calls them statements.
+  - In a browser on MYVRA Lotus, the 66/66 Toxic Screen card reads "66/66 defense rounds on Viper with this setup · 95% CI 94%–100%".
+  - Distances in statements ("50 m from B site") still use Python's `round()` while the app's `metres` uses `Math.round`. They can differ only at an exact half metre, which a measured float distance practically never is, so it was not filed.
 
 ## Setup
 
