@@ -38,6 +38,13 @@ A scope is one team, one map, optionally one side and a date window (`scope.py`)
 - **Lean**: a bucket leans to a site only when the team planted at least 6 times in that bucket and the Wilson 95% lower bound of its share is above both chance (1/k, k = number of sites) and the league's share for that site in the same bucket (other teams' plants in every valid game, low-rate ones included, at least 20). Findings state both references; when the lower bound and a reference print the same at whole percent, both are printed with one decimal. There is no pooled "all rounds" bucket.
 - **Predictability** = 1 − H / log₂(k), where H is the Shannon entropy of site choice and k the number of sites. 0 = perfectly spread, 1 = always the same site.
 
+## 4b. Opening duels (`duels.py`)
+
+- For each of the team's rounds on a side, the **opening duel** is the round's first kill (`kills.opening`); the team's position in it is its own player's: the killer when it took the opening kill, the victim when it gave it. Positions are the GRID kill event's own.
+- Positions are clustered with the setups' settings (DBSCAN, `eps` = 2.6 m, at least 3 rounds); each cluster fixes a circle (median, 80th-percentile distance, never under eps), and a round counts when its opening duel lies inside it.
+- Reported: k of the side's n rounds (Wilson interval, games), the median time, the players who took the duel, and how many of those duels the team won (Wilson interval and counts). The league baseline is other teams' rounds on that map and side, in every valid game, with their opening duel inside the same circle; lift and the map-standard label follow the setups' rules.
+- A cluster becomes a finding by the setups' bar (at least 4 rounds, a lower bound of at least 25%, at least 3 games) and is ranked by the same score. Counters and self-scout notes say only what is counted. **On the current store none clears the bar**: across the 690 team-maps with at least 40 rounds, all 3,187 opening-duel clusters are labelled Sometimes; the largest is 28 of 228 rounds (lower bound 9%). Opening duels are spread over more space than a 2.6 m circle, so the finding exists in code and tests but shows nothing on this data.
+
 ## 5. Uncertainty and the frequency label (`stats.py`)
 
 Every rate is reported as *k of n* with a **Wilson score 95% interval**, which stays honest at small n and near 0 or 1. The uncertainty itself is the interval. Each rate also carries a **frequency label**: how often the habit happens *at worst*, read from the interval's lower bound rather than the point estimate. It is not a measure of certainty: a precise 24 of 76 (lower bound 22%) reads "Sometimes". The internal keys are `high`, `medium`, `low` and `insufficient`.

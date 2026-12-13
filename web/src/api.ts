@@ -123,9 +123,10 @@ export type Layer =
   | { type: 'operator'; side: Side }
   | { type: 'operator_cluster'; side: Side; bucket: number; cluster: OpCluster }
   | { type: 'plants'; site: string }
+  | { type: 'duel'; duel: { id: string; x: number; y: number; radius: number; side: Side; points: { x: number; y: number; won: boolean; t: number | null }[] } }
 
 export interface Finding {
-  id: string; kind: 'utility_setup' | 'operator_usage' | 'operator_position' | 'operator_forwardness' | 'attack_site'; class: string; side: Side
+  id: string; kind: 'utility_setup' | 'operator_usage' | 'operator_position' | 'operator_forwardness' | 'attack_site' | 'opening_duel'; class: string; side: Side
   title: string; statement: string; context: string | null; counter: string | null; self_scout_note: string | null
   rate: Rate; baseline?: Rate | null; lift?: number | null; score: number; layer: Layer
   /** What the rate's k and n count, e.g. "defense Operator rounds further forward than the league median". */
@@ -135,6 +136,8 @@ export interface Finding {
   evidence: RoundRef[]; evidence_total: number; player: string | null; agent?: string | null
   /** Setup findings: every game behind the rate's n, newest first, with that game's k and n. */
   per_game?: PerGame[]
+  /** Opening-duel findings: of the k duels at the spot, how many the team won. */
+  won?: Rate
 }
 
 export interface PerGame { game_id: string; date: string | null; opponent: string | null; k: number; n: number }

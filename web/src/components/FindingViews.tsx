@@ -4,7 +4,7 @@ import { ConfGlyph, Lift, PinIcon, RateBar, SideTag, sideColor } from './bits'
 import { Sightline, type Project } from './MapView'
 
 const KIND_LABEL: Record<Finding['kind'], string> = {
-  utility_setup: 'Utility', operator_usage: 'Operator', operator_position: 'Operator', operator_forwardness: 'Operator', attack_site: 'Attack',
+  utility_setup: 'Utility', operator_usage: 'Operator', operator_position: 'Operator', operator_forwardness: 'Operator', attack_site: 'Attack', opening_duel: 'Duel',
 }
 
 export function FindingCard({ f, active, pinned, onSelect, onPin }: {
@@ -67,6 +67,23 @@ export function FindingLayer({ f, p, cell, geom }: { f: Finding; p: Project; cel
       </g>
     )
   }
+  if (L.type === 'duel') {
+    const d = L.duel
+    const color = sideColor(d.side)
+    const [cx, cy] = p(d.x, d.y)
+    return (
+      <g>
+        {d.points.map((pt, i) => {
+          const [x, y] = p(pt.x, pt.y)
+          // Won duels filled, lost duels hollow: shape as well as colour.
+          return <circle key={i} cx={x} cy={y} r={2.4} fill={pt.won ? color : 'none'} stroke={color} strokeWidth={1.2} vectorEffect="non-scaling-stroke" />
+        })}
+        <circle cx={cx} cy={cy} r={Math.max(d.radius / cell, 4)} fill="none" stroke={color} strokeWidth={2}
+          strokeDasharray={f.rate.confidence === 'high' ? undefined : '5 4'} vectorEffect="non-scaling-stroke" />
+        <circle cx={cx} cy={cy} r={3.2} fill="var(--ink)" stroke="var(--surface)" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+      </g>
+    )
+  }
   if (L.type === 'plants') {
     const s = geom.sites.find((q) => q.id === L.site)
     if (!s) return null
@@ -97,6 +114,7 @@ export function EvidencePanel({ f, onRound, selfScout }: { f: Finding; onRound: 
           {f.per_game && f.per_game.length > 0 && <><dt>By game</dt><dd><PerGameRow games={f.per_game} /></dd></>}
           <dt>Rate</dt><dd>{pct(f.rate.p)} (95% CI {pct(f.rate.lo)}–{pct(f.rate.hi)})</dd>
           <dt>How often, at worst</dt><dd><ConfGlyph c={f.rate.confidence} /></dd>
+          {f.won && <><dt>Duels won</dt><dd>{f.won.k} of {f.won.n} ({pct(f.won.p)}, 95% CI {pct(f.won.lo)}–{pct(f.won.hi)}) · filled dots won, hollow lost</dd></>}
           {f.baseline && f.baseline.n > 0 && <><dt>League</dt><dd>{pct(f.baseline.p)} ({f.baseline.k}/{f.baseline.n})</dd></>}
           {s && <><dt>Ability</dt><dd>{s.ability_name} · {title(f.agent)}</dd></>}
           {s && <><dt>Aim spread</dt><dd>R = {s.aim.consistency.toFixed(2)} {s.aim.consistency > 0.9 ? '(fixed lineup)' : ''}</dd></>}

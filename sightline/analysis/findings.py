@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import math
 
-from sightline.analysis import attack, maps, operator, setups, stats
+from sightline.analysis import attack, duels, maps, operator, setups, stats
 from sightline.analysis.scope import Scope
 from sightline.catalog import abilities as cat
 
@@ -451,6 +451,62 @@ def attack_site_findings(by_economy: dict, self_scout: bool, site_names: dict[st
     return out
 
 
+def duel_context(base: dict | None, lift: float | None) -> str:
+    """The league comparison for an opening-duel spot, worded like the setups' context."""
+    if base and base["n"] >= 20:
+        if lift is not None and lift >= 2:
+            head = f"Team-specific: other teams' opening duel is there in only {_pct(base['p'])} of comparable rounds ({base['k']}/{base['n']})."
+        elif lift is not None and lift < 1.25:
+            head = f"Map-standard: other teams' opening duel is there in {_pct(base['p'])} of comparable rounds."
+        else:
+            head = f"League rate in comparable rounds: {_pct(base['p'])} ({base['k']}/{base['n']})."
+    else:
+        head = "Not enough comparable league rounds for a baseline."
+    return head + " Where the first duel happened and who won it are counts; they do not say why."
+
+
+def duel_findings(team_id: str, map_name: str, since: str | None, self_scout: bool, last_n: int | None = None) -> list[dict]:
+    """One finding per opening-duel spot that clears the setups' evidence bar."""
+    res = duels.opening_duels(Scope(team_id=team_id, map=map_name, since=since, last_n_games=last_n))
+    out = []
+    for side, data in res["sides"].items():
+        side_l = SIDE_LABEL[side]
+        for c in data["clusters"]:
+            r, w = c["rate"], c["won"]
+            if r["confidence"] in ("insufficient", "low") or r["k"] < 4 or too_few_games(r):
+                continue
+            where = _where(c["near_site"], c["site_distance_cm"], c.get("place"))
+            where_full = _where(c["near_site"], c["site_distance_cm"], c.get("place_detail") or c.get("place"))
+            time = _clock(c["median_t"])
+            who = ", ".join(f"{p['name']} ({p['duels']})" for p in c["players"][:2])
+            stmt = (f"Their opening duel is {where_full} in {r['k']}/{r['n']} {side_l} rounds{_games_of(r, 'their')} "
+                    f"({_pct(r['p'])}), {time}. They won {w['k']} of those {r['k']} duels "
+                    f"({_pct(w['p'])}, 95% CI {_pct(w['lo'])}–{_pct(w['hi'])}). Most often taken by {who}.")
+            base, lift = c["baseline"], c["lift"]
+            if self_scout:
+                seen = f"your opening duel {where} in {_pct(r['p'])} of {side_l} rounds, won {w['k']} of {r['k']}"
+                if base and base["n"] >= 20 and lift is not None and lift < 1.25:
+                    note = (f"Most teams do this: an opponent scouting you would see {seen}, but other teams' opening duel "
+                            f"is there in {_pct(base['p'])} of comparable rounds, so it gives them little to read.")
+                else:
+                    note = f"This is a tell: an opponent scouting you would see {seen}."
+            out.append({
+                "id": f"duel:{c['id']}", "kind": "opening_duel", "class": "duel", "side": side,
+                "title": f"Opening duel {where}",
+                "statement": stmt, "context": duel_context(base, lift),
+                "counter": None if self_scout else (f"Expect first contact {where} {time}: their opening duel was there in "
+                                                    f"{r['k']} of {r['n']} {side_l} rounds, and they won {w['k']} of those {r['k']}."),
+                "self_scout_note": note if self_scout else None,
+                "rate": r, "rate_label": f"{side_l} rounds with their opening duel here", "games": _games_field(r),
+                "baseline": base, "lift": lift, "score": r["lo"] * _distinctiveness(lift, base),
+                "won": w,
+                "layer": {"type": "duel", "duel": {k: c[k] for k in ("id", "x", "y", "radius", "side", "points")}},
+                "evidence": c["evidence"], "evidence_total": c["evidence_total"],
+                "player": c["players"][0]["name"] if c["players"] else None,
+            })
+    return out
+
+
 def findings(team_id: str, map_name: str, since: str | None = None, self_scout: bool = False,
              last_n: int | None = None) -> list[dict]:
     """All findings for one team and map. ``last_n`` limits the team's games to its most recent N on this map;
@@ -460,5 +516,6 @@ def findings(team_id: str, map_name: str, since: str | None = None, self_scout: 
     fs += _setup_findings(team_id, map_name, ("recon", "smoke", "flash", "stall"), since, self_scout, last_n)
     fs += _operator_findings(team_id, map_name, since, self_scout, last_n)
     fs += _attack_findings(team_id, map_name, since, self_scout, last_n)
+    fs += duel_findings(team_id, map_name, since, self_scout, last_n)
     fs.sort(key=lambda f: f["score"], reverse=True)
     return fs

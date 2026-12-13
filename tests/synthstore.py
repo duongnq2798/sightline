@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 from sightline import config
-from sightline.analysis import attack, maps, operator, setups, store
+from sightline.analysis import attack, duels, maps, operator, setups, store
 from sightline.ingest.build import INDEXES, SCHEMA
 from sightline.ingest.enrich import enrich
 
@@ -24,6 +24,7 @@ def _clear_caches() -> None:
     setups.league_spots.cache_clear()
     attack._league_rounds.cache_clear()
     operator.league_team_medians.cache_clear()
+    duels.clear_caches()
 
 
 class SynthStore:

@@ -19,7 +19,7 @@ sightline/analysis    store.py   thread-local read-only connections (sqlite URI 
                       scope.py   team × map × side × date → rounds in scope with side, result and opponent
                       maps.py    data-derived floor plan raster, spawns, plant-site clusters, forwardness
                       setups.py  DBSCAN utility setups + league baselines (lru-cached numpy arrays)
-                      operator.py, attack.py, findings.py, stats.py
+                      operator.py, attack.py, duels.py, findings.py, stats.py
         │
 sightline/api         app.py     FastAPI, 10 read-only GET endpoints + the built SPA
                       cache.py   result cache: memory + .cache/results/*.json, keyed by (endpoint, params,
@@ -73,10 +73,10 @@ Cold timings on a laptop: findings for one team and map 3–8 s, floor plan up t
 - One map component (`MapView`) with a projection from world centimetres to raster cells; all overlays share it.
 - Self-hosted fonts (Barlow Condensed, Inter, JetBrains Mono) via Fontsource; no network calls other than `/api`.
 - Production bundle: 86 kB of JavaScript, gzipped.
-- Tests: Vitest (`cd web && npm test`, 47 tests) checks the formatting helpers in `web/src/format.ts` that print every number, and renders `RateBar` and `FindingCard` to static HTML with `react-dom/server` to check the printed fraction, counts label, 95% CI and league share. No browser is needed; the props are built by hand.
+- Tests: Vitest (`cd web && npm test`, 49 tests) checks the formatting helpers in `web/src/format.ts` that print every number, and renders `RateBar` and `FindingCard` to static HTML with `react-dom/server` to check the printed fraction, counts label, 95% CI and league share. No browser is needed; the props are built by hand.
 
 ## Licensing guardrails in code
 
 - `.gitignore` excludes the data repository, every data and store format (`*.zst`, `*.jsonl`, `*.sqlite`, `*.parquet`…), `.cache/` and build output.
 - `python -m sightline check` fails if any such file is tracked by Git.
-- Tests use synthetic inputs only: 264 pytest tests (93% line coverage of `sightline/`, 97% of the API module) and 47 Vitest tests. Percentages are printed by one rule in Python (`findings._pct`) and the app (`pct`), checked on one case table (`web/src/pct_cases.json`).
+- Tests use synthetic inputs only: 269 pytest tests (93% line coverage of `sightline/`, 97% of the API module) and 49 Vitest tests. Percentages are printed by one rule in Python (`findings._pct`) and the app (`pct`), checked on one case table (`web/src/pct_cases.json`).
