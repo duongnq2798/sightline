@@ -1,6 +1,6 @@
 # Devpost submission text
 
-Paste each section into the matching Devpost field. Numbers were read from the built store on 2026-12-12 (`ANALYSIS_VERSION` 25; on 2026-12-13, 26 changed only the team overview's fields and 27 made interval ends exact and rounds exact halves up, as the app does); re-read them if the store is rebuilt. Test and coverage figures were measured on 2026-12-13.
+Paste each section into the matching Devpost field. Numbers were read from the built store on 2026-12-12 (`ANALYSIS_VERSION` 25; on 2026-12-13, 26 changed only the team overview's fields 27 made interval ends exact and rounds exact halves up, as the app does, 28 counted low-rate games in every league baseline, 29 reworded counters and self-scout notes, 30 corrected the team overview's player game counts); re-read them if the store is rebuilt. Test and coverage figures were measured on 2026-12-13.
 
 **Project name:** Sightline
 
@@ -57,7 +57,7 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
 - **API (FastAPI)** with a versioned result cache, so a changed method never serves a stale answer.
 - **App (React + TypeScript, Vite).** The floor plans are drawn from position data rather than Riot artwork. Each repeated setup is drawn as its cast spot and aim ray, the "sightline" the product is named after.
 - **Tests.**
-  - 247 pytest tests on synthetic feeds and synthetic stores; 93% line coverage of `sightline/`, 87–100% of each analysis module and 97% of the API.
+  - 264 pytest tests on synthetic feeds and synthetic stores; 93% line coverage of `sightline/`, 87–100% of each analysis module and 97% of the API.
   - 47 Vitest tests on the frontend: the helpers that format every printed number, and the rate bar's fraction, counts label and interval.
   - Invariant checks on the real store: one row per player per round, ten players per round, and others.
   - A check that fails if any licensed data file is tracked by Git.

@@ -79,4 +79,4 @@ Cold timings on a laptop: findings for one team and map 3–8 s, floor plan up t
 
 - `.gitignore` excludes the data repository, every data and store format (`*.zst`, `*.jsonl`, `*.sqlite`, `*.parquet`…), `.cache/` and build output.
 - `python -m sightline check` fails if any such file is tracked by Git.
-- Tests use synthetic inputs only: 247 pytest tests (93% line coverage of `sightline/`, 97% of the API module) and 47 Vitest tests. Percentages are printed by one rule in Python (`findings._pct`) and the app (`pct`), checked on one case table (`web/src/pct_cases.json`).
+- Tests use synthetic inputs only: 264 pytest tests (93% line coverage of `sightline/`, 97% of the API module) and 47 Vitest tests. Percentages are printed by one rule in Python (`findings._pct`) and the app (`pct`), checked on one case table (`web/src/pct_cases.json`).

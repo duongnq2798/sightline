@@ -92,15 +92,21 @@ def team_overview(team_id: str):
             m["games"] += 1
             m["wins"] += 1 if g["winner_team_id"] == team_id else 0
             m["last"] = max(m["last"] or "", g["started_at"] or "")
-        roster = store.rows("""
+        # Valid games only, like the team's own game count. A player's games are their distinct games for the
+        # team, not the largest per-agent count (a player on eight agents played more games than any one of them).
+        valid = "JOIN games g ON g.game_id = rp.game_id AND g.valid = 1"
+        roster = store.rows(f"""
             SELECT rp.player_id, p.name, rp.agent, COUNT(DISTINCT rp.game_id) games
-            FROM round_players rp LEFT JOIN players p ON p.player_id = rp.player_id
+            FROM round_players rp {valid} LEFT JOIN players p ON p.player_id = rp.player_id
             WHERE rp.team_id = ? GROUP BY rp.player_id, rp.agent ORDER BY games DESC""", (team_id,))
+        totals = {r["player_id"]: r["games"] for r in store.rows(f"""
+            SELECT rp.player_id, COUNT(DISTINCT rp.game_id) games FROM round_players rp {valid}
+            WHERE rp.team_id = ? GROUP BY rp.player_id""", (team_id,))}
         players: dict[str, dict] = {}
         for r in roster:
-            p = players.setdefault(r["player_id"], {"player_id": r["player_id"], "name": r["name"], "games": 0, "agents": []})
+            p = players.setdefault(r["player_id"], {"player_id": r["player_id"], "name": r["name"],
+                                                    "games": totals[r["player_id"]], "agents": []})
             p["agents"].append({"agent": r["agent"], "games": r["games"]})
-            p["games"] = max(p["games"], r["games"])
         recent = [{"game_id": g["game_id"], "date": (g["started_at"] or "")[:10], "map": g["map"], "event": g["event"],
                    "opponent": g["team2_name"] if g["team1_id"] == team_id else g["team1_name"],
                    "won": g["winner_team_id"] == team_id} for g in games[:20]]

@@ -33,6 +33,11 @@ def client(synth_store, tmp_path, monkeypatch):
     s.cast("G1", 1, "d1", "T2", "defender", "trapwire", -10.0, 500.0, 500.0, agent="cypher")
     s.cast("G1", 1, "a1", "T1", "attacker", "turret", 5.0, 2000.0, 2000.0, agent="killjoy")
     s.kill("G1", 1, 20.0, "a1", "T1", "d1", "T2", opening=1)
+    # a1 also plays G2 on a second agent, and G5 (rolled back, never counted) on the first (issue 35).
+    s.round("G2", 1, "T1", "T3", "T1")
+    s.player("G2", 1, "a1", "T1", "attacker", agent="cypher")
+    s.round("G5", 1, "T1", "T2", "T1")
+    s.player("G5", 1, "a1", "T1", "attacker", agent="killjoy")
     for i in range(50):  # enough event positions to draw MAP's floor plan
         for j in range(50):
             s.sample("G1", 1, "a1", "T1", "attacker", 1.0, 100.0 * i, 100.0 * j)
@@ -45,7 +50,7 @@ def test_meta_counts_valid_games_per_map_and_lists_the_teams(client):
     m = client.get("/api/meta").json()
     assert m["maps"] == [{"map": MAP, "games": 3}, {"map": OTHER, "games": 1}]
     assert {t["team_id"]: t["games"] for t in m["teams"]} == {"T1": 4, "T2": 3, "T3": 1}
-    assert m["totals"] == {"games": 5, "rounds": 1, "casts": 2, "kills": 1}
+    assert m["totals"] == {"games": 5, "rounds": 3, "casts": 2, "kills": 1}
     assert m["date_range"] == {"first": "2025-01-01T00:00:00Z", "last": "2025-01-05T00:00:00Z"}
     assert m["build"]["source"] == "starter" and "placeable" in m["utility_classes"]
 
@@ -58,7 +63,10 @@ def test_team_overview_counts_games_and_wins_per_map(client):
     assert [(g["game_id"], g["opponent"], g["won"]) for g in t["recent"]] == [
         ("G4", "T2 name", True), ("G3", "T2 name", False), ("G2", "T3 name", True), ("G1", "T2 name", True)]
     assert all(set(g) == {"game_id", "date", "map", "event", "opponent", "won"} for g in t["recent"])  # no score
-    assert t["players"] == [{"player_id": "a1", "name": "a1 name", "games": 1, "agents": [{"agent": "killjoy", "games": 1}]}]
+    (a1,) = t["players"]
+    # Distinct valid games for the team (2), not the largest per-agent count (1); the rolled-back G5 is left out.
+    assert (a1["player_id"], a1["name"], a1["games"]) == ("a1", "a1 name", 2)
+    assert sorted((a["agent"], a["games"]) for a in a1["agents"]) == [("cypher", 1), ("killjoy", 1)]
 
 
 def test_map_geometry_has_the_raster_spawns_and_sites(client):
