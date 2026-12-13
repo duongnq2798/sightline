@@ -1313,3 +1313,77 @@ Read AGENTS.md again, then fix issue 46 in one commit. Same rules:
 Update DEVPOST.md, HANDOFF.md and the README only where a stated fact changes, with the numbers you measured. Say
 anything you could not verify. Do not push.
 ```
+
+## Issues 47, 48 and 49: the twenty-third prompt, sent 2026-12-14
+
+```
+Your commit e21492a (issue 46) was reviewed outside the IDE: 315 pytest tests and 103 Vitest tests pass, the build
+and sightline check pass. On the 83 review team-maps all 417 findings carry the short label, no rate, score or order
+changed against the issue 43 dump, no title contains "%", and the longest card line is 54 characters. Claude Code
+measured in a browser with emulated viewports: 4 cards fully visible at 1440x900 and 3 at 1280x800 on every Cloud9
+and NRG map with 4 or more findings, no ledger line wraps, nothing overflows at 768 and 375 px. Issue 46 is closed.
+
+Then a new outside re-score (a fresh, read-only Claude agent, 2026-12-14) gave Stage 1 pass; Tech 8.5, Design 7,
+Impact 6.5, Idea 7, Presentation 8. This prompt is issues 47, 48 and 49 from it, each checked by Claude Code on the
+running app. Read their rows in docs/judging/SELF_REVIEW.md first. Issue 50 is the owner's decision; do not touch it.
+
+Issue 47, the setup league sentence and chip call a common habit rare, and round a lift up to the bar.
+- Sentinels (team 1079) on Split, Toxic Screen at Mid Vent, 114/118, label spot_only: "Rare at this exact spot, not
+  in the area: other teams do this in only 45% of comparable rounds (1635/3619) within 2.6 m of this spot, but in 49%
+  (1767/3619) within 8 m." Its chip reads "Rare spot · 2.0× league within 8 m" for an area lift of 1.979. Poison Cloud
+  at Mid Top (103/118) reads "Team-specific: other teams do this in only 32%". The lift clears 2 because this team
+  does it in 87-97% of its rounds, not because other teams seldom do.
+- Measured on the 83 review team-maps (417 findings, 315 setups: 57 team-specific, 67 spot_only, 98 map-standard, 93
+  between): the league share in the team's own circle is 20% or more on 41 of the 67 spot_only setups (11 at 30% or
+  more, the largest 44%) and on 8 of the 57 team-specific ones (the largest 29%). One setup has a smaller lift in
+  [1.95, 2) that prints as "2.0×" (team 53005, Split, Toxic Screen at Mid Vent, 1.953).
+Fix it:
+- No sentence, chip or tooltip calls a league share "rare", "rarely" or "only" on its own. Say what the label means:
+  this team does it much more often than other teams in comparable rounds, with both shares and their counts, for
+  example "this team 97% (114/118); other teams 45% (1635/3619) within 2.6 m and 49% (1767/3619) within 8 m". Rename
+  the spot_only label's visible words ("Rare spot", "Rare at this exact spot") to something true at a 45% league
+  share; keep the label keys unchanged so pins and tests keep working, and say what you chose.
+- A lift is never printed so that it reads as reaching a bar it does not reach: a value below 2 must not print as
+  "2.0×" (floor to one decimal, or print two decimals near the bar; pick one rule and use it on cards, the Finding
+  panel and the match sheet).
+- Every league share carries its count, per AGENTS.md: the map-standard sentence ("Map-standard: the league does the
+  same in 81% of comparable rounds within 2.6 m of this spot.", 98 setups on the review set) and the match sheet's
+  "league X%" line (web/src/views/MatchSheet.tsx line 87). The match sheet also shows the setup's label.
+- Correlation stays correlation; keep the existing won/lost sentence as it is.
+
+Issue 48, the match sheet puts "Vary it:" before every self-scout note (MatchSheet.tsx line 82), but many notes say
+there is nothing to vary. On Cloud9's and NRG's maps (self-scout, 70 notes): 32 begin "Most teams do this: … so it
+gives them little to read", and 53 end "No other <ability> spot … clears the bar …, so there is no counted alternative
+to name"; only 12 are a tell that names another teams' spot. Fix it in the analysis, not by matching strings in the
+frontend: give each note a kind (for example tell with an alternative, tell without one, map-standard), and let the
+match sheet and the Finding panel pick a lead-in that is true for that kind ("Vary it:" only when an alternative is
+named). The full note text stays as it is unless a sentence in it is wrong.
+
+Issue 49, query inputs are checked on some routes only. last_n is a plain int on /api/setups, /api/operator and
+/api/attack (sightline/api/app.py lines 188, 200, 209): /api/operator?team=79&map=lotus&last_n=-3 answers 200 with
+last_n_games -3 and /api/attack?team=79&map=lotus&last_n=0 answers 200, while /api/findings answers 422 for -3. A
+malformed since (/api/findings?team=79&map=lotus&since=garbage) answers 200 {"findings":[]}, which reads as "nothing
+clears the bar". Give every route that takes last_n the same LastN type, and reject a since (and until, if any route
+takes it) that is not a valid date with 422 on every route. Check what the frontend sends so nothing it sends is
+rejected. Add HTTP Client requests for the new 422s to the committed api.http.
+
+Issues 47 and 48 change API output, so bump ANALYSIS_VERSION once. Tests (pytest and Vitest, synthetic inputs only):
+no visible text calls a share rare or only; a 1.979 and a 1.953 lift never print as "2.0×"; the map-standard sentence
+and the match-sheet league carry k/n; each note kind gets a true lead-in; the 422s on every route. Keep the existing
+tests passing (compactCard, leagueCircles, pins). Claude Code will check the cards and match sheet in a browser and
+re-run the findings on the review team-maps; say what you could not check yourself, and do not write a browser
+measurement into the docs that you did not take.
+
+Read AGENTS.md again, then fix issues 47, 48 and 49, one commit per issue. Same rules:
+- Before each commit run python -m pytest, cd web && npm test, cd web && npm run build, and python -m sightline
+  check. All must pass.
+- Stage only the files you changed, by name. Never git add -A. Never stage .cache/, .venv/, web/dist/,
+  web/node_modules/, *.sqlite, *.zst, *.jsonl, .claude/, .impeccable/, .idea/httpRequests/, social/.
+- One-line subject, short body, then "Made with Claude Agent in JetBrains Air (PyCharm)." before trailers.
+- Tests use synthetic inputs only. Never claim a tool ran when it did not.
+- Mark each issue in SELF_REVIEW.md as fixed, with the date and what changed.
+
+Update DEVPOST.md, HANDOFF.md, the README and docs/judging/*.md only where a stated fact or quoted sentence changes
+(the methodology docs may quote the old "Rare at this exact spot" wording), with numbers you measured. Say anything
+you could not verify. Do not push.
+```
