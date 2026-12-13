@@ -59,7 +59,7 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
 - **App (React + TypeScript, Vite).** The floor plans are drawn from position data rather than Riot artwork. Each repeated setup is drawn as its cast spot and aim ray, the "sightline" the product is named after.
 - **Tests.**
   - 276 pytest tests on synthetic feeds and synthetic stores; 93% line coverage of `sightline/`, 87–100% of each analysis module and 97% of the API.
-  - 49 Vitest tests on the frontend: the helpers that format every printed number, the rate bar's fraction, counts label and interval, and the per-game row.
+  - 57 Vitest tests on the frontend: the helpers that format every printed number, the rate bar's fraction, counts label and interval, the per-game row, and the map legend for each kind of layer.
   - Invariant checks on the real store: one row per player per round, ten players per round, and others.
   - A check that fails if any licensed data file is tracked by Git.
 
@@ -70,7 +70,7 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
   - Shared run configurations for serve, tests, check and cache warm-up, committed in `.idea/runConfigurations/`.
   - The test runner with coverage, which first measured how thin the analysis tests were: 10–22% on the analysis modules.
 - **Claude Agent in JetBrains Air (inside PyCharm)**
-  - It fixed thirty issues from the project's skeptical self-reviews, each as its own commit made from Air:
+  - It fixed thirty-one issues from the project's skeptical self-reviews, each as its own commit made from Air:
     - thrown-trap utility classed as placed devices;
     - site leans tested against zero instead of chance and the league;
     - an early-Operator finding with a hidden denominator;
@@ -96,7 +96,8 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
     - counters that placed a smoke's effect where the caster stood, and self-scout notes that called a habit every team shares a tell;
     - setup rates that hid how often the agent was played and how the rounds spread over games;
     - a top line that counted games the feed had rolled back;
-    - an opening-duel analysis that borrowed the utility bar and could never fire, rebuilt to judge spots against the league with a correction for the many areas tested.
+    - an opening-duel analysis that borrowed the utility bar and could never fire, rebuilt to judge spots against the league with a correction for the many areas tested;
+    - a map legend that described casts and aim for layers that draw neither.
   - The prompts are in the repository word for word (`docs/air/PROMPTS.md`), and the session log with screenshots is in `docs/JETBRAINS.md`.
   - Every Air commit was then reviewed outside the IDE against the real store.
 

@@ -1,6 +1,6 @@
 # JetBrains usage
 
-**Status (2026-12-12): PyCharm and JetBrains Air in use.** Self-review issues 3, 4, 5, 7, 8, 9, 10, 14, 15, 16, 17, 18, 19, 20, 23, 24, 25, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38 and 39, and the place wording, were fixed by the Claude Agent inside Air and committed from there (34 commits, including an HTTP Client request file). Before 2026-12-12 nothing in this repository was produced in a JetBrains tool. The shared run configurations in `.idea/runConfigurations/` and `AGENTS.md` were written outside the IDE, to prepare the project for it. This file records what actually happened, with evidence, and never claims usage that did not happen.
+**Status (2026-12-12): PyCharm and JetBrains Air in use.** Self-review issues 3, 4, 5, 7, 8, 9, 10, 14, 15, 16, 17, 18, 19, 20, 23, 24, 25, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39 and 40, and the place wording, were fixed by the Claude Agent inside Air and committed from there (35 commits, including an HTTP Client request file). Before 2026-12-12 nothing in this repository was produced in a JetBrains tool. The shared run configurations in `.idea/runConfigurations/` and `AGENTS.md` were written outside the IDE, to prepare the project for it. This file records what actually happened, with evidence, and never claims usage that did not happen.
 
 ## Log
 
@@ -208,6 +208,16 @@
   - Null check run separately: on each of the 166 team-map-sides, 40 random draws of other teams' duels (as many as the team had, on its own rounds), through `duels.rare_spots`: 333 of 6,640 draws fire, 5.0%.
   - Cloud9 Lotus, verbatim: "Their opening duel is at A Top in 11/134 defense rounds across 9 of their 13 games (8%), against 2% of other teams' defense rounds (lift 3.4). They won 6 of those 11 (95% CI 28%–79%)." Context: "A rare spot, not a habit … after allowing for the 21 areas tested (difference +5.8 points, corrected interval +0.9 to +15.9)."
   - In a browser at 1440 px: the Duels filter shows Cloud9's two Lotus spots, and the floor plan draws the 11 duels at A Top, 6 filled. At 375 px nothing scrolls sideways. One fault: the map legend still reads "Attack casts · Defense casts · Mean aim (sightline) · Dashed ring" for a duel layer, which has no casts or aim and does not explain filled and hollow (issue 40).
+
+### 2026-12-13: fifteenth Air session (issue 40)
+
+- **Prompt.** The sixteenth prompt in [air/PROMPTS.md](air/PROMPTS.md). Claude Code read `FindingLayer` first and found the fixed legend was wrong for four of the five things the floor plan draws (opening duels, the Operator disc, the plant ring, and layers that draw nothing), not only for duels. The first paste again did not reach Air; the second did.
+- **What it did.** `e14144f`: `web/src/components/marks.ts` holds the mark values (`MARK`, `ringDash`, `drawsAim`) and `legendItems(layer, confidence)`; `FindingLayer` draws from the same values and `MapLegend` renders the entries, so a mark and its swatch cannot drift apart. 8 Vitest tests for the legend. Frontend only; `ANALYSIS_VERSION` stays 34.
+- **Review outside the IDE**, by Claude Code:
+  - 276 pytest tests and 57 Vitest tests passed; `npm run build` and `sightline check` passed.
+  - The diff only replaces literal colours, dashes and the aim threshold in `FindingLayer` with the shared values, which are equal, so the drawn marks are unchanged.
+  - In a browser, the legend for each layer: Cloud9 Lotus "Shear at attacker spawn" reads "Attack casts · Mean aim (sightline) · Solid ring: in most rounds, even at the low end of the interval"; two setups with a dashed ring read "Dashed ring: not in most rounds"; "Opening duels at A Top" reads "Opening duel won · Opening duel lost · Dashed ring: not in most rounds"; Cloud9 Haven "Full-buy attacks lean to C site" reads "Plant site"; Leviatan Bind "Early Operator angle 17 m from A site" reads "Where the Operator was held"; "Operator on defense" findings read "No map layer for this finding". The board always selects a finding, so the no-selection line was checked only by its unit test.
+  - At 375 px the longest legend wraps to two lines inside the frame, with no sideways scroll.
 
 ## Setup
 
