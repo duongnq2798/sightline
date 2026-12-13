@@ -236,28 +236,42 @@ def setup_label(s: dict) -> str | None:
     return "between"
 
 
+def lift_text(lift: float) -> str:
+    """A lift to one decimal (halves up), except that a value under the 2x bar that would print as "2.0" prints two
+    decimals rounded down, so it never reads as reaching the bar: 1.979 is "1.97", 1.953 "1.95", 3.386 "3.4"
+    (SELF_REVIEW issue 47). The web app's liftText uses the same rule."""
+    one = math.floor(lift * 10 + 0.5) / 10
+    return f"{math.floor(lift * 100) / 100:.2f}" if lift < 2 <= one else f"{one:.1f}"
+
+
+def _share(r: dict) -> str:
+    return f"{_pct(r['p'])} ({r['k']}/{r['n']})"
+
+
 def setup_context(s: dict) -> str:
-    """The league sentence of a setup finding: its label in plain words, with both league shares and radii."""
+    """The league sentence of a setup finding: what its label means, then this team's share and every league share
+    with its count and radius (SELF_REVIEW issue 47: no league share is called rare or "only" on its own; a label
+    says how this team compares with other teams)."""
     base, area = s.get("baseline"), s.get("area_baseline")
     label = setup_label(s)
     if label is None:
         return "Not enough comparable league rounds for a baseline."
     two = area is not None and area.get("radius") != s.get("radius")
     spot = f"within {_metres(s['radius'])} of this spot"
-    if label == "team_specific":
-        text = f"Team-specific: other teams do this in only {_pct(base['p'])} of comparable rounds ({base['k']}/{base['n']})"
-        if two:
-            text += f" {spot}, and {_pct(area['p'])} ({area['k']}/{area['n']}) within {_metres(area['radius'])}"
-        return text + "."
-    if label == "spot_only":
-        return (f"Rare at this exact spot, not in the area: other teams do this in only {_pct(base['p'])} of comparable rounds "
-                f"({base['k']}/{base['n']}) {spot}, but in {_pct(area['p'])} ({area['k']}/{area['n']}) within {_metres(area['radius'])}.")
-    if label == "map_standard":
-        return f"Map-standard: the league does the same in {_pct(base['p'])} of comparable rounds {spot}."
-    text = f"League rate in comparable rounds: {_pct(base['p'])} ({base['k']}/{base['n']})"
+    r = s.get("rate_agent") or s.get("rate_side")
+    team = f"this team {_share(r)}; " if r else ""
+    others = f"other teams {_share(base)}"
     if two:
-        text += f" {spot}, {_pct(area['p'])} ({area['k']}/{area['n']}) within {_metres(area['radius'])}"
-    return text + "."
+        others += f" {spot} and {_share(area)} within {_metres(area['radius'])}"
+    if label == "team_specific":
+        where = ", at this spot and in the area around it" if two else ""
+        return f"Team-specific: at least twice as often as other teams in comparable rounds{where}: {team}{others}."
+    if label == "spot_only":
+        return (f"Twice the league at this spot, not in the area: at least twice as often as other teams "
+                f"{spot}, but under twice as often within {_metres(area['radius'])}: {team}{others}.")
+    if label == "map_standard":
+        return f"Map-standard: other teams do the same about as often in comparable rounds: {team}{others}."
+    return f"League rate in comparable rounds: {team}{others}."
 
 
 def self_scout_opening(ability: str, where: str, r: dict, lift: float | None, base: dict | None, within: str = "") -> str:
@@ -267,7 +281,7 @@ def self_scout_opening(ability: str, where: str, r: dict, lift: float | None, ba
     seen = f"{ability} {where} in {_pct(r['p'])} of rounds"
     if base and base.get("n", 0) >= 20 and lift is not None and lift < 1.25:
         return (f"Most teams do this: an opponent scouting you would see {seen}, but other teams do the same in "
-                f"{_pct(base['p'])} of comparable rounds{within}, so it gives them little to read. ")
+                f"{_pct(base['p'])} of comparable rounds ({base['k']}/{base['n']}){within}, so it gives them little to read. ")
     return f"This is a tell: an opponent scouting you would see {seen}. "
 
 
@@ -558,7 +572,7 @@ def duel_findings(team_id: str, map_name: str, since: str | None, self_scout: bo
             r, w, lg, d, m = c["rate"], c["won"], c["baseline"], c["diff"], c["areas_tested"]
             where, time = c["area"], _clock(c["median_t"])
             lift = c["lift"]
-            lift_s = f"lift {lift:.1f}" if lift is not None else "no league duels there"
+            lift_s = f"lift {lift_text(lift)}" if lift is not None else "no league duels there"
             who = ", ".join(f"{p['name']} ({p['duels']})" for p in c["players"][:2])
             stmt = (f"Their opening duel is {where} in {r['k']}/{r['n']} {side_l} rounds{_games_of(r, 'their')} ({_pct(r['p'])}), "
                     f"against {_pct(lg['p'])} of other teams' {side_l} rounds ({lift_s}). "

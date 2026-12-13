@@ -131,10 +131,10 @@ describe('Lift and league rows: the two-circle rule (issue 43)', () => {
     expect(html(<Lift lift={15.4} baseline={base} area={area} areaLift={3.4} />)).toContain('Team-specific · 3.4× league')
   })
 
-  it('calls a rare exact spot in a common area a rare spot, not team-specific', () => {
+  it('calls a spot that is twice the league only at its exact position "Spot, not area", not team-specific', () => {
     const out = html(<Lift lift={15.4} baseline={base} area={area} areaLift={1.4} />)
     expect(out).not.toContain('Team-specific')
-    expect(out).toContain('Rare spot · 1.4× league within 8 m')
+    expect(out).toContain('Spot, not area · 1.4× league within 8 m')
   })
 
   it('keeps map-standard and the single-lift labels for findings without an area circle', () => {

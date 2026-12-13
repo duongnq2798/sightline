@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { AreaRate, Confidence, Rate, Side } from '../api'
-import { CONF_HINT, CONF_LABEL, ci, frac, metres1, pct, sideShort } from '../format'
+import { CONF_HINT, CONF_LABEL, ci, frac, liftText, metres1, pct, share, sideShort } from '../format'
 
 export const sideColor = (s: Side | null | undefined) => (s === 'attacker' ? 'var(--atk)' : 'var(--def)')
 
@@ -46,6 +46,14 @@ export function leagueText(baseline?: Rate | null, circles?: Circles | null): st
   if (!baseline || baseline.n === 0) return ''
   if (!twoCircles(circles)) return `league ${pct(baseline.p)}`
   return `league ${pct(baseline.p)} within ${ownRadius(circles)}, ${pct(circles.area.p)} within ${metres1(circles.area.radius)}`
+}
+
+/** The league line with counts, for the match sheet (issue 47): "league 45% (1635/3619) within 2.6 m, 49% (1767/3619)
+ *  within 8 m", or "league 20% (200/1000)" with one circle. */
+export function leagueCounts(baseline?: Rate | null, circles?: Circles | null): string {
+  if (!baseline || baseline.n === 0) return ''
+  if (!twoCircles(circles)) return `league ${share(baseline)}`
+  return `league ${share(baseline)} within ${ownRadius(circles)}, ${share(circles.area)} within ${metres1(circles.area.radius)}`
 }
 
 /** A rate with its Wilson 95% interval and, optionally, the league baseline as a grey tick (one per circle).
@@ -117,13 +125,17 @@ export function Lift({ lift, baseline, area, areaLift, radius }: {
   // The circle the smaller lift comes from: the area's when its lift is the smaller (or the own circle's is null).
   const fromArea = area && areaLift != null && eff === areaLift
   const within = two ? ` within ${fromArea ? metres1(area!.radius) : ownRadius(c as Circles & { area: AreaRate })}` : ''
-  if (eff !== null && eff >= 2) return <span className="lift specific" title="Much more often than other teams in comparable rounds, at this spot and in the area around it">Team-specific · {eff.toFixed(1)}× league{within}</span>
+  // Lifts print rounded down (liftText), so a value under 2 never reads as reaching the bar (issue 47).
+  if (eff !== null && eff >= 2) return <span className="lift specific" title={`At least twice as often as other teams in comparable rounds${two ? ', at this spot and in the area around it' : ''}`}>Team-specific · {liftText(eff)}× league{within}</span>
   if (lift != null && lift >= 2 && area && areaLift != null) {
-    return <span className="lift" title={`Other teams rarely use this exact spot, but within ${metres1(area.radius)} they do this ${pct(area.p)} of the time`}>Rare spot · {areaLift.toFixed(1)}× league within {metres1(area.radius)}</span>
+    // "Spot, not area" (label key spot_only): twice the league at the exact spot, not in the area. Nothing here calls the
+    // league share rare: at a 45% share the team is still at least twice as often at the spot.
+    const own = two ? ` within ${ownRadius(c as Circles & { area: AreaRate })} of this spot` : ' at this spot'
+    return <span className="lift" title={`At least twice as often as other teams${own}, but under twice as often within ${metres1(area.radius)}: other teams ${share(area)} there`}>Spot, not area · {liftText(areaLift)}× league within {metres1(area.radius)}</span>
   }
   if (lift != null && lift < 1.25) return <span className="lift" title="Other teams do this about as often">Map-standard</span>
   if (eff === null) return null
-  return <span className="lift">{eff.toFixed(1)}× league{within}</span>
+  return <span className="lift">{liftText(eff)}× league{within}</span>
 }
 
 /** League rows for a setup: its own circle, and the area circle when that is wider. */

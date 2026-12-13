@@ -1,6 +1,6 @@
 import { Component, type ReactNode } from 'react'
 import { api, type Finding } from '../api'
-import { ConfGlyph, Empty, PinIcon, SideTag, Skeleton } from '../components/bits'
+import { ConfGlyph, Empty, leagueCounts, Lift, PinIcon, SideTag, Skeleton } from '../components/bits'
 import { FindingLayer } from '../components/FindingViews'
 import { MapView } from '../components/MapView'
 import { ci, frac, pct, title } from '../format'
@@ -84,7 +84,8 @@ function SheetItem({ p, idx, self, analysis, failed, onRemove }: {
         <p className="ledger muted" style={{ margin: 0, fontSize: 11, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
           <ConfGlyph c={f.rate.confidence} />
           <span>{frac(f.rate)} {f.rate_label} · {pct(f.rate.p)} · 95% CI {ci(f.rate)}</span>
-          {f.baseline && f.baseline.n > 0 && <span>league {pct(f.baseline.p)}</span>}
+          {f.baseline && f.baseline.n > 0 && <span className="sheet-league">{leagueCounts(f.baseline, f.layer.type === 'setup' ? { radius: f.layer.setup.radius, area: f.area_baseline } : null)}</span>}
+          <Lift lift={f.lift} baseline={f.baseline} area={f.area_baseline} areaLift={f.area_lift} radius={f.layer.type === 'setup' ? f.layer.setup.radius : undefined} />
           {f.player && <span>{f.player}{f.agent ? ` (${title(f.agent)})` : ''}</span>}
         </p>
         {p.legacy && <p className="muted" style={{ margin: '6px 0 0', fontSize: 11 }}>Pinned before the Games scope was recorded; shown for all games.</p>}

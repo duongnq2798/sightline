@@ -106,7 +106,8 @@ def test_setup_finding_from_the_store_is_worded_with_counts_and_league(synth_sto
     assert "p1 name (Testagent) places Test Placed" in f["statement"]
     assert "in 7/10 defense rounds on Testagent across both of those games (70%)" in f["statement"]
     assert f["games"] == {"k": 2, "n": 2}
-    assert f["context"] == "Team-specific: other teams do this in only 7% of comparable rounds (2/30) within 3.2 m of this spot, and 7% (2/30) within 8 m."
+    assert f["context"] == ("Team-specific: at least twice as often as other teams in comparable rounds, at this spot and in the area "
+                            "around it: this team 70% (7/10); other teams 7% (2/30) within 3.2 m of this spot and 7% (2/30) within 8 m.")
     assert f["evidence_total"] == 7
 
 
@@ -246,9 +247,9 @@ def _setup_finding(monkeypatch, s, self_scout=False):
 
 
 @pytest.mark.parametrize("lift,bk,bn,expected", [
-    (8.0, 3, 30, "Team-specific: other teams do this in only 10% of comparable rounds (3/30)."),
-    (1.1, 22, 30, "Map-standard: the league does the same in 73% of comparable rounds within 1.5 m of this spot."),
-    (1.5, 16, 30, "League rate in comparable rounds: 53% (16/30)."),
+    (8.0, 3, 30, "Team-specific: at least twice as often as other teams in comparable rounds: this team 80% (8/10); other teams 10% (3/30)."),
+    (1.1, 22, 30, "Map-standard: other teams do the same about as often in comparable rounds: this team 80% (8/10); other teams 73% (22/30)."),
+    (1.5, 16, 30, "League rate in comparable rounds: this team 80% (8/10); other teams 53% (16/30)."),
     (8.0, 1, 10, "Not enough comparable league rounds for a baseline."),
 ])
 def test_setup_context_wording(monkeypatch, lift, bk, bn, expected):
@@ -321,7 +322,7 @@ def test_a_map_standard_habit_is_not_called_a_tell(monkeypatch):
     note = f["self_scout_note"]
     assert "tell" not in note.lower()
     assert note.startswith("Most teams do this: an opponent scouting you would see Test Placed")
-    assert "other teams do the same in 96% of comparable rounds, so it gives them little to read." in note
+    assert "other teams do the same in 96% of comparable rounds (96/100), so it gives them little to read." in note
 
 
 @pytest.mark.parametrize("lift,bk,bn", [(1.25, 40, 100), (8.0, 3, 30), (8.0, 1, 10)])

@@ -53,8 +53,10 @@ def test_a_tight_team_inside_a_ring_of_other_teams_casts_is_not_team_specific(sy
     assert st["area_lift"] == pytest.approx(1 / 0.55)
     assert findings.setup_label(st) == "spot_only"
     ctx = findings.setup_context(st)
-    assert ctx.startswith("Rare at this exact spot, not in the area:")
-    assert "(1/20) within 2.6 m of this spot, but in 55% (11/20) within 8 m." in ctx
+    assert ctx.startswith("Twice the league at this spot, not in the area:")
+    assert ctx == ("Twice the league at this spot, not in the area: at least twice as often as other teams within 2.6 m "
+                   "of this spot, but under twice as often within 8 m: this team 100% (12/12); other teams 5% (1/20) within "
+                   "2.6 m of this spot and 55% (11/20) within 8 m.")
     assert "Team-specific" not in ctx
 
 
@@ -64,8 +66,9 @@ def test_a_spot_no_other_team_uses_within_8_m_stays_team_specific(synth_store, s
     assert (st["area_baseline"]["k"], st["area_baseline"]["n"]) == (1, 20)
     assert st["area_lift"] == pytest.approx(20.0)
     assert findings.setup_label(st) == "team_specific"
-    assert findings.setup_context(st) == ("Team-specific: other teams do this in only 5% of comparable rounds (1/20) "
-                                          "within 2.6 m of this spot, and 5% (1/20) within 8 m.")
+    assert findings.setup_context(st) == ("Team-specific: at least twice as often as other teams in comparable rounds, at this spot and in "
+                                          "the area around it: this team 100% (12/12); other teams 5% (1/20) within 2.6 m of this "
+                                          "spot and 5% (1/20) within 8 m.")
 
 
 def test_a_wide_circle_is_its_own_area_circle():
@@ -73,7 +76,7 @@ def test_a_wide_circle_is_its_own_area_circle():
     s = {"radius": 1350.0, "lift": 3.0, "baseline": base, "area_baseline": {**base, "radius": 1350.0}, "area_lift": 3.0}
     assert findings.smaller_lift(s) == (3.0, base, False)
     assert findings.setup_label(s) == "team_specific"
-    assert findings.setup_context(s) == "Team-specific: other teams do this in only 10% of comparable rounds (10/100)."
+    assert findings.setup_context(s) == "Team-specific: at least twice as often as other teams in comparable rounds: other teams 10% (10/100)."
 
 
 def test_map_standard_is_still_decided_by_the_teams_own_circle():
@@ -121,6 +124,41 @@ def test_score_and_self_scout_opening_use_the_smaller_lift(synth_store, monkeypa
     assert spot_only["score"] < alone["score"] == pytest.approx(r["lo"] * findings._distinctiveness(10.0, alone["baseline"]))
     assert spot_only["label"] == "spot_only" and alone["label"] == "team_specific"
     assert spot_only["self_scout_note"].startswith("Most teams do this:")
-    assert "other teams do the same in 70% of comparable rounds within 8 m" in spot_only["self_scout_note"]
+    assert "other teams do the same in 70% of comparable rounds (70/100) within 8 m" in spot_only["self_scout_note"]
     assert alone["self_scout_note"].startswith("This is a tell:")
     assert spot_only["lift"] == 10.0 and spot_only["area_lift"] == pytest.approx(0.8 / 0.70)  # both carried
+
+
+# --- issue 47: no league share is called rare or "only"; a lift under the bar never prints as reaching it ----------
+
+def _two_circle(team_k, team_n, bk, ak, n=3619, radius=260.0):
+    base, area = stats.rate(bk, n).as_dict(), stats.rate(ak, n).as_dict()
+    team = stats.rate(team_k, team_n).as_dict()
+    return {"radius": radius, "rate_agent": team, "rate_side": team, "baseline": base,
+            "lift": team["p"] / base["p"], "area_baseline": {**area, "radius": 800.0}, "area_lift": team["p"] / area["p"]}
+
+
+def test_a_common_habit_is_not_called_rare():
+    """Sentinels-like numbers: the team 114/118, other teams 1635/3619 within 2.6 m and 1767/3619 within 8 m."""
+    s = _two_circle(114, 118, 1635, 1767)
+    assert findings.setup_label(s) == "spot_only"
+    ctx = findings.setup_context(s)
+    assert "this team 97% (114/118); other teams 45% (1635/3619) within 2.6 m of this spot and 49% (1767/3619) within 8 m." in ctx
+    t = _two_circle(103, 118, 1158, 1270)  # 87% against 32% and 35%: team-specific
+    assert findings.setup_label(t) == "team_specific"
+    for c in (ctx, findings.setup_context(t)):
+        low = c.lower()
+        assert "rare" not in low and "only" not in low and "rarely" not in low
+
+
+@pytest.mark.parametrize("lift,text", [(1.979, "1.97"), (1.953, "1.95"), (1.999999, "1.99"), (1.94, "1.9"), (2.0, "2.0"),
+                                       (2.04, "2.0"), (3.386, "3.4"), (0.96, "1.0")])
+def test_a_lift_under_the_bar_never_prints_as_2_0(lift, text):
+    assert findings.lift_text(lift) == text
+
+
+def test_map_standard_sentence_carries_counts():
+    s = _two_circle(40, 100, 293, 600, n=1000)  # 40% against 29.3%: lift 1.37 → between; make it map-standard below
+    s = {**s, "lift": 1.1}
+    assert findings.setup_label(s) == "map_standard"
+    assert "other teams 29% (293/1000) within 2.6 m of this spot and 60% (600/1000) within 8 m." in findings.setup_context(s)

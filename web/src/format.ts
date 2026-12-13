@@ -34,6 +34,15 @@ export function spawnAxis(v: number | null | undefined): string {
   return `${Math.round(v * 100)}% of the way from their spawn to the enemy spawn`
 }
 
+/** A lift to one decimal (halves up), except that a value under the 2× bar that would print as "2.0" prints two
+ *  decimals rounded down, so it never reads as reaching the bar: 1.979 is "1.97", 1.953 "1.95", 3.386 "3.4"
+ *  (SELF_REVIEW issue 47; findings.lift_text in Python, same rule). */
+export function liftText(x: number): string {
+  const one = Math.floor(x * 10 + 0.5) / 10
+  return x < 2 && one >= 2 ? (Math.floor(x * 100) / 100).toFixed(2) : one.toFixed(1)
+}
+/** A share with its count: "45% (1635/3619)". */
+export const share = (r: Rate) => `${pct(r.p)} (${r.k}/${r.n})`
 export const ci = (r: Rate) => `${pct(r.lo)}–${pct(r.hi)}`
 export const frac = (r: Rate) => `${r.k}/${r.n}`
 /** A team rate in running text: "64% (16/25, 95% CI 24%–91%)". */
