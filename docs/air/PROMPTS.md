@@ -1445,3 +1445,69 @@ Update DEVPOST.md, HANDOFF.md, the README and docs/judging/*.md only where a sta
 (a doc may quote "This is a tell:" or "Most teams do this:"), with numbers you measured. Say anything you could not
 verify. Do not push.
 ```
+
+## Issue 50: the twenty-fifth prompt, sent 2026-12-14
+
+```
+Your commit 37994ae (issue 51) was reviewed outside the IDE: 381 pytest tests and 116 Vitest tests pass, the build
+and sightline check pass. On Cloud9's and NRG's maps all 70 self-scout notes start with what an opponent would see,
+none repeats its lead-in, every opening-duel statement, counter and note prints the league share with k/n, and the
+forwardness note names its 78 teams. In the browser the Cloud9 Lotus match sheet reads "A tell: An opponent scouting
+you would see …". Issue 51 is closed.
+
+This prompt is issue 50, from the 2026-12-14 outside re-score (Impact 6.5). The owner has decided it is in scope.
+Read issue 50's row in docs/judging/SELF_REVIEW.md first.
+
+Part 1, Operator usage has no league comparison. The finding says "They field an Operator in 14/117 defense rounds
+(12%)", and a coach cannot tell whether that is high or low. Claude Code measured a rough league share straight from
+the store (other teams' rounds with an Operator in the inventory at the end of the buy phase, all games, no scope
+filters, so only a guide): defense ranges from 14.0% (Sunset, 397/2843) and 15.6% (Lotus, 1093/6997) to 31.1%
+(Ascent, 1179/3797) and 33.9% (Breeze, 548/1615); attack from 2.6% (Sunset) to 12.8% (Abyss). So the same team rate
+means different things on different maps, and Cloud9's 12% on Lotus defense is near the league's 15.6%, not low.
+Fix it:
+- Give each Operator usage finding a league baseline: other teams' rounds on the same map and side, counted by the
+  same rule as the team's own rate (an Operator held at the end of the buy phase), with the same game filters the
+  other league baselines use (valid games, low-rate games included as in issue 33). Exclude the scouted team. Put it
+  in the finding's baseline field with k, n and its interval, and compute the lift, so the card's rate bar, league
+  text and chip work as they do for other kinds.
+- Test the difference the way the project already tests team-against-league differences (a Newcombe interval on the
+  difference, allowing for rounds of one game being alike as the team rate does). The statement gives the league
+  share with its count and says whether the team buys it more often, less often or about as often as other teams,
+  only when the interval says so; correlation stays correlation, and nothing claims why.
+- A counter only when the team clearly buys it more or less often than the league (for example: more often, expect
+  an Operator on that side and plan utility for its angle; less often, a dry peek is less likely to meet one), marked
+  rule-based like the other counters; otherwise no counter. In self-scout, a note and a self_scout_kind by the same
+  rule ("tell" when it differs from the league, "map_standard" when it does not).
+- Ranking: if you change the Operator usage score to use the lift as other kinds do, say so and report how the order
+  changes on Cloud9's and NRG's maps.
+
+Part 2, there is no short per-map summary of what differs from the league. Add one to the Tendencies board: up to
+three lines naming the findings that most clearly differ from the league on this map (each with its rate and the
+league share, with counts), chosen in the analysis by a stated rule per kind (for example a setup whose smaller lift
+is 2 or more, an opening duel or site lean that passed its corrected test, Operator usage whose difference interval
+excludes zero), ranked by the existing score. When none qualifies, say so in one line ("Nothing on this map is at
+twice the league in comparable rounds", or your true wording). No new statistics: only findings already on the board.
+Hard constraint from issue 45: the board must still show 4 cards fully at 1440x900 and 3 at 1280x800 on maps with
+enough findings, and nothing may overflow at 768 and 375 px. If the summary cannot fit without breaking that, put it
+where it fits (for example the match sheet header, or collapsed by default) and say what you chose and why.
+
+Both parts change API output, so bump ANALYSIS_VERSION once. Tests (pytest and Vitest, synthetic inputs only): the
+Operator baseline excludes the scouted team and uses the same counting rule; the more/less/about-as-often wording
+and the counter follow the interval; the summary rule per kind and its empty state; every rate in the new text
+carries its count. Keep all existing tests passing. Claude Code will re-run the findings on the 83 review team-maps,
+check the board in a browser at 1440x900, 1280x800, 768 and 375 px, and check the match sheet; say what you could not
+check yourself, and do not write a browser measurement into the docs that you did not take.
+
+Read AGENTS.md again, then fix issue 50, one commit per part. Same rules:
+- Before each commit run python -m pytest, cd web && npm test, cd web && npm run build, and python -m sightline
+  check. All must pass.
+- Stage only the files you changed, by name. Never git add -A. Never stage .cache/, .venv/, web/dist/,
+  web/node_modules/, *.sqlite, *.zst, *.jsonl, .claude/, .impeccable/, .idea/httpRequests/, social/.
+- One-line subject, short body, then "Made with Claude Agent in JetBrains Air (PyCharm)." before trailers.
+- Tests use synthetic inputs only. Never claim a tool ran when it did not.
+- Mark issue 50 in SELF_REVIEW.md as fixed, with the date and what changed.
+
+Update DEVPOST.md, HANDOFF.md, the README and docs/judging/*.md only where a stated fact changes (KNOWN_LIMITATIONS or
+the methodology may say Operator usage has no baseline), with numbers you measured on the real store. Say anything
+you could not verify. Do not push.
+```
