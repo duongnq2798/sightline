@@ -644,3 +644,72 @@ Then update DEVPOST.md, HANDOFF.md and docs/judging/TECHNICAL_ARCHITECTURE.md on
 Finish with the commit hash, the measured numbers asked for above (pytest count, Vitest count, findings whose
 text changed), what you found in the other intervals, and anything you could not verify. Do not push.
 ```
+
+## Issues 33, 34 and 35: the thirteenth prompt, sent 2026-12-13
+
+```
+Your commit 4c0d1cd (issue 32) was reviewed outside the IDE: 247 pytest tests and 47 Vitest tests pass, the
+build and sightline check pass. In a dump of 464 findings on 83 team-maps, ids, k, n, p, labels and order are
+unchanged, the 7 upper bounds of 0.9999999999999999 are now 1.0, and 22 findings change text, each an exact
+half now rounded up as the card prints it. The 66/66 card reads "95% CI 94%-100%". One note: your commit
+message calls the 2 Cloud9 Lotus changes statements; they are context lines.
+
+A fresh skeptical reviewer then re-scored the project. Claude Code checked its claims on the store and the
+code and recorded three as issues 33, 34 and 35. Read their rows in docs/judging/SELF_REVIEW.md first.
+
+Read AGENTS.md again, then fix each issue in its own commit, in this order. Same rules:
+- Before each commit run python -m pytest, cd web && npm test, cd web && npm run build, and python -m
+  sightline check. All must pass.
+- Stage only the files you changed, by name. Never git add -A. Never stage .cache/, .venv/, web/dist/,
+  web/node_modules/, *.sqlite, *.zst, *.jsonl, .claude/, .impeccable/, .idea/httpRequests/, social/.
+- One-line subject, short body, then "Made with Claude Agent in JetBrains Air (PyCharm)." before trailers.
+- Bump ANALYSIS_VERSION in sightline/api/cache.py in each commit that changes analysis output.
+- Mark each issue's row in SELF_REVIEW.md as fixed, with the date and what changed.
+- Tests use synthetic inputs only. Never claim a tool ran when it did not.
+
+Issue 33: the attack-lean and Operator-forwardness league baselines leave out all 265 low-rate games
+(VCT Americas 2025, every Cloud9 and NRG game). attack._league_rounds and operator.league_team_medians filter
+g.low_rate = 0; the scouted team's rounds and the setup baselines do not. The docs say every valid game.
+- First check the reason. low_rate describes the 1 Hz position supplement. Confirm from the parser
+  (sightline/ingest/feed.py) where plant positions and the Operator sample positions (SAMPLE_SOURCES) come
+  from in a low-rate game. If they come from the event's own player state, drop both filters, so all three
+  baselines use the same games. If you find a real reason a low-rate position is less exact, keep the filter
+  and instead make the docs, the docstrings and the finding text say which games the league is.
+- Fix _league_rounds' docstring, which calls full-rate games "the default scope".
+- When a lean's printed lower bound and the printed league share are equal at whole percent (NRG Lotus:
+  "the 95% lower bound (35%) is above ... the league share" with the league printed as 35%), print both with
+  one decimal, so the sentence never contradicts itself.
+- Test with a synthetic store that has a low-rate game: the league counts its plants and Operator positions.
+- Report, for the 83 team-maps (the six teams with most rounds plus Cloud9 79 and NRG 97, each map with at
+  least 40 of their rounds), how many attack-lean and Operator-forwardness findings appear, disappear or
+  change k, n or baseline. NRG's Lotus pistol C lean should disappear (173/488 = 35.45% against a lower bound
+  of 35.42%); say if it does not.
+
+Issue 34: counters and self-scout notes say more than the data shows.
+- For setups whose position is the caster (position_is_device false), {where} is where the caster stood,
+  not where the smoke, slow or damage lands. Rewrite the smoke, stall and damage counters so they say the
+  ability is cast from that spot, at that time, with that aim, and suggest only what that supports: expect
+  that sightline cut on that line, contest or punish the caster at that spot, or time the push around it.
+  Keep "placeable" (device positions) as it is. Keep the counters short, and side-aware where the advice
+  differs for attack and defense.
+- In self-scout, open the note with "This is a tell" only when the habit is not map-standard (lift 1.25 or
+  more, or no baseline). For a map-standard habit say plainly that most teams do it, so it tells an opponent
+  little, and keep the counted alternative part as it is.
+- Tests: one per rewritten counter template, a caster-position smoke setup whose counter never says vision
+  is denied at the caster's spot, and a self-scout note with lift 1.03 that does not say "tell".
+- Report how many counters and self-scout notes change in the 83-team-map dump, and quote the new NRG Haven
+  Toxic Screen counter and the new Cloud9 Lotus Toxic Screen self-scout note.
+
+Issue 35: the team overview's player game counts are per-agent maxima. app.py sets each player's games to
+the largest per-agent count (NRG's s0m reads 22, but played 49 games for NRG on eight agents). Count each
+player's distinct games for the team. Extend tests/test_api_routes.py with a player on two agents in
+different games. No ANALYSIS_VERSION bump is needed if no analysis output changes; say what you did.
+
+Then update DEVPOST.md, HANDOFF.md, KNOWN_LIMITATIONS.md, ANALYTICAL_METHODOLOGY.md and
+TECHNICAL_ARCHITECTURE.md only where a stated fact changes (test counts, which games the league uses, the
+demo counter if quoted). Re-read any number you change from the store.
+
+Finish with the three commit hashes, the measured numbers asked for above (pytest and Vitest counts, the
+finding changes per issue), what you found about low-rate positions and how, the quoted new texts, and
+anything you could not verify. Do not push.
+```
