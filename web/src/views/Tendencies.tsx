@@ -11,10 +11,10 @@ export function Tendencies({ findings, geom, pinned, togglePin, onRound, selfSco
   selfScout: boolean; teamName: string; mapName: string
 }) {
   const [side, setSide] = useState<Side | 'all'>('all')
-  const [kind, setKind] = useState<'all' | 'utility' | 'operator' | 'attack'>('all')
+  const [kind, setKind] = useState<'all' | 'utility' | 'operator' | 'attack' | 'duels'>('all')
   const list = useMemo(() => (findings.data?.findings ?? []).filter((f) =>
     (side === 'all' || f.side === side) &&
-    (kind === 'all' || (kind === 'utility' && f.kind === 'utility_setup') || (kind === 'operator' && f.kind.startsWith('operator')) || (kind === 'attack' && f.kind === 'attack_site'))
+    (kind === 'all' || (kind === 'utility' && f.kind === 'utility_setup') || (kind === 'operator' && f.kind.startsWith('operator')) || (kind === 'attack' && f.kind === 'attack_site') || (kind === 'duels' && f.kind === 'opening_duel'))
   ), [findings.data, side, kind])
   const [selId, setSelId] = useState<string | null>(null)
   useEffect(() => { setSelId(null) }, [findings.data])
@@ -33,7 +33,7 @@ export function Tendencies({ findings, geom, pinned, togglePin, onRound, selfSco
           ))}
         </div>
         <div className="seg" style={{ margin: '0 16px 12px' }} role="group" aria-label="Filter by kind">
-          {(['all', 'utility', 'operator', 'attack'] as const).map((k) => (
+          {(['all', 'utility', 'operator', 'attack', 'duels'] as const).map((k) => (
             <button key={k} className="chip" aria-pressed={kind === k} onClick={() => setKind(k)}>{k === 'all' ? 'All' : k[0].toUpperCase() + k.slice(1)}</button>
           ))}
         </div>

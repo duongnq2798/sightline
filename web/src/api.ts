@@ -138,6 +138,8 @@ export interface Finding {
   per_game?: PerGame[]
   /** Opening-duel findings: of the k duels at the spot, how many the team won. */
   won?: Rate
+  /** Opening-duel findings: team share minus league share, Newcombe interval Bonferroni-corrected over `tests` areas. */
+  difference?: { diff: number; lo: number; hi: number; tests: number }
 }
 
 export interface PerGame { game_id: string; date: string | null; opponent: string | null; k: number; n: number }

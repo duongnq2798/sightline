@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import asdict, dataclass
+from statistics import NormalDist
 
 Z95 = 1.959963984540054
 
@@ -142,7 +143,26 @@ def two_proportion_diff(k1: int, n1: int, k2: int, n2: int, min_n: int = MIN_DIF
     [-1, 1] and behaves at 0% and 100%. Below ``min_n`` rounds on either side the difference is not
     reported (diff, lo and hi are None, reportable is False); the two win rates still are.
     This is reported as an association, never as a causal effect."""
-    out = {"diff": None, "lo": None, "hi": None, "k_with": k1, "n_with": n1, "k_without": k2, "n_without": n2,
+    out = two_proportion_diff_corrected(k1, n1, k2, n2, tests=1, min_n=min_n)
+    del out["tests"], out["z"]
+    return out
+
+
+def bonferroni_z(tests: int, alpha: float = 0.05) -> float:
+    """Two-sided z for a family of ``tests`` intervals with a combined error rate of at most ``alpha``:
+    each interval is built at level 1 - alpha / tests, so z = Φ⁻¹(1 - alpha / (2 · tests)). One test is Z95."""
+    if tests <= 1 and alpha == 0.05:
+        return Z95
+    return NormalDist().inv_cdf(1 - alpha / (2 * max(tests, 1)))
+
+
+def two_proportion_diff_corrected(k1: int, n1: int, k2: int, n2: int, tests: int = 1, alpha: float = 0.05,
+                                  min_n: int = MIN_DIFF_ROUNDS) -> dict:
+    """``two_proportion_diff`` with Newcombe's interval built from Wilson intervals at the Bonferroni-corrected
+    level for ``tests`` comparisons, so the chance that any of them excludes the true difference by chance is at
+    most ``alpha``. ``tests=1`` is exactly ``two_proportion_diff``. ``z`` in the result is the z used."""
+    z = bonferroni_z(tests, alpha)
+    out = {"tests": tests, "z": z, "diff": None, "lo": None, "hi": None, "k_with": k1, "n_with": n1, "k_without": k2, "n_without": n2,
            "reportable": False}
     if n1 == 0 or n2 == 0:
         return out
@@ -150,8 +170,8 @@ def two_proportion_diff(k1: int, n1: int, k2: int, n2: int, min_n: int = MIN_DIF
     out.update(win_with=p1, win_without=p2)
     if n1 < min_n or n2 < min_n:
         return out
-    l1, u1 = wilson(k1, n1)
-    l2, u2 = wilson(k2, n2)
+    l1, u1 = wilson(k1, n1, z)
+    l2, u2 = wilson(k2, n2, z)
     d = p1 - p2
     out.update(diff=d, lo=d - math.sqrt((p1 - l1) ** 2 + (u2 - p2) ** 2),
                hi=d + math.sqrt((u1 - p1) ** 2 + (p2 - l2) ** 2), reportable=True)

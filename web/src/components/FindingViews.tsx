@@ -114,6 +114,7 @@ export function EvidencePanel({ f, onRound, selfScout }: { f: Finding; onRound: 
           {f.per_game && f.per_game.length > 0 && <><dt>By game</dt><dd><PerGameRow games={f.per_game} /></dd></>}
           <dt>Rate</dt><dd>{pct(f.rate.p)} (95% CI {pct(f.rate.lo)}–{pct(f.rate.hi)})</dd>
           <dt>How often, at worst</dt><dd><ConfGlyph c={f.rate.confidence} /></dd>
+          {f.difference && <><dt>Above league</dt><dd>{signedPoints(f.difference.diff)} points (95% CI {signedPoints(f.difference.lo)} to {signedPoints(f.difference.hi)}, corrected for {f.difference.tests} areas)</dd></>}
           {f.won && <><dt>Duels won</dt><dd>{f.won.k} of {f.won.n} ({pct(f.won.p)}, 95% CI {pct(f.won.lo)}–{pct(f.won.hi)}) · filled dots won, hollow lost</dd></>}
           {f.baseline && f.baseline.n > 0 && <><dt>League</dt><dd>{pct(f.baseline.p)} ({f.baseline.k}/{f.baseline.n})</dd></>}
           {s && <><dt>Ability</dt><dd>{s.ability_name} · {title(f.agent)}</dd></>}
@@ -142,6 +143,8 @@ export function EvidencePanel({ f, onRound, selfScout }: { f: Finding; onRound: 
     </div>
   )
 }
+
+const signedPoints = (v: number) => { const n = Math.floor(v * 1000 + 0.5) / 10; return n > 0 ? `+${n.toFixed(1)}` : n < 0 ? `−${(-n).toFixed(1)}` : '0.0' }
 
 /** The rate game by game, newest first: each game's rounds with the habit over its rounds behind the rate. */
 export function PerGameRow({ games }: { games: PerGame[] }) {

@@ -1,6 +1,6 @@
 # Devpost submission text
 
-Paste each section into the matching Devpost field. Numbers were read from the built store on 2026-12-12 (`ANALYSIS_VERSION` 25; on 2026-12-13, 26 changed only the team overview's fields, 27 made interval ends exact and rounds exact halves up, as the app does, 28 counted low-rate games in every league baseline, 29 reworded counters and self-scout notes, 30 corrected the team overview's player game counts, 31 added per-game counts to setups, 32 the analysed totals, 33 the opening-duel analysis, which no team clears on this store); re-read them if the store is rebuilt. Test and coverage figures were measured on 2026-12-13.
+Paste each section into the matching Devpost field. Numbers were read from the built store on 2026-12-12 (`ANALYSIS_VERSION` 25; on 2026-12-13, 26 changed only the team overview's fields, 27 made interval ends exact and rounds exact halves up, as the app does, 28 counted low-rate games in every league baseline, 29 reworded counters and self-scout notes, 30 corrected the team overview's player game counts, 31 added per-game counts to setups, 32 the analysed totals, 33 and 34 the opening-duel rare spots); re-read them if the store is rebuilt. Test and coverage figures were measured on 2026-12-13.
 
 **Project name:** Sightline
 
@@ -27,6 +27,7 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
 - **Utility.** Repeated setups found by clustering every cast of an ability, with timing, aim consistency and the round-win difference with and without the setup (stated as correlation, with a Newcombe interval, and hidden below 10 rounds on either side).
 - **Operator.** Who holds it, on which buys, and where it fights in the first 20 seconds. Its median position is ranked against the medians of the other teams on the same map and side, and becomes a finding only when a distribution-free 95% interval for it lies clear of the league median.
 - **Attack.** Plant-site share for each economy (pistol, eco, half buy, full buy). A site lean is called only when its 95% lower bound beats both chance and the league's share in that economy.
+- **Opening duels.** Where a team's first duel of the round happens, by callout area, shown only as a rare spot: an area well above other teams' rate after a Bonferroni correction over every area tested (Cloud9's Lotus defense at A Top: 11 of 134 rounds against 2.4% of other teams', won 6 of the 11). It is labelled a minority of rounds, not a habit.
 - **Round replay.** Every finding lists its rounds, and any round replays from the recorded casts, kills, plants and positions.
 - **Match sheet.** Pinned findings become one printable page for the players.
 - **Self-scout.** Pick Cloud9 and the same findings are phrased as tells an opponent could read (or, for a habit most teams share, as one that gives an opponent little to read), each with a note naming a counted alternative, where other teams most often use the same ability for the same job, or saying plainly that none clears the bar.
@@ -57,7 +58,7 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
 - **API (FastAPI)** with a versioned result cache, so a changed method never serves a stale answer.
 - **App (React + TypeScript, Vite).** The floor plans are drawn from position data rather than Riot artwork. Each repeated setup is drawn as its cast spot and aim ray, the "sightline" the product is named after.
 - **Tests.**
-  - 269 pytest tests on synthetic feeds and synthetic stores; 93% line coverage of `sightline/`, 87–100% of each analysis module and 97% of the API.
+  - 276 pytest tests on synthetic feeds and synthetic stores; 93% line coverage of `sightline/`, 87–100% of each analysis module and 97% of the API.
   - 49 Vitest tests on the frontend: the helpers that format every printed number, the rate bar's fraction, counts label and interval, and the per-game row.
   - Invariant checks on the real store: one row per player per round, ten players per round, and others.
   - A check that fails if any licensed data file is tracked by Git.

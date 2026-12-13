@@ -1,89 +1,117 @@
-"""Opening-duel findings (SELF_REVIEW issue 38), on synthetic stores only.
+"""Opening-duel rare spots (SELF_REVIEW issues 38 and 39), on synthetic stores and hand-made callouts only.
 
 The team's duel position is its own player's in the round's first kill: the killer when it took the opening kill,
-the victim when it gave it. Clusters use the setups' DBSCAN settings and minimums; the league is counted by the
-same circle rule."""
+the victim when it gave it. Positions are grouped by callout area; an area is a rare spot when the team's share of
+side rounds is above other teams' share by Newcombe's interval, Bonferroni-corrected over every area the team had
+a duel in, with at least 6 rounds from at least 3 games."""
 import pytest
 
 from sightline.analysis import duels, findings, stats
 from sightline.analysis.scope import Scope
+from sightline.catalog import callouts
 from tests.synthstore import synth_store  # noqa: F401  (fixture)
 
 MAP = "testmap"
-SPOT = (1000.0, 1000.0)
+AREAS = ["A Top", "B Main", "C Long", "Mid Top", "A Lobby", "B Lobby", "C Lobby", "Mid Bottom"]
+XY = {a: (3000.0 * i, 0.0) for i, a in enumerate(AREAS)}  # callout points 30 m apart
 
 
-def _team_games(s, games, at_spot_per_game=3, rounds_per_game=5):
-    """T1 attacks ``rounds_per_game`` rounds per game; in the first ``at_spot_per_game`` its opening duel is at SPOT:
-    won (T1 killer) in the first two, lost (T1 victim) in the third. The other rounds' duels are 40 m away."""
-    for i, g in enumerate(games):
-        s.game(g, MAP, "T1", "OPP", started_at=f"2025-01-{i + 1:02d}T00:00:00Z")
-        for r in range(1, rounds_per_game + 1):
-            s.round(g, r, "T1", "OPP", "T1")
-            near = (SPOT[0] + 20 * r, SPOT[1])
-            far = (SPOT[0] + 4000.0 + 20 * r, SPOT[1])
-            if r <= at_spot_per_game and r <= 2:
-                s.kill(g, r, 15.0 + r, "t1-a", "T1", "opp-x", "OPP", killer_xy=near, victim_xy=(5000.0, 5000.0), opening=1)
-            elif r <= at_spot_per_game:
-                s.kill(g, r, 18.0, "opp-x", "OPP", "t1-b", "T1", killer_xy=(5000.0, 5000.0), victim_xy=near, opening=1)
-            else:
-                s.kill(g, r, 30.0, "t1-a", "T1", "opp-x", "OPP", killer_xy=far, victim_xy=(5000.0, 5000.0), opening=1)
+@pytest.fixture
+def calls(monkeypatch):
+    table = [{"super_region": a.split()[0], "region": a.split()[1], "x": x, "y": y} for a, (x, y) in XY.items()]
+    monkeypatch.setattr(callouts, "for_map", lambda m: table if m == MAP else [])
+
+
+def _duel(s, g, r, team, area, won, t=20.0):
+    x, y = XY[area]
+    x += 37.0 * (r % 7)  # spread inside the area, well within the 10 m callout reach
+    if won:
+        s.kill(g, r, t, f"{team}-a", team, "opp-x", "OPP", killer_xy=(x, y), victim_xy=(x + 100, y), opening=1)
+    else:
+        s.kill(g, r, t, "opp-x", "OPP", f"{team}-b", team, killer_xy=(x + 100, y), victim_xy=(x, y), opening=1)
 
 
 def _league(s):
-    """Two other teams attack 10 rounds each; L1's opening duel is inside T1's circle in 2 of them."""
-    for i, team in enumerate(("L1", "L2")):
-        g = f"H{i}"
+    """Ten other teams attack 20 rounds each (200 rounds); 4 of their opening duels are at A Top, the rest at B Main."""
+    for i in range(10):
+        g, team = f"H{i}", f"L{i}"
         s.game(g, MAP, team, "OPP2")
-        for r in range(1, 11):
+        for r in range(1, 21):
             s.round(g, r, team, "OPP2", team)
-            xy = (SPOT[0] + 30.0, SPOT[1]) if team == "L1" and r <= 2 else (9000.0, 9000.0)
-            s.kill(g, r, 20.0, f"{team}-p", team, "opp2-x", "OPP2", killer_xy=xy, victim_xy=(5000.0, 5000.0), opening=1)
+            _duel(s, g, r, team, "A Top" if (i < 4 and r == 1) else "B Main", won=True)
 
 
-def test_a_repeated_opening_duel_spot_is_a_finding_with_its_won_share_and_league(synth_store):
+def _team(s, games, at_top, others=("B Main",), rounds=15):
+    """T1 attacks ``rounds`` rounds in each game; ``at_top[g]`` of them have the opening duel at A Top (the first two
+    won, the third lost, and so on); the others cycle through ``others``."""
+    for i, g in enumerate(games):
+        s.game(g, MAP, "T1", "OPP", started_at=f"2025-01-{i + 1:02d}T00:00:00Z")
+        for r in range(1, rounds + 1):
+            s.round(g, r, "T1", "OPP", "T1")
+            if r <= at_top[i]:
+                _duel(s, g, r, "T1", "A Top", won=(r % 3 != 0), t=30.0 + r)
+            else:
+                _duel(s, g, r, "T1", others[r % len(others)], won=True)
+
+
+def test_a_rare_spot_fires_with_its_won_share_and_league(synth_store, calls):
     s = synth_store
-    _team_games(s, ["G1", "G2", "G3", "G4"])
+    _team(s, ["G1", "G2", "G3", "G4"], at_top=[3, 3, 3, 3])
     _league(s)
     s.finish()
-    (c,) = [c for c in duels.opening_duels(Scope(team_id="T1", map=MAP, side="attacker"))["sides"]["attacker"]["clusters"]
-            if abs(c["x"] - SPOT[0]) < 200]
-    assert (c["rate"]["k"], c["rate"]["n"], c["rate"]["games_k"]) == (12, 20, 4)
-    assert (c["won"]["k"], c["won"]["n"]) == (8, 12)
-    assert (c["baseline"]["k"], c["baseline"]["n"]) == (2, 20)  # other teams' rounds, same circle
-    assert c["lift"] == pytest.approx(0.6 / 0.1)
-    assert c["evidence_total"] == 12 and c["evidence"][0]["game_id"] == "G4"  # newest first
+    side = duels.opening_duels(Scope(team_id="T1", map=MAP, side="attacker"))["sides"]["attacker"]
+    assert side["areas_tested"] == 2  # A Top and B Main
+    (spot,) = [x for x in side["spots"] if x["area"] == "at A Top"]
+    assert (spot["rate"]["k"], spot["rate"]["n"], spot["rate"]["games_k"]) == (12, 60, 4)
+    assert (spot["won"]["k"], spot["won"]["n"]) == (8, 12)
+    assert (spot["baseline"]["k"], spot["baseline"]["n"]) == (4, 200)
+    assert spot["passes"] and spot["diff"]["tests"] == 2 and spot["diff"]["lo"] > 0
 
-    (f,) = [f for f in findings.duel_findings("T1", MAP, None, False) if f["rate"]["k"] == 12]
-    assert f["kind"] == "opening_duel" and f["title"].startswith("Opening duel ")
-    assert "in 12/20 attack rounds across all 4 of their games (60%)" in f["statement"]
+    (f,) = [f for f in findings.duel_findings("T1", MAP, None, False) if f["title"] == "Opening duels at A Top"]
     w = stats.rate(8, 12)
-    assert f"They won 8 of those 12 duels (67%, 95% CI {round(w.lo * 100)}%–{round(w.hi * 100)}%)" in f["statement"]
-    assert "Most often taken by t1-a (8), t1-b (4)." in f["statement"]
-    assert f["context"].startswith("Team-specific: other teams' opening duel is there in only 10% of comparable rounds (2/20).")
+    assert f["statement"] == ("Their opening duel is at A Top in 12/60 attack rounds across all 4 of their games (20%), "
+                              "against 2% of other teams' attack rounds (lift 10.0). "
+                              f"They won 8 of those 12 (95% CI {round(w.lo * 100)}%–{round(w.hi * 100)}%).")
+    assert f["context"].startswith("A rare spot, not a habit: it is in a minority of their rounds, but well above the "
+                                   "league, after allowing for the 2 areas tested (difference +18.0 points, corrected interval ")
     assert "they do not say why" in f["context"]
-    assert f["counter"].startswith("Expect first contact ") and f["counter"].endswith(
-        "their opening duel was there in 12 of 20 attack rounds, and they won 8 of those 12.")
+    assert f["counter"] == ("Expect first contact at A Top around 0:32 into the round in some of their attack rounds: it was "
+                            "there in 12 of 60, against 2% for other teams, and they won 8 of those 12.")
     assert f["score"] == pytest.approx(f["rate"]["lo"] * findings._distinctiveness(f["lift"], f["baseline"]))
-    assert f["layer"]["type"] == "duel" and len(f["layer"]["duel"]["points"]) == 12
+    assert f["layer"]["type"] == "duel" and sum(p["won"] for p in f["layer"]["duel"]["points"]) == 8
+    assert f["evidence_total"] == 12 and f["evidence"][0]["game_id"] == "G4"  # newest first
     assert any(x["id"] == f["id"] for x in findings.findings("T1", MAP))  # ranked with the other findings
+    (note,) = [x["self_scout_note"] for x in findings.duel_findings("T1", MAP, None, True) if x["id"] == f["id"]]
+    assert note.startswith("This is a tell: an opponent scouting you would see your opening duel at A Top in 12 of 60")
 
 
-def test_a_spot_from_fewer_than_three_games_is_not_a_finding(synth_store):
+def test_a_spot_that_fails_only_because_of_the_correction(synth_store, calls):
     s = synth_store
-    _team_games(s, ["G1", "G2"])  # 6 of 10 rounds at the spot, but only 2 games
+    # 6 of 60 rounds at A Top in 3 games; the rest spread over the other 7 areas, so 8 areas are tested.
+    _team(s, ["G1", "G2", "G3", "G4"], at_top=[2, 2, 2, 0], others=tuple(AREAS[1:]))
     _league(s)
     s.finish()
-    clusters = duels.opening_duels(Scope(team_id="T1", map=MAP, side="attacker"))["sides"]["attacker"]["clusters"]
-    assert any(c["rate"]["k"] == 6 and c["rate"]["games_k"] == 2 for c in clusters)  # counted …
-    assert findings.duel_findings("T1", MAP, None, False) == []  # … but never ranked
+    side = duels.opening_duels(Scope(team_id="T1", map=MAP, side="attacker"))["sides"]["attacker"]
+    assert side["areas_tested"] == 8
+    (spot,) = [x for x in side["spots"] if x["area"] == "at A Top"]
+    assert (spot["rate"]["k"], spot["rate"]["n"], spot["rate"]["games_k"]) == (6, 60, 3)
+    assert stats.two_proportion_diff_corrected(6, 60, 4, 200, tests=1)["lo"] > 0  # would pass uncorrected …
+    assert spot["diff"]["lo"] < 0 and not spot["passes"]  # … not after allowing for 8 areas
+    assert not [f for f in findings.duel_findings("T1", MAP, None, False) if "A Top" in f["title"]]
 
 
-def test_self_scout_note_is_a_tell_only_when_not_map_standard(synth_store):
+def test_a_spot_from_fewer_than_three_games_is_not_tested(synth_store, calls):
     s = synth_store
-    _team_games(s, ["G1", "G2", "G3", "G4"])
+    _team(s, ["G1", "G2", "G3", "G4"], at_top=[6, 6, 0, 0])  # 12 rounds at A Top, but in 2 games
     _league(s)
     s.finish()
-    (f,) = [f for f in findings.duel_findings("T1", MAP, None, True) if f["rate"]["k"] == 12]
-    assert f["counter"] is None and f["self_scout_note"].startswith("This is a tell: an opponent scouting you would see your opening duel")
-    assert findings.duel_context({"k": 18, "n": 20, "p": 0.9}, 1.03).startswith("Map-standard: other teams' opening duel is there in 90%")
+    side = duels.opening_duels(Scope(team_id="T1", map=MAP, side="attacker"))["sides"]["attacker"]
+    assert side["areas_tested"] == 2  # still counted in the correction …
+    assert not [x for x in side["spots"] if x["area"] == "at A Top"]  # … but never compared
+    assert findings.duel_findings("T1", MAP, None, False) == []
+
+
+def test_positions_without_a_callout_are_left_out(synth_store, calls):
+    synth_store.finish()  # no plants: no site to fall back on either
+    assert duels.area(MAP, *XY["A Top"]) == "at A Top"
+    assert duels.area(MAP, 1500.0, 9000.0) is None  # 90 m from any callout: the distance fallback

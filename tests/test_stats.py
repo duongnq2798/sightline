@@ -111,3 +111,27 @@ PCT_CASES = json.loads((Path(__file__).parents[1] / "web" / "src" / "pct_cases.j
 def test_python_pct_follows_the_web_rule(p, printed):
     from sightline.analysis.findings import _pct
     assert _pct(p) == printed
+
+
+# --- issue 39: Newcombe's difference interval with a Bonferroni correction -------------------------------------
+
+@pytest.mark.parametrize("k1,n1,k2,n2", [(56, 70, 48, 80), (11, 134, 300, 12500), (0, 20, 5, 40), (20, 20, 3, 30)])
+def test_the_uncorrected_interval_is_two_proportion_diff(k1, n1, k2, n2):
+    c = stats.two_proportion_diff_corrected(k1, n1, k2, n2, tests=1)
+    assert c["z"] == stats.Z95
+    assert {k: v for k, v in c.items() if k not in ("tests", "z")} == stats.two_proportion_diff(k1, n1, k2, n2)
+
+
+def test_bonferroni_z_comes_from_the_corrected_level():
+    from statistics import NormalDist
+    assert stats.bonferroni_z(1) == stats.Z95
+    assert stats.bonferroni_z(10) == pytest.approx(NormalDist().inv_cdf(1 - 0.05 / 20))  # 2.807
+    assert stats.bonferroni_z(10) == pytest.approx(2.8070, abs=1e-4)
+
+
+def test_a_correction_widens_the_interval_around_the_same_difference():
+    one = stats.two_proportion_diff_corrected(11, 134, 300, 12500, tests=1)
+    six = stats.two_proportion_diff_corrected(11, 134, 300, 12500, tests=6)
+    assert one["diff"] == six["diff"]
+    assert six["lo"] < one["lo"] < one["diff"] < one["hi"] < six["hi"]
+    assert six["tests"] == 6 and six["z"] == pytest.approx(stats.bonferroni_z(6))
