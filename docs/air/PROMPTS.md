@@ -907,3 +907,67 @@ duels at A Top" finding, (2) a utility setup finding, (3) an Operator finding, a
 screenshot at 1440 px and 375 px if you can take one. Update HANDOFF.md only where a stated fact changes (test
 counts). Say anything you could not verify. Do not push.
 ```
+
+## Issue 41: the seventeenth prompt, sent 2026-12-13
+
+```
+Your commit e14144f (issue 40) was reviewed outside the IDE: 276 pytest tests and 57 Vitest tests pass, the build
+and sightline check pass. The drawn marks are unchanged, and in a browser the legend reads right for a setup with
+a solid and a dashed ring, an opening duel, the plant ring, the Operator disc and an Operator finding with no
+layer; at 375 px it wraps with no sideways scroll.
+
+This prompt is issue 41, from the last outside re-score (docs/judging/SELF_REVIEW.md, the 2026-12-13 column,
+Technological implementation: "intervals over rounds clustered in a few games; a lean test with no
+multiple-testing correction"). Read issue 41's row in SELF_REVIEW.md first. The owner chose to fix both parts.
+
+Part 1, intervals that allow for games. Every rate's Wilson interval treats its rounds as independent, but
+rounds of one game are alike: the same five players, the same plan, the same opponent. Claude Code measured this
+on the 381 utility-setup findings of the 83 review team-maps (the six teams with most rounds plus Cloud9 79 and
+NRG 97, each map with at least 40 of their rounds), using each finding's per_game counts:
+- Design effect deff = (ratio-estimator variance over games, with the G/(G-1) small-sample factor) divided by
+  the binomial variance p(1-p)/n, floored at 1. Effective size n_eff = n / deff; the interval is Wilson at
+  p with n_eff (k_eff = p x n_eff).
+- Median deff 1.6, maximum 16.0; 199 of 381 above 1.5.
+- 64 of 381 setups fall below the finding bar (a lower bound of 25%), and 30 of 126 "high" ones drop below 50%.
+- NRG Haven, s0m's Viper Toxic Screen at A Sewer, 30 of 41 rounds over 4 games (10/11, 11/12, 9/13, 0/5):
+  deff 3.7, lower bound 58% -> 44%. Cloud9 Lotus, Shear at attacker spawn, 50 of 79 over 7 games: 52% -> 49%.
+  Toxic Screen at A Garden for NRG, 39 of 43 with even games, keeps 78%: the method does not punish a habit
+  that is steady across games.
+That was a sketch over the dump, not production code. Build it properly:
+- In stats.py, a function that takes per-game (k, n) pairs and returns the rate with the game-allowing Wilson
+  interval and its deff, with tests: equal rates in every game give exactly the plain Wilson interval;
+  all-or-nothing games give a much wider one; one game falls back to plain Wilson; k = 0 and k = n stay valid.
+- Use it wherever a rate is built from round keys that carry their game (stats.with_games already receives
+  the k keys and the n keys, so it can compute the per-game counts): setups, Operator rates, plant shares,
+  opening-duel rates and won shares. Confidence labels, finding bars, ranking scores and every printed
+  interval then follow the new interval. Keep k, n, p and the game counts as they are.
+- League baselines pool many teams; say in your report whether you cluster them too (by game) and why.
+- Where a Newcombe difference is built from two Wilson intervals (outcomes, duel spots), build it from the
+  game-allowing intervals, so the difference allows for games as well.
+- Keep "95% CI" in the text, and say once in the evidence panel's interval label or tooltip that it allows
+  for rounds of the same game being alike. Python _pct and TS pct are unchanged.
+
+Part 2, the site-lean test. attack.py calls a lean when the 95% lower bound beats both chance (1/3) and the
+league share, for each economy and site, with no correction. Claude Code measured a Bonferroni correction over
+12 tests (4 economies x 3 sites) on the 5 lean findings: 4 keep their lean, and the 53638 Split pistol lean
+(10 of 12 plants, corrected lower bound 43% against a league share of 50%) is dropped. Build it with
+stats.two_proportion_diff_corrected's z helper (stats.bonferroni_z), correcting over the economy-site cells
+actually tested for that team, map and side, on top of the Part 1 interval. Report how many leans remain.
+
+Read AGENTS.md again, then fix issue 41 in two commits (Part 1, then Part 2). Same rules:
+- Before each commit run python -m pytest, cd web && npm test, cd web && npm run build, and python -m
+  sightline check. All must pass.
+- Stage only the files you changed, by name. Never git add -A. Never stage .cache/, .venv/, web/dist/,
+  web/node_modules/, *.sqlite, *.zst, *.jsonl, .claude/, .impeccable/, .idea/httpRequests/, social/.
+- One-line subject, short body, then "Made with Claude Agent in JetBrains Air (PyCharm)." before trailers.
+- Bump ANALYSIS_VERSION in sightline/api/cache.py in each commit.
+- Tests use synthetic inputs only. Never claim a tool ran when it did not.
+- Mark issue 41 in SELF_REVIEW.md as fixed, with the date and what changed.
+
+Report, measured on the 83 team-maps before and after: findings by kind, how many setups drop and how many
+change confidence, the leans that remain, the NRG Haven Viper statement and the Cloud9 Lotus Shear statement
+verbatim. Update DEVPOST.md (insight 1 quotes the NRG Haven interval "95% CI 58–84%"), ANALYTICAL_METHODOLOGY.md,
+KNOWN_LIMITATIONS.md (deff from 3 to 5 games is itself rough; the floor at 1 never narrows an interval), HANDOFF.md
+and the README only where a stated fact changes, with the numbers you read from the store. Say anything you
+could not verify. Do not push.
+```

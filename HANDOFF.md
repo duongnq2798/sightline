@@ -81,6 +81,7 @@ Last updated 2026-12-12. Read this first when picking the project up in a new se
    - Issue 39 done in Air (`3a04959`), reviewed: 28 rare duel spots on 24 of 83 team-maps, existing findings unchanged, null check 5.0%. Opened issue 40 (map legend does not follow the duel layer).
    - Issue 40 sent to Air as the sixteenth prompt: the legend is fixed text for all five layer kinds (setup, duel, Operator disc, plant ring, none); build it from the drawn layer, with Vitest tests.
    - Issue 40 done in Air (`e14144f`), reviewed: the legend follows each layer kind in the browser; 57 Vitest tests. Rows still open in SELF_REVIEW: 1 (in progress) and 21 (README screenshots, the owner's decision).
+   - Opened issue 41 from the re-score (game-allowing intervals; a correction for the site-lean test). Owner chose both; sent to Air as the seventeenth prompt. Measured first: 64 of 381 setups fall below the bar; NRG Haven's Viper lower bound 58% -> 44%; 1 of 5 leans dropped.
 
    After the analysis changes, bump `ANALYSIS_VERSION` in `sightline/api/cache.py`.
 2. Keep recording each Air session in `docs/JETBRAINS.md` and `docs/air/PROMPTS.md`, and each statistical bug caught by review in `AI_SHOWCASE.md`.
