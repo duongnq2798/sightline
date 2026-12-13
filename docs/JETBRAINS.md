@@ -1,6 +1,6 @@
 # JetBrains usage
 
-**Status (2026-12-12): PyCharm and JetBrains Air in use.** Self-review issues 3, 4, 5, 7, 8, 9, 10, 14, 15, 16, 17, 18, 19, 20, 23, 24, 25, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39 and 40, and the place wording, were fixed by the Claude Agent inside Air and committed from there (35 commits, including an HTTP Client request file). Before 2026-12-12 nothing in this repository was produced in a JetBrains tool. The shared run configurations in `.idea/runConfigurations/` and `AGENTS.md` were written outside the IDE, to prepare the project for it. This file records what actually happened, with evidence, and never claims usage that did not happen.
+**Status (2026-12-12): PyCharm and JetBrains Air in use.** Self-review issues 3, 4, 5, 7, 8, 9, 10, 14, 15, 16, 17, 18, 19, 20, 23, 24, 25, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40 and 41, and the place wording, were fixed by the Claude Agent inside Air and committed from there (37 commits, including an HTTP Client request file). Before 2026-12-12 nothing in this repository was produced in a JetBrains tool. The shared run configurations in `.idea/runConfigurations/` and `AGENTS.md` were written outside the IDE, to prepare the project for it. This file records what actually happened, with evidence, and never claims usage that did not happen.
 
 ## Log
 
@@ -218,6 +218,16 @@
   - The diff only replaces literal colours, dashes and the aim threshold in `FindingLayer` with the shared values, which are equal, so the drawn marks are unchanged.
   - In a browser, the legend for each layer: Cloud9 Lotus "Shear at attacker spawn" reads "Attack casts · Mean aim (sightline) · Solid ring: in most rounds, even at the low end of the interval"; two setups with a dashed ring read "Dashed ring: not in most rounds"; "Opening duels at A Top" reads "Opening duel won · Opening duel lost · Dashed ring: not in most rounds"; Cloud9 Haven "Full-buy attacks lean to C site" reads "Plant site"; Leviatan Bind "Early Operator angle 17 m from A site" reads "Where the Operator was held"; "Operator on defense" findings read "No map layer for this finding". The board always selects a finding, so the no-selection line was checked only by its unit test.
   - At 375 px the longest legend wraps to two lines inside the frame, with no sideways scroll.
+
+### 2026-12-13: sixteenth Air session (issue 41)
+
+- **Prompt.** The seventeenth prompt in [air/PROMPTS.md](air/PROMPTS.md), from the re-score's technical points, with the owner's choice to fix both parts and Claude Code's measurement first: with a game-allowing Wilson interval 64 of 381 setup findings fall below the bar and NRG's Haven Viper lower bound goes from 58% to 44%; a Bonferroni correction drops 1 of 5 site leans. The first paste did not reach Air: its session had compacted after the previous task and showed no new message, which Claude Code confirmed from the session file and the IDE log, not the screen.
+- **What it did.** `5151054`: `stats.design_effect`, `stats.game_rate` and `stats.per_game_counts`; `with_games` rebuilds every team rate's interval and confidence label from them (setups, Operator rates, plant shares, opening-duel rates and won shares), and setup outcomes and duel spots build their Newcombe differences from the game-allowing intervals. League baselines stay plain (it measured a design effect of about 1.02 on them). The evidence panel says the interval "allows for rounds of the same game being alike". `ANALYSIS_VERSION` 35. `6f455db`: site leans corrected with `stats.bonferroni_z` over the economy-site cells actually tested for the team and map. `ANALYSIS_VERSION` 36.
+- **Review outside the IDE**, by Claude Code:
+  - 293 pytest tests and 59 Vitest tests passed; `npm run build` and `sightline check` passed; line coverage of `sightline/` re-measured with coverage.py: 93% (stats.py 98%, attack.py 100%, duels.py 99%).
+  - The 83 team-maps dumped before and after: 490 findings to 417. Setups 381 to 315: all 64 that the pre-prompt sketch predicted, plus 2 whose game-allowing lower bound lands just under 25% (24.96% and 24.95%). 30 setups drop from high to medium, as predicted. Opening duels 28 to 23; site leans 5 to 3 (4313 Pearl full buy and 53638 Split pistol go; Cloud9's Haven full-buy C lean stays, corrected over its 9 tested cells). 6 Operator usage findings move from medium to low and stay. No other kind changes and no finding was added.
+  - NRG Haven Viper wall: 30 of 41, design effect 3.71, 95% CI 44%–90%, now "Often" rather than "Most rounds". Cloud9 Lotus Shear: design effect 1.63, 49%–75%. NRG's Toxic Screen at A Garden, steady across its 4 games: design effect 1.0, unchanged at 78%–96%.
+  - In a browser, the NRG Haven card reads "95% CI 44%–90%", and the evidence panel's Rate row adds "the interval allows for rounds of the same game being alike". Cloud9's Haven Attack view says the lean is "corrected for the 9 economy-site cells tested".
 
 ## Setup
 
