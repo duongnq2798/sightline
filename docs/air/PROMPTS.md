@@ -847,3 +847,63 @@ HANDOFF.md, ANALYTICAL_METHODOLOGY.md and TECHNICAL_ARCHITECTURE.md only where a
 Finish with the commit hash, the measured numbers, the quoted text, a screenshot check of the finding and the
 Duels filter at 1440 px and 375 px if you can take one, and anything you could not verify. Do not push.
 ```
+
+## Issue 40: the sixteenth prompt, sent 2026-12-13
+
+```
+Your commit 3a04959 (issues 38 and 39) was reviewed outside the IDE: 276 pytest tests and 49 Vitest tests pass,
+the build and sightline check pass. In the 83-team-map dump every existing finding is unchanged and 28
+opening-duel findings were added on 24 team-maps, the same 28 spots measured before the prompt (your 24 on 21
+counts a different set of team-maps). An independent null check through duels.rare_spots fired in 333 of 6,640
+random draws (5.0%), matching your 4.9%. Thank you for finding that correcting only over the areas that already
+meet the minimums lets 13% through.
+
+The review found issue 40: read its row in docs/judging/SELF_REVIEW.md first. Claude Code then read the code
+and the fault is wider than the duel layer. The legend under the floor plan (web/src/views/Tendencies.tsx, the
+div with class map-legend) is fixed text: "Attack casts · Defense casts · Mean aim (sightline) · Dashed ring:
+not in most rounds". It is right only for a utility setup. FindingLayer in web/src/components/FindingViews.tsx
+draws five different things by f.layer.type:
+- setup: cast dots in the side's colour, a ring (dashed unless the rate's confidence is high), a mean-aim line,
+  a centre dot. The current legend fits this one.
+- duel: the team's opening duels in the area, filled when won and hollow when lost, a ring (dashed unless
+  high) and a centre dot. There are no casts and no aim line.
+- operator_cluster: a soft accent disc with an accent outline where the Operator was held, and a centre dot.
+- plants: a ring around the plant site in the attack colour.
+- operator (operator_usage and operator_forwardness findings): nothing is drawn.
+With no finding selected nothing is drawn either, yet the legend still lists casts and an aim line.
+
+Read AGENTS.md again, then fix issue 40 in one commit. Same rules:
+- Before committing run python -m pytest, cd web && npm test, cd web && npm run build, and python -m
+  sightline check. All must pass.
+- Stage only the files you changed, by name. Never git add -A. Never stage .cache/, .venv/, web/dist/,
+  web/node_modules/, *.sqlite, *.zst, *.jsonl, .claude/, .impeccable/, .idea/httpRequests/, social/.
+- One-line subject, short body, then "Made with Claude Agent in JetBrains Air (PyCharm)." before trailers.
+- This is a frontend change: no analysis code changes, so ANALYSIS_VERSION stays at 34.
+- Mark issue 40 in SELF_REVIEW.md as fixed, with the date and what changed.
+- Never claim a tool ran when it did not.
+
+What to build:
+- A pure function, for example legendItems(layer | null), that returns the legend entries for what is drawn,
+  and render the legend from it. Each entry's swatch must look like the mark it explains (same colour, fill or
+  outline, dash), built from the same CSS variables FindingLayer uses, so the two cannot drift apart.
+- Entries, in words a coach reads:
+  - setup: "Attack casts" or "Defense casts" (only the side the finding is about), "Mean aim (sightline)" only
+    when the aim line is drawn (same consistency test as FindingLayer), and the ring entry.
+  - duel: "Opening duel won" (filled dot) and "Opening duel lost" (hollow dot) in the side's colour, and the
+    ring entry.
+  - operator_cluster: "Where the Operator was held" (the soft disc).
+  - plants: "Plant site" (the ring).
+  - operator, or no finding selected: no mark entries; one plain line instead, "No map layer for this
+    finding" or "Pick a finding to draw it on the floor plan".
+  - The ring is solid only when the rate's confidence is "high" (stats.confidence_label: the 95% lower bound
+    is at least 50%). Its entry reads "Solid ring: in most rounds, even at the low end of the interval" when
+    solid and "Dashed ring: not in most rounds" when dashed, matching what is drawn for that finding.
+- Vitest tests for legendItems: one per layer type, the aim line present and absent, the solid and dashed
+  ring, and null. Keep the existing tests passing.
+- Check the legend wraps without sideways scroll at 375 px.
+
+Report: the commit hash, the test counts, and the legend text you see for Cloud9 Lotus with (1) the "Opening
+duels at A Top" finding, (2) a utility setup finding, (3) an Operator finding, and (4) nothing selected, with a
+screenshot at 1440 px and 375 px if you can take one. Update HANDOFF.md only where a stated fact changes (test
+counts). Say anything you could not verify. Do not push.
+```
