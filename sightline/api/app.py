@@ -52,7 +52,12 @@ def meta():
         for t in teams:
             t["is_cloud9"] = t["team_id"] in config.CLOUD9_TEAMS
             t["circuit"] = "Game Changers" if "Game Changers" in (t["events"] or "") else ("VCT" if t["events"] else "Other")
-        dates = store.one("SELECT MIN(started_at) first, MAX(started_at) last FROM games")
+        dates = store.one("SELECT MIN(started_at) first, MAX(started_at) last FROM games WHERE valid = 1")
+        # What the views analyse: valid games only (rolled-back games are in the store but never used).
+        valid = "JOIN games g ON g.game_id = x.game_id AND g.valid = 1"
+        analysed = {"series": store.scalar("SELECT COUNT(DISTINCT series_id) FROM games WHERE valid = 1"),
+                    "games": store.scalar("SELECT COUNT(*) FROM games WHERE valid = 1"),
+                    **{t: store.scalar(f"SELECT COUNT(*) FROM {t} x {valid}") for t in ("rounds", "casts", "kills")}}
         c9 = list(config.CLOUD9_TEAMS)
         ph = ",".join("?" * len(c9))
         opponents = store.rows(f"""
@@ -69,7 +74,9 @@ def meta():
             "cloud9": [{"team_id": k, "name": v} for k, v in config.CLOUD9_TEAMS.items()],
             "cloud9_opponents": opponents,
             "date_range": dates,
-            "totals": {t: store.scalar(f"SELECT COUNT(*) FROM {t}") for t in ("games", "rounds", "casts", "kills")},
+            "analysed": analysed,
+            # Everything the build wrote, rolled-back games included: label these as built, never as analysed.
+            "built_totals": {t: store.scalar(f"SELECT COUNT(*) FROM {t}") for t in ("games", "rounds", "casts", "kills")},
             "utility_classes": cat.UTILITY_CLASSES,
         }
     return cached("meta", {"home": sorted(config.HOME_TEAMS.items())}, compute)

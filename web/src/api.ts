@@ -24,8 +24,12 @@ export interface Meta {
   teams: Team[]
   cloud9: { team_id: string; name: string }[]
   cloud9_opponents: { team_id: string; vs: string; games: number; last: string }[]
+  /** First and last valid game. */
   date_range: { first: string; last: string }
-  totals: Record<'games' | 'rounds' | 'casts' | 'kills', number>
+  /** What the views analyse: valid games only. */
+  analysed: Record<'series' | 'games' | 'rounds' | 'casts' | 'kills', number>
+  /** Everything the build wrote, rolled-back games included (build.series is the series processed). */
+  built_totals: Record<'games' | 'rounds' | 'casts' | 'kills', number>
   utility_classes: Record<string, string>
 }
 

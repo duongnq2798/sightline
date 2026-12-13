@@ -50,8 +50,11 @@ def test_meta_counts_valid_games_per_map_and_lists_the_teams(client):
     m = client.get("/api/meta").json()
     assert m["maps"] == [{"map": MAP, "games": 3}, {"map": OTHER, "games": 1}]
     assert {t["team_id"]: t["games"] for t in m["teams"]} == {"T1": 4, "T2": 3, "T3": 1}
-    assert m["totals"] == {"games": 5, "rounds": 3, "casts": 2, "kills": 1}
-    assert m["date_range"] == {"first": "2025-01-01T00:00:00Z", "last": "2025-01-05T00:00:00Z"}
+    # Issue 37: the analysed counts leave out the rolled-back G5 (its series, game and round); the built totals keep it.
+    assert m["analysed"] == {"series": 4, "games": 4, "rounds": 2, "casts": 2, "kills": 1}
+    assert m["built_totals"] == {"games": 5, "rounds": 3, "casts": 2, "kills": 1}
+    assert "totals" not in m
+    assert m["date_range"] == {"first": "2025-01-01T00:00:00Z", "last": "2025-01-04T00:00:00Z"}  # valid games only
     assert m["build"]["source"] == "starter" and "placeable" in m["utility_classes"]
 
 

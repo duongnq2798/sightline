@@ -48,7 +48,7 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
 - **Ingest (Python).**
   - A streaming parser reads each GRID series in parallel and keeps only games the feed did not roll back.
   - It aligns events to round start and attaches each cast's position and aim from the ability supplement.
-  - It writes a local SQLite store: 856 series, 2,081 games, 42,556 rounds, 1,403,552 ability casts, 297,572 kills, January 2025 to September 2026.
+  - It writes a local SQLite store: 856 series, 2,081 games, 42,556 rounds, 1,403,552 ability casts, 297,572 kills, January 2025 to September 2026. The app analyses the valid games only: 817 series, 1,983 games, 40,595 rounds, 1,340,258 casts and 284,064 kills, and its top line says so.
 - **Analysis (Python, NumPy, scikit-learn).**
   - DBSCAN clusters casts, Operator positions and spike plants.
   - Every rate carries a Wilson interval.

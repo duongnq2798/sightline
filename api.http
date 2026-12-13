@@ -36,8 +36,11 @@ GET {{host}}/api/meta
         });
         client.assert(b.cloud9.length > 0, "cloud9 teams");
         b.cloud9_opponents.forEach(function (o) { client.assert(o.games > 0 && typeof o.vs === "string", "opponent row"); });
-        ["games", "rounds", "casts", "kills"].forEach(function (k) { client.assert(b.totals[k] >= 0, "totals." + k); });
-        client.assert(b.totals.rounds >= b.totals.games, "at least one round per game");
+        ["games", "rounds", "casts", "kills"].forEach(function (k) {
+            client.assert(b.analysed[k] >= 0 && b.analysed[k] <= b.built_totals[k], "analysed." + k + " within built");
+        });
+        client.assert(b.analysed.series <= b.build.series, "analysed series within series built");
+        client.assert(b.analysed.rounds >= b.analysed.games, "at least one round per game");
         client.assert(typeof b.utility_classes === "object", "utility_classes");
     });
 %}
