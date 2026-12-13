@@ -1,6 +1,6 @@
 # JetBrains usage
 
-**Status (2026-12-12): PyCharm and JetBrains Air in use.** Self-review issues 3, 4, 5, 7, 8, 9, 10, 14, 15, 16, 17, 18, 19, 20, 23, 24, 25, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43 and 44, and the place wording, were fixed by the Claude Agent inside Air and committed from there (41 commits, including an HTTP Client request file). Before 2026-12-12 nothing in this repository was produced in a JetBrains tool. The shared run configurations in `.idea/runConfigurations/` and `AGENTS.md` were written outside the IDE, to prepare the project for it. This file records what actually happened, with evidence, and never claims usage that did not happen.
+**Status (2026-12-12): PyCharm and JetBrains Air in use.** Self-review issues 3, 4, 5, 7, 8, 9, 10, 14, 15, 16, 17, 18, 19, 20, 23, 24, 25, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44 and 45, and the place wording, were fixed by the Claude Agent inside Air and committed from there (42 commits, including an HTTP Client request file). Before 2026-12-12 nothing in this repository was produced in a JetBrains tool. The shared run configurations in `.idea/runConfigurations/` and `AGENTS.md` were written outside the IDE, to prepare the project for it. This file records what actually happened, with evidence, and never claims usage that did not happen.
 
 ## Log
 
@@ -259,6 +259,16 @@
   - In a browser, every Tendencies card of Cloud9 and NRG on every map they played was read from the page and checked against the rule, allowing for the rounding of each printed number: 79 cards (40 for Cloud9, 39 for NRG), 53 with a multiple on the chip, 46 of them naming a circle, none broken. Cloud9's Shear card reads "63% · 50/79 … league 4% within 3.2 m, 19% within 8 m" and "Team-specific · 3.4× league within 8 m". The owner's local storage was saved first and restored afterwards.
   - On the 83 review team-maps, 5 setups have an own circle between 7.5 m and 8 m; their league sentences print the own radius to one decimal (7.5 m to 7.9 m), as the card does.
   - Nit, not opened as an issue: the two ticks differ only in opacity, so the bar alone does not say which is which; the text beside it and each tick's tooltip do.
+
+### 2026-12-13: twentieth Air session (issue 45)
+
+- **Prompt.** The twenty-first prompt in [air/PROMPTS.md](air/PROMPTS.md), the owner's choice after the (b) re-score gave Design 6: compact finding cards. Claude Code measured first: at 1440x900 one card was fully visible at a time (cards 257-313 px in a 556 px list; Cloud9 Lotus's 11 findings took 3,246 px of scrolling), at 1280x800 also one. Goal: four cards at 1440x900 and three at 1280x800.
+- **What it did.** `10c95f0`, frontend only: the kicker carries the confidence glyph; the title line carries the big rate, right-aligned; the bar shares a line with the league text; one ledger line holds k/n, what n counts and the 95% CI; the chip sits below. The statement is hidden visually on the card and stays in the DOM and the button's accessible name; the Finding panel prints it in full (Air reports that a two-line clamp left three cards at 1440x900). From 1200 px the findings column is 37vw (300-480 px). The Utility setup list uses the same card. New `compactCard.test.tsx`; `leagueCircles.test.tsx` reads the league from its own span. `ANALYSIS_VERSION` stays 38.
+- **Review outside the IDE**, by Claude Code:
+  - 306 pytest tests and 99 Vitest tests passed (93 before); `npm run build` and `sightline check` passed.
+  - Measured in the built-in browser with emulated viewports. At 1280x800: 3 cards fully visible on Cloud9 Lotus and on NRG Haven (list 456 px; cards 134 px, 148 px when the ledger line wraps, 101 px without a league). At 1440x900: NRG shows 4 on every map with 4 or more findings; Cloud9 shows 4 on Pearl and Corrode but 3 on Lotus, Haven and Icebox, because cards whose ledger line runs to 64-71 characters wrap to 148 px at the 444 px column (5 of Lotus's 11). Air's record says 4 on both teams at 1440x900; that did not reproduce here. At 768 and 375 px: no horizontal overflow and no element outside its card (cards 134 and 159 px). Smallest type on a card 11 px. The floor plan at 1440x900 is 581x474 px on Cloud9 Lotus.
+  - The issue 44 rule still holds with the new markup: on every NRG map at 1440x900, 27 cards carry a multiple and none breaks it. The Utility list: 14 cards of 134 px, nothing outside a card.
+  - Opened issue 46: the ledger-line wrap above, and Operator usage titles that already carry the rate ("Operator on defense: 32% of rounds"), now printed again beside it in large type (72 of 417 findings). DEVPOST's line was corrected to "three or four at 1440x900". The owner's local storage was saved first and restored afterwards.
 
 ## Setup
 
