@@ -1,6 +1,6 @@
 # Devpost submission text
 
-Paste each section into the matching Devpost field. Numbers were read from the built store on 2026-12-12 (`ANALYSIS_VERSION` 25; on 2026-12-13, 26 changed only the team overview's fields 27 made interval ends exact and rounds exact halves up, as the app does, 28 counted low-rate games in every league baseline, 29 reworded counters and self-scout notes, 30 corrected the team overview's player game counts); re-read them if the store is rebuilt. Test and coverage figures were measured on 2026-12-13.
+Paste each section into the matching Devpost field. Numbers were read from the built store on 2026-12-12 (`ANALYSIS_VERSION` 25; on 2026-12-13, 26 changed only the team overview's fields, 27 made interval ends exact and rounds exact halves up, as the app does, 28 counted low-rate games in every league baseline, 29 reworded counters and self-scout notes, 30 corrected the team overview's player game counts); re-read them if the store is rebuilt. Test and coverage figures were measured on 2026-12-13.
 
 **Project name:** Sightline
 
@@ -69,7 +69,7 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
   - Shared run configurations for serve, tests, check and cache warm-up, committed in `.idea/runConfigurations/`.
   - The test runner with coverage, which first measured how thin the analysis tests were: 10–22% on the analysis modules.
 - **Claude Agent in JetBrains Air (inside PyCharm)**
-  - It fixed twenty-three issues from the project's skeptical self-reviews, each as its own commit made from Air:
+  - It fixed twenty-six issues from the project's skeptical self-reviews, each as its own commit made from Air:
     - thrown-trap utility classed as placed devices;
     - site leans tested against zero instead of chance and the league;
     - an early-Operator finding with a hidden denominator;
@@ -90,7 +90,9 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
     - a floor-plan frame that cut off both spawns on Ascent, and spawn rooms not drawn as floor;
     - finding cards whose rate did not say what it counted;
     - half of the API routes untested, and no frontend tests;
-    - a perfect rate's interval printed with an upper bound below the rate, and statements and cards rounding the same value differently.
+    - a perfect rate's interval printed with an upper bound below the rate, and statements and cards rounding the same value differently;
+    - league baselines for site leans and the Operator ranking that left out every VCT Americas game, Cloud9's and NRG's included;
+    - counters that placed a smoke's effect where the caster stood, and self-scout notes that called a habit every team shares a tell.
   - The prompts are in the repository word for word (`docs/air/PROMPTS.md`), and the session log with screenshots is in `docs/JETBRAINS.md`.
   - Every Air commit was then reviewed outside the IDE against the real store.
 
@@ -108,7 +110,7 @@ What was not done in JetBrains tools: most of the original pipeline, analysis an
 ## Accomplishments that I'm proud of
 
 - Every finding lists the rounds it was counted from, and every round opens as a replay of the recorded events.
-- The mistakes are public. `AI_SHOWCASE.md` lists fifteen errors the AI made, how each was caught and what changed.
+- The mistakes are public. `AI_SHOWCASE.md` lists sixteen errors the AI made, how each was caught and what changed.
 - A coach can bring their own GRID files (`python -m sightline build --feeds <folder>`) and self-scout their own team, so the tool keeps working after the hackathon.
 
 ## What I learned

@@ -1,6 +1,6 @@
 # JetBrains usage
 
-**Status (2026-12-12): PyCharm and JetBrains Air in use.** Self-review issues 3, 4, 5, 7, 8, 9, 10, 14, 15, 16, 17, 18, 19, 20, 23, 24, 25, 27, 28, 29, 30, 31 and 32, and the place wording, were fixed by the Claude Agent inside Air and committed from there (27 commits, including an HTTP Client request file). Before 2026-12-12 nothing in this repository was produced in a JetBrains tool. The shared run configurations in `.idea/runConfigurations/` and `AGENTS.md` were written outside the IDE, to prepare the project for it. This file records what actually happened, with evidence, and never claims usage that did not happen.
+**Status (2026-12-12): PyCharm and JetBrains Air in use.** Self-review issues 3, 4, 5, 7, 8, 9, 10, 14, 15, 16, 17, 18, 19, 20, 23, 24, 25, 27, 28, 29, 30, 31, 32, 33, 34 and 35, and the place wording, were fixed by the Claude Agent inside Air and committed from there (30 commits, including an HTTP Client request file). Before 2026-12-12 nothing in this repository was produced in a JetBrains tool. The shared run configurations in `.idea/runConfigurations/` and `AGENTS.md` were written outside the IDE, to prepare the project for it. This file records what actually happened, with evidence, and never claims usage that did not happen.
 
 ## Log
 
@@ -169,6 +169,21 @@
   - The 83 team-maps (464 findings) dumped before and after the commit: ids, order, k, n, p and `rate_label` unchanged. The 7 upper bounds of 0.9999999999999999 (one 0.9999999999999998) are now 1.0. Text changed in 6 statements and 16 context lines, 22 findings in all, and every change is an exact half rounded up (52% → 53%, 62% → 63%, 12% → 13%, +12 → +13 points), which is how the card already printed them. For Cloud9 and NRG the change is the 2 Cloud9 Lotus context lines the commit names; its message calls them statements.
   - In a browser on MYVRA Lotus, the 66/66 Toxic Screen card reads "66/66 defense rounds on Viper with this setup · 95% CI 94%–100%".
   - Distances in statements ("50 m from B site") still use Python's `round()` while the app's `metres` uses `Math.round`. They can differ only at an exact half metre, which a measured float distance practically never is, so it was not filed.
+
+### 2026-12-13: twelfth Air session (issues 33, 34 and 35)
+
+- **Prompt.** A fresh reviewer re-scored the project after issue 32; Claude Code confirmed three of its points on the store and recorded them as issues 33–35. The thirteenth prompt in [air/PROMPTS.md](air/PROMPTS.md) asked for one commit each, and for issue 33 asked Air to check in the parser whether low-rate positions are less exact before dropping the filter.
+- **What it did.**
+  - `3701fa1` (issue 33): it traced plant and Operator positions in `feed.py` to the GRID events' own player state, measured that same-player event positions 0.6–1 s apart are unchanged in 26.0% of pairs in full-rate games and 26.1% in low-rate games, and then dropped the `low_rate = 0` filter from both league baselines. A lean whose lower bound and league share print the same at whole percent now prints them with one decimal. `ANALYSIS_VERSION` 28.
+  - `88cca12` (issue 34): smoke, stall and damage counters, one per class and side, say the ability is cast from that spot with that aim and that where it lands is not in the data. A self-scout note says "This is a tell" only for a habit that is not map-standard. `ANALYSIS_VERSION` 29.
+  - `061693e` (issue 35): each player's games are their distinct valid games for the team. `ANALYSIS_VERSION` 30, because the overview is served from the same cache.
+- **Review outside the IDE**, by Claude Code:
+  - 264 pytest tests and 47 Vitest tests passed; `npm run build` and `sightline check` passed.
+  - Low-rate positions measured a second way, on damage, kill and death positions only: unchanged positions 0.6–1 s apart in 24.0% of 20,229 full-rate pairs (a sample of games) and 24.4% of 7,335 low-rate pairs. The conclusion holds.
+  - The 83 team-maps dumped before and after: 464 → 462 findings. NRG's Lotus pistol C lean is gone, as predicted, and one Operator-forwardness finding (Team Liquid Visa on Sunset, 6/6) is gone. 5 other leans keep their rate with a larger league count (Fusion, Lotus full-buy C: 1,263/3,121 → 1,468/3,669), and 4 Operator percentiles are now ranked over more teams and move by up to 3 points (Leviatan Bind 97% of 38 → 94% of 47; NRG Ascent stays at 97%, now of 78 teams). 151 setup counters and 7 self-scout notes change text (the commit counts 161 on 84 team-maps, a different selection of team-maps); no other field changes.
+  - New texts: NRG's Haven counter reads "Their Toxic Screen is cast from the same spot at A Sewer (14 m from B site) during the buy phase, with the same aim (consistency 0.98); where it lands is not in the data. Expect the sightline along that aim line to be cut then: time your push around it, or contest the caster at that spot." Cloud9's Haven Toxic Screen at A Garden (66/68, league 93%) now reads "Most teams do this … so it gives them little to read."
+  - `/api/teams/97`: s0m, mada and Ethan 49 games each, brawk 41, of NRG's 49; each player's games now equal the sum over agents. In a browser on NRG Haven the evidence panel shows the new counter.
+  - One slip in the docs, fixed in review: the `DEVPOST.md` note on analysis versions lacked a comma.
 
 ## Setup
 
