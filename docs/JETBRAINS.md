@@ -1,6 +1,6 @@
 # JetBrains usage
 
-**Status (2026-12-12): PyCharm and JetBrains Air in use.** Self-review issues 3, 4, 5, 7, 8, 9, 10, 14, 15, 16, 17, 18, 19, 20, 23, 24, 25, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49 and 51, and the place wording, were fixed by the Claude Agent inside Air and committed from there (47 commits, including an HTTP Client request file). Before 2026-12-12 nothing in this repository was produced in a JetBrains tool. The shared run configurations in `.idea/runConfigurations/` and `AGENTS.md` were written outside the IDE, to prepare the project for it. This file records what actually happened, with evidence, and never claims usage that did not happen.
+**Status (2026-12-12): PyCharm and JetBrains Air in use.** Self-review issues 3, 4, 5, 7, 8, 9, 10, 14, 15, 16, 17, 18, 19, 20, 23, 24, 25, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50 and 51, and the place wording, were fixed by the Claude Agent inside Air and committed from there (49 commits, including an HTTP Client request file). Before 2026-12-12 nothing in this repository was produced in a JetBrains tool. The shared run configurations in `.idea/runConfigurations/` and `AGENTS.md` were written outside the IDE, to prepare the project for it. This file records what actually happened, with evidence, and never claims usage that did not happen.
 
 ## Log
 
@@ -298,6 +298,17 @@
   - 381 pytest tests and 116 Vitest tests passed; `npm run build` and `sightline check` passed.
   - On the running API, Cloud9's and NRG's maps: all 70 self-scout notes start "An opponent scouting you would see …" or "Your full-buy site choice …"; none repeats a lead-in. Every opening-duel statement, counter and note prints the league share with its count ("against 4% of other teams' attack rounds (71/1612, lift 3.9)"); the forwardness note reads "further forward than 97% of 78 other teams' Operator players (team medians)".
   - In the built-in browser, Cloud9 Lotus with all 11 findings pinned: the match sheet reads "A tell: An opponent scouting you would see …" and "Little to read: An opponent …"; the Finding panel heads the note "Self-scout · A tell". The owner's local storage was saved first and restored afterwards.
+
+### 2026-12-14: twenty-fourth Air session (issue 50)
+
+- **Prompt.** The twenty-fifth prompt in [air/PROMPTS.md](air/PROMPTS.md), after the owner left issues 21 and 50 to Claude Code: give Operator usage a league baseline and difference test, and add a short per-map summary of what differs from the league without losing the four cards at 1440x900. The prompt's example has an error: it calls the 14/117 Lotus defense rate Cloud9's; it is NRG's (league 1059/6725, 15.7%).
+- **What it did.** `ace0cba`: each Operator usage finding has other teams' share on the same map and side by the same counting rule, its lift and a Newcombe interval on the difference; "more often", "less often" or "about as often", the counter, the self-scout kind and the card's chip follow that interval. `ANALYSIS_VERSION` 42. `f687437`: `/api/findings` returns a `summary` of up to three findings that clear their league test, with counts, or one line saying none does; it sits at the top of the Evidence column, because anything above the board would push the fourth card out.
+- **Review outside the IDE**, by Claude Code:
+  - 391 pytest tests and 122 Vitest tests passed; `npm run build` and `sightline check` passed.
+  - League shares counted by hand from the store match the API: NRG Haven defense 1966/8061, NRG Lotus defense 1059/6725.
+  - Findings dump on the 83 review team-maps: 0 rate, score or order changes across 417 findings. Of 72 Operator usage findings, 59 read about as often, 10 more often and 3 less often.
+  - Air's docs counted 12 Operator usage findings for Cloud9 and NRG (11 about as often) and 17 team-maps with findings. The recount on the running API, Cloud9 (79), Cloud9 GC (3429) and NRG (97) on all 12 maps, gives 11 (10 about as often) and 16; the docs now give the recount, and the extra one was not traced.
+  - In the built-in browser: 4 cards fully visible at 1440x900 and 3 at 1280x800 on Cloud9 Lotus, Haven, Pearl, Icebox and Corrode and NRG Lotus, Haven, Bind, Icebox, Fracture and Corrode, with the summary panel 92 to 236 px tall; no horizontal overflow at 768 and 375 px. A summary line selects its finding. On Cloud9 Haven the Evidence panel reads "Against league: +13.2 points (95% CI +2.7 to +25.0) · more often than other teams", and the match sheet shows the chip "More often than league · 1.5×" and the tell note. The owner's local storage was saved first and restored afterwards.
 
 ## Setup
 
