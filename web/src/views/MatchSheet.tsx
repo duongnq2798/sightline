@@ -3,7 +3,7 @@ import { api, type Finding } from '../api'
 import { ConfGlyph, Empty, leagueCounts, Lift, PinIcon, SideTag, Skeleton } from '../components/bits'
 import { FindingLayer } from '../components/FindingViews'
 import { MapView } from '../components/MapView'
-import { ci, frac, pct, title } from '../format'
+import { ci, frac, pct, selfScoutLead, title } from '../format'
 import { useAsync } from '../hooks'
 import { keyOf, pinState, scopeKey, scopeLabel, type Analysis, type Pin } from '../pins'
 
@@ -79,7 +79,7 @@ function SheetItem({ p, idx, self, analysis, failed, onRemove }: {
         <h3 id={`si-${idx}`}>{f.title}</h3>
         <p style={{ margin: '0 0 8px' }}>{f.statement}</p>
         {(self ? f.self_scout_note : f.counter) && (
-          <p className="counter" style={{ margin: '0 0 8px' }}><b>{self ? 'Vary it: ' : 'Call: '}</b>{self ? f.self_scout_note : f.counter}</p>
+          <p className="counter" style={{ margin: '0 0 8px' }}><b>{self ? `${selfScoutLead(f.self_scout_kind)}: ` : 'Call: '}</b>{self ? f.self_scout_note : f.counter}</p>
         )}
         <p className="ledger muted" style={{ margin: 0, fontSize: 11, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
           <ConfGlyph c={f.rate.confidence} />

@@ -1,5 +1,5 @@
 import type { Finding, MapGeom, PerGame, RoundRef } from '../api'
-import { clock, metres, pct, roundsShown, title } from '../format'
+import { clock, metres, pct, roundsShown, selfScoutLead, title } from '../format'
 import { CardTitle, ConfGlyph, LeagueRows, Lift, PinIcon, RateBar, SideTag } from './bits'
 import { MARK, drawsAim, legendItems, ringDash, sideMark, type Swatch } from './marks'
 import { Sightline, type Project } from './MapView'
@@ -130,7 +130,7 @@ export function EvidencePanel({ f, onRound, selfScout }: { f: Finding; onRound: 
         {!selfScout && f.counter && (
           <div className="counter"><b>Suggested counter</b>{f.counter}<div className="ledger muted" style={{ fontSize: 11, marginTop: 6 }}>Rule-based suggestion. Validate in scrims.</div></div>
         )}
-        {selfScout && f.self_scout_note && <div className="counter"><b>Self-scout</b>{f.self_scout_note}</div>}
+        {selfScout && f.self_scout_note && <div className="counter"><b>{f.self_scout_kind ? `Self-scout · ${selfScoutLead(f.self_scout_kind)}` : 'Self-scout'}</b>{f.self_scout_note}</div>}
       </div>
       <div className="panel">
         <h4>Evidence</h4>

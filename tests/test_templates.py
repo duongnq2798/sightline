@@ -118,6 +118,8 @@ def test_self_scout_names_the_most_used_other_spot_with_its_count(synth_store, m
     alt = setups.alternative_spot(MAP, "defender", "T1", _setup(0.0, 0.0, side="defender"))
     assert (alt["rounds"], alt["teams"]) == (24, 3) and alt["x"] == pytest.approx(5000.0, abs=20)
     assert f"{alt['place']}: 24 of 70 comparable rounds (34%), by 3 teams." in f["self_scout_note"]
+    assert f["self_scout_note"].startswith("This is a tell:")
+    assert f["self_scout_kind"] == "tell_alternative"  # the only kind the sheet leads with "Vary it" (issue 48)
 
 
 def test_self_scout_says_so_when_no_alternative_clears_the_bar(synth_store, monkeypatch, placed):
@@ -126,6 +128,7 @@ def test_self_scout_says_so_when_no_alternative_clears_the_bar(synth_store, monk
     f = _finding(monkeypatch, _setup(0.0, 0.0, side="defender"), self_scout=True)
     assert ("No other Test Placed spot on this map in defense that does the same job clears the bar (20 other-team rounds "
             "by 3 or more teams, at least 10% of comparable rounds), so there is no counted alternative to name.") in f["self_scout_note"]
+    assert f["self_scout_kind"] == "tell"
 
 
 def test_an_alternative_under_the_same_place_words_is_skipped(synth_store, monkeypatch, placed):

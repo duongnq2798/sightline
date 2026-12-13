@@ -140,6 +140,8 @@ export type Layer =
   | { type: 'plants'; site: string }
   | { type: 'duel'; duel: { id: string; x: number; y: number; radius: number; side: Side; points: { x: number; y: number; won: boolean; t: number | null }[] } }
 
+export type SelfScoutKind = 'tell_alternative' | 'tell' | 'map_standard'
+
 export interface Finding {
   id: string; kind: 'utility_setup' | 'operator_usage' | 'operator_position' | 'operator_forwardness' | 'attack_site' | 'opening_duel'; class: string; side: Side
   title: string; statement: string; context: string | null; counter: string | null; self_scout_note: string | null
@@ -148,6 +150,9 @@ export interface Finding {
   area_baseline?: AreaRate | null; area_lift?: number | null; label?: SetupLabel | null
   /** What the rate's k and n count, e.g. "defense Operator rounds further forward than the league median". */
   rate_label: string
+  /** What the self-scout note says (issue 48): a tell naming other teams' counted spot, a tell with none, or a habit
+   *  other teams share. Null without a note; missing on pins stored before analysis version 40. */
+  self_scout_kind?: SelfScoutKind | null
   /** The same, short, for the compact card (issue 46): neither the side nor the setup, place or site, e.g. "rounds on
    *  Vyse". Optional only because pins stored before analysis version 39 lack it. */
   rate_label_short?: string

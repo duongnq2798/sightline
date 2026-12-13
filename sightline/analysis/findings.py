@@ -274,20 +274,33 @@ def setup_context(s: dict) -> str:
     return f"League rate in comparable rounds: {team}{others}."
 
 
+# What a self-scout note says, so the match sheet and the Finding panel can lead it with words that are true for it
+# (SELF_REVIEW issue 48): "tell_alternative" a tell that names other teams' counted spot to switch to, "tell" a tell
+# with no counted alternative, "map_standard" a habit other teams share about as often (little to read).
+SELF_SCOUT_KINDS = ("tell_alternative", "tell", "map_standard")
+
+
+def is_map_standard_for_self_scout(lift: float | None, base: dict | None) -> bool:
+    """The rule self_scout_opening uses for "Most teams do this": a usable baseline and a lift under 1.25."""
+    return bool(base and base.get("n", 0) >= 20 and lift is not None and lift < 1.25)
+
+
 def self_scout_opening(ability: str, where: str, r: dict, lift: float | None, base: dict | None, within: str = "") -> str:
     """A tell only when the habit is not map-standard (lift 1.25 or more, or no usable baseline). For a setup,
     ``lift`` and ``base`` are the smaller of its two lifts and that lift's baseline (``within``: " within 8 m"
     when it is the area circle's)."""
     seen = f"{ability} {where} in {_pct(r['p'])} of rounds"
-    if base and base.get("n", 0) >= 20 and lift is not None and lift < 1.25:
+    if is_map_standard_for_self_scout(lift, base):
         return (f"Most teams do this: an opponent scouting you would see {seen}, but other teams do the same in "
                 f"{_pct(base['p'])} of comparable rounds ({base['k']}/{base['n']}){within}, so it gives them little to read. ")
     return f"This is a tell: an opponent scouting you would see {seen}. "
 
 
-def self_scout_alternative(map_name: str, side: str, team_id: str, s: dict) -> str:
+def self_scout_alternative(map_name: str, side: str, team_id: str, s: dict, alt: dict | None = None,
+                           looked_up: bool = False) -> str:
     """The counted alternative for a self-scout note: other teams' most-used spot for the same ability."""
-    alt = setups.alternative_spot(map_name, side, team_id, s)
+    if not looked_up:
+        alt = setups.alternative_spot(map_name, side, team_id, s)
     side_l = SIDE_LABEL[side]
     if alt is None:
         return (f"No other {s['ability_name']} spot on this map in {side_l} that does the same job clears the bar "
@@ -346,6 +359,11 @@ def _setup_findings(team_id: str, map_name: str, classes: tuple[str, ...], since
                 tpl = COUNTERS_CAST.get(s["class"], COUNTERS_CAST["stall"])[side]
             counter = tpl.format(ability=s["ability_name"], where=where_full, time=time, r=f"{s['aim']['consistency']:.2f}")
             score = r["lo"] * _distinctiveness(eff_lift, eff_base) + (0.05 if s["class"] in cat.DEVICE_CLASSES else 0)
+            alt = setups.alternative_spot(map_name, side, team_id, s) if self_scout else None
+            scout_kind = None
+            if self_scout:
+                scout_kind = ("map_standard" if is_map_standard_for_self_scout(eff_lift, eff_base)
+                              else "tell_alternative" if alt is not None else "tell")
             out.append({
                 "id": f"setup:{s['id']}", "kind": "utility_setup", "class": s["class"], "side": side,
                 "title": f"{s['ability_name']} {where}" if s["class"] == "placeable" else f"{s['ability_name']} lineup {where}",
@@ -353,7 +371,8 @@ def _setup_findings(team_id: str, map_name: str, classes: tuple[str, ...], since
                 "counter": None if self_scout else counter,
                 "self_scout_note": (self_scout_opening(s["ability_name"], where, r, eff_lift, eff_base,
                                                        f" within {_metres(eff_base['radius'])}" if by_area else "")
-                                    + self_scout_alternative(map_name, side, team_id, s)) if self_scout else None,
+                                    + self_scout_alternative(map_name, side, team_id, s, alt, looked_up=True)) if self_scout else None,
+                "self_scout_kind": scout_kind,
                 "rate": r, "rate_label": f"{denom} with this setup",
                 "rate_label_short": SHORT_LABEL["utility_setup"](s["agent"], bool(s["rate_agent"])), "games": _games_field(r), "baseline": base, "lift": lift, "score": score,
                 "area_baseline": s.get("area_baseline"), "area_lift": s.get("area_lift"), "label": setup_label(s),
@@ -403,6 +422,7 @@ def early_operator_finding(side: str, s: dict, self_scout: bool) -> dict | None:
                     f"and a holder who died before {split} cannot be counted after it, so the later share is not a measure of rotation."),
         "counter": None if self_scout else counter,
         "self_scout_note": "Your Operator's early position is readable from film; vary it between halves." if self_scout else None,
+        "self_scout_kind": "tell" if self_scout else None,  # no counted alternative position is named
         "rate": before, "rate_label": f"{side_l} Operator rounds fighting {where} before {split}",
         "rate_label_short": SHORT_LABEL["operator_position"](split),
         "games": _games_field(before), "score": before["lo"] + 0.1, "layer": {"type": "operator_cluster", "side": side, "bucket": 0, "cluster": c},
@@ -457,6 +477,7 @@ def operator_forwardness_finding(side: str, s: dict, self_scout: bool) -> dict |
         "counter": None if self_scout else counter,
         "self_scout_note": (f"This is a tell: an opponent scouting you would see your Operator {word} than {share}% "
                             f"of teams and {tell}.") if self_scout else None,
+        "self_scout_kind": "tell" if self_scout else None,
         "rate": r, "rate_label": f"{side_l} Operator rounds {word} than the league median",
         "rate_label_short": SHORT_LABEL["operator_forwardness"](word),
         "games": {"k": a["games"], "n": a["games"]},
@@ -492,7 +513,7 @@ def _operator_findings(team_id: str, map_name: str, since: str | None, self_scou
             "id": f"op:{side}:usage", "kind": "operator_usage", "class": "operator", "side": side,
             # The rate is the card's big number; the title does not repeat it (SELF_REVIEW issue 46).
             "title": f"Operator on {SIDE_LABEL[side]}",
-            "statement": stmt, "context": None, "counter": None, "self_scout_note": None,
+            "statement": stmt, "context": None, "counter": None, "self_scout_note": None, "self_scout_kind": None,
             "rate": r, "rate_label": f"{SIDE_LABEL[side]} rounds with an Operator bought",
             "rate_label_short": SHORT_LABEL["operator_usage"](),
             "games": _games_field(r), "score": r["lo"] * 0.8, "layer": {"type": "operator", "side": side},
@@ -550,6 +571,7 @@ def attack_site_findings(by_economy: dict, self_scout: bool, site_names: dict[st
                             f"{b['no_plant']} of {b['rounds']} {label} rounds had no plant and are not counted."),
                 "counter": None if self_scout else f"On their {label} rounds, shade defensive resources toward {nm} and keep a fast rotate available.",
                 "self_scout_note": f"Your {label} site choice is {_pct(r['p'])} {nm}; an opponent can stack it." if self_scout else None,
+                "self_scout_kind": "tell" if self_scout else None,
                 "rate": r, "rate_label": f"{label} plants on {nm}",
                 "rate_label_short": SHORT_LABEL["attack_site"](label), "games": _games_field(r), "baseline": lg, "lift": (r["p"] / lg["p"]) if lg["p"] > 0 else None,
                 "score": r["lo"], "layer": {"type": "plants", "site": site},
@@ -591,6 +613,7 @@ def duel_findings(team_id: str, map_name: str, since: str | None, self_scout: bo
                 "statement": stmt, "context": context,
                 "counter": None if self_scout else counter,
                 "self_scout_note": note if self_scout else None,
+                "self_scout_kind": "tell" if self_scout else None,
                 "rate": r, "rate_label": f"{side_l} rounds with their opening duel {where}",
                 "rate_label_short": SHORT_LABEL["opening_duel"](), "games": _games_field(r),
                 "baseline": lg, "lift": lift, "score": r["lo"] * _distinctiveness(lift, lg),

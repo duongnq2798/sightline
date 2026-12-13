@@ -85,6 +85,8 @@ def test_a_rare_spot_fires_with_its_won_share_and_league(synth_store, calls):
     assert any(x["id"] == f["id"] for x in findings.findings("T1", MAP))  # ranked with the other findings
     (note,) = [x["self_scout_note"] for x in findings.duel_findings("T1", MAP, None, True) if x["id"] == f["id"]]
     assert note.startswith("This is a tell: an opponent scouting you would see your opening duel at A Top in 12 of 60")
+    (kind,) = [x["self_scout_kind"] for x in findings.duel_findings("T1", MAP, None, True) if x["id"] == f["id"]]
+    assert kind == "tell"  # no counted alternative spot is named (issue 48)
 
 
 def test_a_spot_that_fails_only_because_of_the_correction(synth_store, calls):

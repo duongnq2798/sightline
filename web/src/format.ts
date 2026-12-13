@@ -1,4 +1,4 @@
-import type { Rate, Side } from './api'
+import type { Rate, SelfScoutKind, Side } from './api'
 
 /** Whole percent; a non-zero rate under 1% keeps one decimal so it never reads as 0%, and a rate short of 1 that
  *  would round to 100% keeps one decimal, rounded down, so it never reads as 100% (199/200 is "99.5%"). Beyond one
@@ -43,6 +43,14 @@ export function liftText(x: number): string {
 }
 /** A share with its count: "45% (1635/3619)". */
 export const share = (r: Rate) => `${pct(r.p)} (${r.k}/${r.n})`
+/** The lead-in for a self-scout note, true for what the note says (SELF_REVIEW issue 48): "Vary it" only when the
+ *  note names other teams' counted spot to switch to. A pin stored before the kind existed gets the neutral word. */
+export function selfScoutLead(kind: SelfScoutKind | null | undefined): string {
+  if (kind === 'tell_alternative') return 'Vary it'
+  if (kind === 'tell') return 'A tell'
+  if (kind === 'map_standard') return 'Little to read'
+  return 'Self-scout'
+}
 export const ci = (r: Rate) => `${pct(r.lo)}–${pct(r.hi)}`
 export const frac = (r: Rate) => `${r.k}/${r.n}`
 /** A team rate in running text: "64% (16/25, 95% CI 24%–91%)". */
