@@ -75,6 +75,7 @@ Last updated 2026-12-12. Read this first when picking the project up in a new se
    - Issue 32 done in Air (`4c0d1cd`), reviewed: exact Wilson ends, one percentage rule; 464 findings keep ids, k, n, p and order, 22 change text by an exact half rounded up; the 66/66 card reads "94%–100%".
    - Re-score of 2026-12-13 (Stage 1 pass; 8, 7, 6, 7, 8) opened issues 33 (league baselines leave out low-rate games), 34 (counters placed at the caster's spot; "tell" for map-standard habits) and 35 (player game counts); sent to Air as the thirteenth prompt.
    - Issues 33, 34, 35 done in Air (`3701fa1`, `88cca12`, `061693e`), reviewed: 464 → 462 findings (NRG Lotus pistol lean and one Operator-forwardness finding gone), 151 counters and 7 self-scout notes reworded, NRG player games 49.
+   - Issues 36 (agent pick and per-game counts on setup findings), 37 (top line counts rolled-back games) and 38 (no opening-duel finding), the rest of the 2026-12-13 re-score, sent to Air as the fourteenth prompt.
 
    After the analysis changes, bump `ANALYSIS_VERSION` in `sightline/api/cache.py`.
 2. Keep recording each Air session in `docs/JETBRAINS.md` and `docs/air/PROMPTS.md`, and each statistical bug caught by review in `AI_SHOWCASE.md`.

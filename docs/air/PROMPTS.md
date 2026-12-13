@@ -713,3 +713,70 @@ Finish with the three commit hashes, the measured numbers asked for above (pytes
 finding changes per issue), what you found about low-rate positions and how, the quoted new texts, and
 anything you could not verify. Do not push.
 ```
+
+## Issues 36, 37 and 38: the fourteenth prompt, sent 2026-12-13
+
+```
+Your commits 3701fa1, 88cca12 and 061693e (issues 33, 34 and 35) were reviewed outside the IDE: 264 pytest
+tests and 47 Vitest tests pass, the build and sightline check pass, coverage is still 93%. Low-rate event
+positions were re-measured another way (damage, kill and death positions only: 24.0% unchanged 0.6-1 s apart
+in full-rate games, 24.4% in low-rate games), so your conclusion holds. In the 83-team-map dump, 464 findings
+became 462 (NRG's Lotus pistol lean and Team Liquid Visa's Sunset Operator finding gone), 151 counters and 7
+self-scout notes changed text, and nothing else changed. NRG's players now read 49 games.
+
+The re-score left three more points, now issues 36, 37 and 38. Read their rows in
+docs/judging/SELF_REVIEW.md first; Claude Code confirmed each on the store.
+
+Read AGENTS.md again, then fix each issue in its own commit, in this order. Same rules:
+- Before each commit run python -m pytest, cd web && npm test, cd web && npm run build, and python -m
+  sightline check. All must pass.
+- Stage only the files you changed, by name. Never git add -A. Never stage .cache/, .venv/, web/dist/,
+  web/node_modules/, *.sqlite, *.zst, *.jsonl, .claude/, .impeccable/, .idea/httpRequests/, social/.
+- One-line subject, short body, then "Made with Claude Agent in JetBrains Air (PyCharm)." before trailers.
+- Bump ANALYSIS_VERSION in sightline/api/cache.py in each commit that changes analysis output.
+- Mark each issue's row in SELF_REVIEW.md as fixed, with the date and what changed.
+- Tests use synthetic inputs only. Never claim a tool ran when it did not.
+
+Issue 36: a setup rate hides how often the agent is played and how its rounds spread over games.
+- Setup statements whose denominator is rounds on one agent should also say how often the team played that
+  agent on this map and side's games, for example "Viper was in 4 of their 7 games here", and "across 3
+  games" should say "across 3 of those 4 games".
+- Give each setup finding its per-game counts (k and n for every game behind n, newest first) in the API, and
+  show them in the evidence panel as a compact row of per-game fractions, so a reader sees each game's
+  rounds rather than one pooled rate (for NRG's Haven wall the 30 rounds are 11, 10 and 9 from three games
+  and none from the fourth Viper game). Keep it readable at 1024 px and 375 px.
+- Do not change k, n, p, ranking or the interval. Tests: synthetic setup with one agent played in only some
+  games; a Vitest test for the per-game row.
+- Report the new NRG Haven Toxic Screen statement and per-game counts, verbatim.
+
+Issue 37: the top line counts rolled-back games. Make it state what is analysed: valid series, valid games
+and their rounds (817, 1,983 and 40,595 on the current store), from /api/meta, not hard-coded. If you keep
+the built totals anywhere, label them as built, not analysed. Test the meta counts on a synthetic store with
+a rolled-back game.
+
+Issue 38: no finding is about how a team takes fights. Add an opening-duel finding per map and side:
+- For each of the team's rounds on that side, take the position of the team's player in the round's opening
+  duel (the killer if the team got the opening kill, the victim if it lost it; kills.opening). Cluster those
+  positions with the same DBSCAN settings and minimums the setups use (at least 3 games, the same minimum
+  rounds), and for a cluster state: in k of n side rounds their opening duel was there (Wilson interval and
+  games), the median time, which players took it most, and the share of those duels they won (with its
+  interval and counts). Compare with the league by the same circle rule as setup baselines (other teams'
+  opening duels on that map and side in every valid game), with lift and the map-standard label.
+- Template wording only, correlation not cause. A counter that claims only what is counted (expect first
+  contact there around that time; it is won X of Y times). A self-scout note in the same style as issue 34.
+- Rank it with the other findings by the same score rule. Draw it on the floor plan like other clusters, with
+  its rounds in the evidence list.
+- Tests on synthetic feeds: a cluster that fires, one below the game minimum that does not, a won-share with
+  its counts, the league comparison.
+- Report, for the 83 team-maps (the six teams with most rounds plus Cloud9 79 and NRG 97, each map with at
+  least 40 of their rounds), how many opening-duel findings appear, how many rank in a team-map's top 3,
+  and quote the highest-ranked one for Cloud9 and for NRG verbatim, or say plainly if none appears.
+
+Then update README.md, DEVPOST.md, HANDOFF.md, ANALYTICAL_METHODOLOGY.md, KNOWN_LIMITATIONS.md and
+TECHNICAL_ARCHITECTURE.md only where a stated fact changes (test counts, finding types, the top line).
+Re-read any number you change from the store.
+
+Finish with the three commit hashes, the measured numbers asked for above, the quoted texts, a screenshot
+check of the new evidence row and the new finding at 1440 px and 375 px if you can take one, and anything you
+could not verify. Do not push.
+```
