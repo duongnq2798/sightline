@@ -23,7 +23,7 @@ Last updated 2026-12-12. Read this first when picking the project up in a new se
 | `11ce243` | PyCharm run configurations (`.idea/runConfigurations/`), `AGENTS.md`, `docs/JETBRAINS.md` setup |
 
 **State at the last check:**
-- 276 pytest tests passing, 93% line coverage of `sightline/`, 97% of `sightline/api/app.py`; 49 frontend tests (`cd web && npm test`, Vitest 5.1.2) (2026-12-13). `ANALYSIS_VERSION` 34.
+- 276 pytest tests passing, 93% line coverage of `sightline/`, 97% of `sightline/api/app.py`; 57 frontend tests (`cd web && npm test`, Vitest 5.1.2) (2026-12-13). `ANALYSIS_VERSION` 34.
 - `python -m sightline check` reports OK.
 - The UI was checked at 1440, 1280, 1024, 768 and 375 px.
 

@@ -1,6 +1,7 @@
 import type { Finding, MapGeom, PerGame, RoundRef } from '../api'
 import { clock, metres, pct, roundsShown, title } from '../format'
-import { ConfGlyph, Lift, PinIcon, RateBar, SideTag, sideColor } from './bits'
+import { ConfGlyph, Lift, PinIcon, RateBar, SideTag } from './bits'
+import { MARK, drawsAim, legendItems, ringDash, sideMark, type Swatch } from './marks'
 import { Sightline, type Project } from './MapView'
 
 const KIND_LABEL: Record<Finding['kind'], string> = {
@@ -39,21 +40,21 @@ export function FindingLayer({ f, p, cell, geom }: { f: Finding; p: Project; cel
   const L = f.layer
   if (L.type === 'setup') {
     const s = L.setup
-    const color = sideColor(s.side)
+    const color = sideMark(s.side)
     const [cx, cy] = p(s.x, s.y)
     return (
       <g>
         {s.points.map((pt, i) => {
           const [x, y] = p(pt.x, pt.y)
-          return <circle key={i} cx={x} cy={y} r={1.6} fill={color} opacity={0.55} />
+          return <circle key={i} cx={x} cy={y} r={1.6} fill={color} opacity={MARK.castOpacity} />
         })}
         <circle cx={cx} cy={cy} r={Math.max(s.radius / cell, 3)} fill="none" stroke={color} strokeWidth={2}
-          strokeDasharray={f.rate.confidence === 'high' ? undefined : '5 4'} vectorEffect="non-scaling-stroke" />
-        {s.aim.consistency > 0.3 && (
-          <Sightline p={p} wx={s.x} wy={s.y} dx={s.aim.x} dy={s.aim.y} lengthCm={s.position_is_device ? 600 : 1600} color="var(--accent)"
+          strokeDasharray={ringDash(f.rate.confidence)} vectorEffect="non-scaling-stroke" />
+        {drawsAim(s.aim.consistency) && (
+          <Sightline p={p} wx={s.x} wy={s.y} dx={s.aim.x} dy={s.aim.y} lengthCm={s.position_is_device ? 600 : 1600} color={MARK.aim}
             confidence={s.aim.consistency > 0.85 ? 'high' : s.aim.consistency > 0.6 ? 'medium' : 'low'} width={2.5} />
         )}
-        <circle cx={cx} cy={cy} r={3.2} fill="var(--ink)" stroke="var(--surface)" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+        <circle cx={cx} cy={cy} r={3.2} fill={MARK.centre} stroke="var(--surface)" strokeWidth={2} vectorEffect="non-scaling-stroke" />
       </g>
     )
   }
@@ -62,14 +63,14 @@ export function FindingLayer({ f, p, cell, geom }: { f: Finding; p: Project; cel
     const [cx, cy] = p(c.x, c.y)
     return (
       <g>
-        <circle cx={cx} cy={cy} r={Math.max(c.radius / cell, 4)} fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth={2} vectorEffect="non-scaling-stroke" />
-        <circle cx={cx} cy={cy} r={3.2} fill="var(--ink)" />
+        <circle cx={cx} cy={cy} r={Math.max(c.radius / cell, 4)} fill={MARK.clusterFill} stroke={MARK.clusterStroke} strokeWidth={2} vectorEffect="non-scaling-stroke" />
+        <circle cx={cx} cy={cy} r={3.2} fill={MARK.centre} />
       </g>
     )
   }
   if (L.type === 'duel') {
     const d = L.duel
-    const color = sideColor(d.side)
+    const color = sideMark(d.side)
     const [cx, cy] = p(d.x, d.y)
     return (
       <g>
@@ -79,8 +80,8 @@ export function FindingLayer({ f, p, cell, geom }: { f: Finding; p: Project; cel
           return <circle key={i} cx={x} cy={y} r={2.4} fill={pt.won ? color : 'none'} stroke={color} strokeWidth={1.2} vectorEffect="non-scaling-stroke" />
         })}
         <circle cx={cx} cy={cy} r={Math.max(d.radius / cell, 4)} fill="none" stroke={color} strokeWidth={2}
-          strokeDasharray={f.rate.confidence === 'high' ? undefined : '5 4'} vectorEffect="non-scaling-stroke" />
-        <circle cx={cx} cy={cy} r={3.2} fill="var(--ink)" stroke="var(--surface)" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+          strokeDasharray={ringDash(f.rate.confidence)} vectorEffect="non-scaling-stroke" />
+        <circle cx={cx} cy={cy} r={3.2} fill={MARK.centre} stroke="var(--surface)" strokeWidth={2} vectorEffect="non-scaling-stroke" />
       </g>
     )
   }
@@ -88,9 +89,32 @@ export function FindingLayer({ f, p, cell, geom }: { f: Finding; p: Project; cel
     const s = geom.sites.find((q) => q.id === L.site)
     if (!s) return null
     const [cx, cy] = p(s.x, s.y)
-    return <circle cx={cx} cy={cy} r={Math.max(s.radius / cell, 6)} fill="rgba(217,130,43,.16)" stroke="var(--atk)" strokeWidth={2.5} vectorEffect="non-scaling-stroke" />
+    return <circle cx={cx} cy={cy} r={Math.max(s.radius / cell, 6)} fill={MARK.plantFill} stroke={MARK.plantStroke} strokeWidth={2.5} vectorEffect="non-scaling-stroke" />
   }
   return null
+}
+
+/** One legend swatch, drawn with the same values FindingLayer uses for the mark. */
+function LegendSwatch({ s }: { s: Swatch }) {
+  return (
+    <svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true">
+      {s.kind === 'dot' && <circle cx="11" cy="6" r="3.6" fill={s.fill} stroke={s.stroke} strokeWidth={s.stroke ? 1.4 : 0} opacity={s.opacity} />}
+      {s.kind === 'line' && <line x1="1" y1="6" x2="21" y2="6" stroke={s.stroke} strokeWidth="2.5" strokeDasharray={s.dash} />}
+      {s.kind === 'ring' && <circle cx="11" cy="6" r="5" fill={s.fill ?? 'none'} stroke={s.stroke} strokeWidth="1.8" strokeDasharray={s.dash} />}
+    </svg>
+  )
+}
+
+/** The floor-plan legend for what is drawn: the selected finding's layer, or a plain line when nothing is. */
+export function MapLegend({ f }: { f: Finding | null }) {
+  const items = legendItems(f ? f.layer : null, f?.rate.confidence)
+  return (
+    <div className="map-legend">
+      {items.map((it) => 'note' in it
+        ? <span key={it.label} className="muted">{it.label}</span>
+        : <span key={it.label}><LegendSwatch s={it.swatch} /> {it.label}</span>)}
+    </div>
+  )
 }
 
 export function EvidencePanel({ f, onRound, selfScout }: { f: Finding; onRound: (r: RoundRef) => void; selfScout: boolean }) {

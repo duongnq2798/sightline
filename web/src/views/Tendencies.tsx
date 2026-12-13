@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Finding, MapGeom, RoundRef, Side } from '../api'
 import { Empty, ErrorBox, Skeleton } from '../components/bits'
-import { EvidencePanel, FindingCard, FindingLayer } from '../components/FindingViews'
+import { EvidencePanel, FindingCard, FindingLayer, MapLegend } from '../components/FindingViews'
 import { MapView } from '../components/MapView'
 import type { Async } from '../hooks'
 
@@ -72,12 +72,7 @@ export function Tendencies({ findings, geom, pinned, togglePin, onRound, selfSco
               </MapView>
             )}
           </div>
-          <div className="map-legend">
-            <span><i className="swatch" style={{ background: 'var(--atk)' }} /> Attack casts</span>
-            <span><i className="swatch" style={{ background: 'var(--def)' }} /> Defense casts</span>
-            <span><svg width="22" height="8" aria-hidden="true"><line x1="1" y1="4" x2="21" y2="4" stroke="var(--accent)" strokeWidth="2" /></svg> Mean aim (sightline)</span>
-            <span><svg width="22" height="8" aria-hidden="true"><line x1="1" y1="4" x2="21" y2="4" stroke="var(--ink-2)" strokeWidth="2" strokeDasharray="5 4" /></svg> Dashed ring: not in most rounds</span>
-          </div>
+          <MapLegend f={sel} />
           {geom.data && (
             <p className="map-caption">
               Floor plan reconstructed from {geom.data.points.toLocaleString()} recorded positions. Sites are spike-plant clusters; letters and place names come from a published callout table (valorant-api.com, unofficial), since GRID does not name them.
