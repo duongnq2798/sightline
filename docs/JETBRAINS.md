@@ -1,6 +1,6 @@
 # JetBrains usage
 
-**Status (2026-12-12): PyCharm and JetBrains Air in use.** Self-review issues 3, 4, 5, 7, 8, 9, 10, 14, 15, 16, 17, 18, 19, 20, 23, 24, 25, 27, 28, 29, 30, 31, 32, 33, 34 and 35, and the place wording, were fixed by the Claude Agent inside Air and committed from there (30 commits, including an HTTP Client request file). Before 2026-12-12 nothing in this repository was produced in a JetBrains tool. The shared run configurations in `.idea/runConfigurations/` and `AGENTS.md` were written outside the IDE, to prepare the project for it. This file records what actually happened, with evidence, and never claims usage that did not happen.
+**Status (2026-12-12): PyCharm and JetBrains Air in use.** Self-review issues 3, 4, 5, 7, 8, 9, 10, 14, 15, 16, 17, 18, 19, 20, 23, 24, 25, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36 and 37, and the place wording, were fixed by the Claude Agent inside Air and committed from there, and issue 38 was built there (33 commits, including an HTTP Client request file). Before 2026-12-12 nothing in this repository was produced in a JetBrains tool. The shared run configurations in `.idea/runConfigurations/` and `AGENTS.md` were written outside the IDE, to prepare the project for it. This file records what actually happened, with evidence, and never claims usage that did not happen.
 
 ## Log
 
@@ -184,6 +184,19 @@
   - New texts: NRG's Haven counter reads "Their Toxic Screen is cast from the same spot at A Sewer (14 m from B site) during the buy phase, with the same aim (consistency 0.98); where it lands is not in the data. Expect the sightline along that aim line to be cut then: time your push around it, or contest the caster at that spot." Cloud9's Haven Toxic Screen at A Garden (66/68, league 93%) now reads "Most teams do this … so it gives them little to read."
   - `/api/teams/97`: s0m, mada and Ethan 49 games each, brawk 41, of NRG's 49; each player's games now equal the sum over agents. In a browser on NRG Haven the evidence panel shows the new counter.
   - One slip in the docs, fixed in review: the `DEVPOST.md` note on analysis versions lacked a comma.
+
+### 2026-12-13: thirteenth Air session (issues 36, 37 and 38)
+
+- **Prompt.** The fourteenth prompt in [air/PROMPTS.md](air/PROMPTS.md) asked for the rest of the 2026-12-13 re-score: how often a setup's agent is played and its rounds game by game (36), analysed counts in the top line (37), and an opening-duel finding (38). For 38 the prompt told Air to use the setups' DBSCAN settings and minimums; Claude Code wrote that without first checking whether opening duels concentrate the way utility does.
+- **What it did.**
+  - `ff5d251` (issue 36): setup statements say "across 3 of those 4 games" and "Viper was in 4 of their 7 games here"; each setup finding carries `per_game`, shown in the evidence panel as a row of fractions with a date and opponent label on each. `ANALYSIS_VERSION` 31.
+  - `b99378b` (issue 37): `/api/meta` returns analysed counts over valid games and labels the full counts `built_totals`; the top line reads "Analyses 817 official GRID series · 1,983 games · 40,595 rounds". `ANALYSIS_VERSION` 32.
+  - `fbd6648` (issue 38): `sightline/analysis/duels.py` and `findings.duel_findings`, with tests. It reported that no cluster on the store clears the bar (largest 28 of 228 rounds, lower bound 9%), so no finding appears, and said so in the commit, `SELF_REVIEW.md` and `KNOWN_LIMITATIONS.md`. `ANALYSIS_VERSION` 33.
+- **Review outside the IDE**, by Claude Code:
+  - 269 pytest tests and 49 Vitest tests passed; `npm run build` and `sightline check` passed.
+  - The 83 team-maps dumped before and after: 462 findings, ids, order and every rate unchanged; only the 381 setup statements and their new `per_game` field differ. For every setup finding the per-game counts add up to its k, n and game counts, and run newest first. NRG Haven: 10/11, 11/12, 9/13 and 0/5, and the evidence list holds 10, 11, 9 and 0 rounds from the same games.
+  - In a browser: the top line reads as the commit says (375 px: "817 GRID series · 40,595 rounds"), the per-game row sits in the evidence panel at 1440 px, and at 375 px it fits with no sideways scroll.
+  - Opening duels re-measured on the 83 team-maps: 869 clusters, the largest holding 14% of a side's rounds and the median 3%; best lower bound 8.6% (Team Liquid Visa, Haven attack, 28/228). Grouped by callout area instead, the busiest area still holds only 7–11% of a side's rounds for Cloud9 on Lotus and NRG on Haven and Lotus. Opening duels are spread out; a 25% lower bound cannot be met at any grouping tried. Recorded as issue 39.
 
 ## Setup
 

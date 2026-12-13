@@ -76,6 +76,7 @@ Last updated 2026-12-12. Read this first when picking the project up in a new se
    - Re-score of 2026-12-13 (Stage 1 pass; 8, 7, 6, 7, 8) opened issues 33 (league baselines leave out low-rate games), 34 (counters placed at the caster's spot; "tell" for map-standard habits) and 35 (player game counts); sent to Air as the thirteenth prompt.
    - Issues 33, 34, 35 done in Air (`3701fa1`, `88cca12`, `061693e`), reviewed: 464 → 462 findings (NRG Lotus pistol lean and one Operator-forwardness finding gone), 151 counters and 7 self-scout notes reworded, NRG player games 49.
    - Issues 36 (agent pick and per-game counts on setup findings), 37 (top line counts rolled-back games) and 38 (no opening-duel finding), the rest of the 2026-12-13 re-score, sent to Air as the fourteenth prompt.
+   - Issues 36, 37 done in Air (`ff5d251`, `b99378b`), reviewed: per-game counts add up for all 381 setups; top line shows analysed counts. Issue 38 built (`fbd6648`) but no opening-duel cluster clears the bar; opened issue 39, which needs a decision (rare team-specific spot rule, a view layer, or removal).
 
    After the analysis changes, bump `ANALYSIS_VERSION` in `sightline/api/cache.py`.
 2. Keep recording each Air session in `docs/JETBRAINS.md` and `docs/air/PROMPTS.md`, and each statistical bug caught by review in `AI_SHOWCASE.md`.
