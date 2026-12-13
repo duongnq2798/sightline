@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import type { Finding, Rate } from '../api'
 import { RateBar } from './bits'
-import { FindingCard, PerGameRow } from './FindingViews'
+import { EvidencePanel, FindingCard, PerGameRow } from './FindingViews'
 
 const DASH = '–'
 const r: Rate = { k: 14, n: 16, p: 14 / 16, lo: 0.64, hi: 0.97, confidence: 'high' }
@@ -89,5 +89,27 @@ describe('PerGameRow (issue 36)', () => {
     expect(html).toContain('aria-label="2025-08-29 vs Team D: 10 of 11 rounds"')
     expect(html).toContain('aria-label="2025-08-02: 9 of 13 rounds"')
     expect(html).toContain('class="none" title="undated vs Team A: 0 of 5 rounds"')
+  })
+})
+
+describe('EvidencePanel interval note (issue 41)', () => {
+  const f: Finding = {
+    id: 'op:defender:usage', kind: 'operator_usage', class: 'operator', side: 'defender',
+    title: 'Operator on defense', statement: 'A made-up statement.', context: null, counter: null,
+    self_scout_note: null, rate: { ...r, deff: 1.8, n_eff: 16 / 1.8 }, baseline: null, lift: null, score: 0.5,
+    layer: { type: 'operator', side: 'defender' }, rate_label: 'defense rounds with an Operator bought',
+    games: { k: 5, n: 6 }, evidence: [], evidence_total: 0, player: null,
+  }
+  const NOTE = 'the interval allows for rounds of the same game being alike'
+
+  it('says once, on the rate, that the 95% CI allows for rounds of one game', () => {
+    const html = renderToStaticMarkup(<EvidencePanel f={f} onRound={() => {}} selfScout={false} />).replace(/<!-- -->/g, '')
+    expect(html).toContain(`88% (95% CI 64%${DASH}97%)<span class="muted"> · ${NOTE}</span>`)
+    expect(html.split(NOTE).length - 1).toBe(1)
+  })
+
+  it('says nothing for a rate whose interval does not', () => {
+    const html = renderToStaticMarkup(<EvidencePanel f={{ ...f, rate: r }} onRound={() => {}} selfScout={false} />)
+    expect(html).not.toContain(NOTE)
   })
 })

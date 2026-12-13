@@ -135,3 +135,84 @@ def test_a_correction_widens_the_interval_around_the_same_difference():
     assert one["diff"] == six["diff"]
     assert six["lo"] < one["lo"] < one["diff"] < one["hi"] < six["hi"]
     assert six["tests"] == 6 and six["z"] == pytest.approx(stats.bonferroni_z(6))
+
+
+# --- issue 41: intervals that allow for rounds of one game being alike ---------------------------------------
+
+def test_equal_rates_in_every_game_give_exactly_the_plain_wilson_interval():
+    g = stats.game_rate([(3, 4), (6, 8), (9, 12), (3, 4)])
+    assert (g["k"], g["n"], g["deff"]) == (21, 28, 1.0)
+    assert (g["lo"], g["hi"]) == stats.wilson(21, 28)
+    assert g["confidence"] == stats.confidence_label(21, 28)
+
+
+def test_all_or_nothing_games_give_a_much_wider_interval():
+    g = stats.game_rate([(10, 10), (10, 10), (0, 10), (10, 10)])  # 30 of 40, every round of three games
+    lo, hi = stats.wilson(30, 40)
+    assert g["deff"] > 5
+    assert g["lo"] < lo - 0.15 and g["hi"] >= hi
+    assert (g["hi"] - g["lo"]) > 1.5 * (hi - lo)
+    assert g["n_eff"] == pytest.approx(40 / g["deff"])
+
+
+def test_one_game_falls_back_to_plain_wilson():
+    g = stats.game_rate([(7, 12)])
+    assert g["deff"] == 1.0 and (g["lo"], g["hi"]) == stats.wilson(7, 12)
+
+
+@pytest.mark.parametrize("pairs", [[(0, 5), (0, 9), (0, 7)], [(5, 5), (9, 9), (7, 7)]])
+def test_none_and_all_stay_valid_and_exact(pairs):
+    g = stats.game_rate(pairs)
+    assert g["deff"] == 1.0 and (g["lo"], g["hi"]) == stats.wilson(g["k"], g["n"])
+    assert 0.0 <= g["lo"] <= g["p"] <= g["hi"] <= 1.0
+    assert (g["lo"] == 0.0) if g["k"] == 0 else (g["hi"] == 1.0)
+
+
+def test_the_design_effect_is_the_ratio_variance_over_the_binomial_one():
+    pairs = [(8, 10), (9, 11), (2, 12), (0, 6)]  # made-up counts
+    k, n, g = 19, 39, 4
+    p = k / n
+    var = g / (g - 1) * sum((a - p * b) ** 2 for a, b in pairs) / n ** 2
+    assert stats.design_effect(pairs) == pytest.approx(var / (p * (1 - p) / n))
+    r = stats.game_rate(pairs)
+    assert (r["lo"], r["hi"]) == pytest.approx(stats.wilson(k, n, stats.Z95) if r["deff"] == 1 else
+                                                stats._wilson_at(p, n / r["deff"], stats.Z95, False, False))
+    assert r["lo"] < stats.wilson(k, n)[0]
+
+
+def test_games_with_no_rounds_are_ignored_and_empty_input_is_valid():
+    assert stats.game_rate([(2, 4), (0, 0), (2, 4)])["deff"] == 1.0
+    assert stats.game_rate([]) == {"k": 0, "n": 0, "p": 0.0, "lo": 0.0, "hi": 1.0, "confidence": "insufficient",
+                                   "deff": 1.0, "n_eff": 0.0}
+
+
+def test_with_games_rebuilds_the_interval_and_label_and_keeps_the_counts():
+    n_keys = [(g, r) for g in ("G1", "G2", "G3", "G4") for r in range(1, 11)]
+    k_keys = [(g, r) for g in ("G1", "G2", "G3") for r in range(1, 11)]  # every round of three games, none of one
+    plain = stats.rate(30, 40).as_dict()
+    r = stats.with_games(plain, k_keys, n_keys)
+    assert (r["k"], r["n"], r["p"], r["games_k"], r["games_n"]) == (30, 40, 0.75, 3, 4)
+    assert r["lo"] < plain["lo"] and r["deff"] > 1
+    assert plain["confidence"] == "high" and r["confidence"] == "medium"
+    flat = stats.rate(32, 40).as_dict()
+    steady = stats.with_games(flat, [(g, r) for g in ("G1", "G2", "G3", "G4") for r in range(1, 9)], n_keys)
+    assert (steady["lo"], steady["hi"], steady["confidence"], steady["deff"]) == (flat["lo"], flat["hi"], "high", 1.0)
+    with pytest.raises(ValueError):
+        stats.with_games(stats.rate(29, 40).as_dict(), k_keys, n_keys)  # keys and counts must agree
+
+
+def test_per_game_counts_from_round_keys():
+    assert sorted(stats.per_game_counts({("A", 1), ("B", 2)}, [("A", 1), ("A", 2), ("B", 2), ("C", 1)])) == [
+        (0, 1), (1, 1), (1, 2)]
+
+
+def test_newcombe_from_game_allowing_intervals():
+    flat = stats.two_proportion_diff(30, 40, 20, 40)
+    same = stats.two_proportion_diff(30, 40, 20, 40, games1=[(15, 20), (15, 20)], games2=[(10, 20), (10, 20)])
+    assert same == flat  # game-steady rates: exactly the plain difference
+    lumpy = stats.two_proportion_diff(30, 40, 20, 40, games1=[(10, 10), (10, 10), (10, 10), (0, 10)],
+                                      games2=[(10, 20), (10, 20)])
+    assert (lumpy["diff"], lumpy["k_with"], lumpy["n_with"]) == (flat["diff"], 30, 40)
+    assert lumpy["lo"] < flat["lo"] and lumpy["hi"] >= flat["hi"]
+    with pytest.raises(ValueError):
+        stats.two_proportion_diff(30, 40, 20, 40, games1=[(15, 20)])

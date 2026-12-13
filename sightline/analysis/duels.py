@@ -75,9 +75,12 @@ def league_share(map_name: str, side: str, team_id: str, area_words: str) -> dic
     return stats.rate(k, denom).as_dict()
 
 
-def rare_spots(by_area: dict[str, list[dict]], n_rounds: int, league: dict[str, dict]) -> tuple[list[dict], int]:
+def rare_spots(by_area: dict[str, list[dict]], n_rounds: int, league: dict[str, dict],
+               side_keys=None) -> tuple[list[dict], int]:
     """Apply the rule to one team, map and side. ``by_area``: area -> the team's duels there (each with ``key``);
-    ``league``: area -> other teams' rate. Returns (one entry per area that meets the minimums, with its corrected
+    ``league``: area -> other teams' rate; ``side_keys``: the team's side round keys, which when given make the
+    team's side of the difference allow for rounds of one game being alike (``stats.game_rate``). Other teams'
+    side is pooled over many teams and games and keeps its plain Wilson interval. Returns (one entry per area that meets the minimums, with its corrected
     difference and whether it passes; the number of areas tested).
 
     Every area with at least one of the team's duels is tested, so the correction counts all of them, not only the
@@ -89,7 +92,8 @@ def rare_spots(by_area: dict[str, list[dict]], n_rounds: int, league: dict[str, 
     out = []
     for a, ds in tested.items():
         lg = league[a]
-        diff = stats.two_proportion_diff_corrected(len(ds), n_rounds, lg["k"], lg["n"], tests=m)
+        games = stats.per_game_counts({d["key"] for d in ds}, side_keys) if side_keys is not None else None
+        diff = stats.two_proportion_diff_corrected(len(ds), n_rounds, lg["k"], lg["n"], tests=m, games1=games)
         out.append({"area": a, "duels": ds, "league": lg, "diff": diff,
                     "passes": bool(diff["reportable"] and diff["lo"] > 0)})
     return out, m
@@ -120,7 +124,7 @@ def opening_duels(scope: Scope) -> dict:
             if a:
                 by_area[a].append({"key": key, "x": d[0], "y": d[1], "won": d[2], "player": d[3], "t": k["t"]})
         league = {a: league_share(scope.map, side, scope.team_id, a) for a in by_area}
-        tested, m = rare_spots(by_area, len(side_rounds), league)
+        tested, m = rare_spots(by_area, len(side_rounds), league, side_keys=side_rounds)
         spots = []
         for t in tested:
             ds, keys = t["duels"], {d["key"] for d in t["duels"]}

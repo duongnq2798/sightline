@@ -4,7 +4,8 @@ export type Side = 'attacker' | 'defender'
 export type Confidence = 'high' | 'medium' | 'low' | 'insufficient'
 
 /** games_k / games_n: distinct games behind the k rounds and the n rounds, where the API counts them. */
-export interface Rate { k: number; n: number; p: number; lo: number; hi: number; confidence: Confidence; games_k?: number; games_n?: number }
+/** ``deff`` and ``n_eff`` are present when the interval allows for rounds of one game being alike (stats.game_rate). */
+export interface Rate { k: number; n: number; p: number; lo: number; hi: number; confidence: Confidence; games_k?: number; games_n?: number; deff?: number; n_eff?: number }
 
 export interface RoundRef {
   game_id: string; round_no: number; date: string | null; opponent: string | null

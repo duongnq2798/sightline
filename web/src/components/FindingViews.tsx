@@ -136,7 +136,7 @@ export function EvidencePanel({ f, onRound, selfScout }: { f: Finding; onRound: 
           <dt>Observed</dt><dd>{f.rate.k} of {f.rate.n} {f.rate_label}</dd>
           {f.games && <><dt>Games</dt><dd>seen in {f.games.k} of the {f.games.n} games behind the {f.rate.n} rounds</dd></>}
           {f.per_game && f.per_game.length > 0 && <><dt>By game</dt><dd><PerGameRow games={f.per_game} /></dd></>}
-          <dt>Rate</dt><dd>{pct(f.rate.p)} (95% CI {pct(f.rate.lo)}–{pct(f.rate.hi)})</dd>
+          <dt>Rate</dt><dd>{pct(f.rate.p)} (95% CI {pct(f.rate.lo)}–{pct(f.rate.hi)}){f.rate.deff !== undefined && <span className="muted"> · the interval allows for rounds of the same game being alike</span>}</dd>
           <dt>How often, at worst</dt><dd><ConfGlyph c={f.rate.confidence} /></dd>
           {f.difference && <><dt>Above league</dt><dd>{signedPoints(f.difference.diff)} points (95% CI {signedPoints(f.difference.lo)} to {signedPoints(f.difference.hi)}, corrected for {f.difference.tests} areas)</dd></>}
           {f.won && <><dt>Duels won</dt><dd>{f.won.k} of {f.won.n} ({pct(f.won.p)}, 95% CI {pct(f.won.lo)}–{pct(f.won.hi)}) · filled dots won, hollow lost</dd></>}

@@ -76,6 +76,15 @@ def test_detect_setups_counts_rounds_baseline_lift_and_outcome(synth_store, fake
     assert st["timing"]["buy_phase_share"] == 1.0
 
 
+def test_the_outcome_difference_is_built_from_per_game_win_counts(synth_store, fake_ability, monkeypatch):
+    _setup_store(synth_store)
+    seen, real = {}, stats.two_proportion_diff
+    monkeypatch.setattr(stats, "two_proportion_diff", lambda *a, **kw: seen.update(kw) or real(*a, **kw))
+    setups.detect_setups(Scope(team_id="T1", map=MAP, side="defender"))
+    # With the setup: G1 rounds 1-4 (4 won), G2 rounds 1-3 (1 won); without: G1 round 5 (lost), G2 rounds 4-5 (1 won).
+    assert sorted(seen["games1"]) == [(1, 3), (4, 4)] and sorted(seen["games2"]) == [(0, 1), (1, 2)]
+
+
 def test_a_habit_from_fewer_than_three_games_is_shown_but_not_ranked(synth_store, fake_ability):
     _setup_store(synth_store)
     (st,) = setups.detect_setups(Scope(team_id="T1", map=MAP, side="defender"))["sides"]["defender"]["setups"]
@@ -323,23 +332,27 @@ def test_a_distinctive_or_unbaselined_habit_is_still_a_tell(monkeypatch, lift, b
 
 def test_a_setup_states_its_agent_games_and_per_game_counts(synth_store, fake_ability):
     s = synth_store
-    # T1 defends 4 rounds in each of 5 games; the agent is fielded in G1-G4 only. The setup: 3, 3, 2 and 0 rounds.
-    casts = {"G1": 3, "G2": 3, "G3": 2, "G4": 0, "G5": 0}
+    # T1 defends 4 rounds in each of 6 games; the agent is fielded in G1-G5 only. The setup: 3, 3, 3, 2 and 0 rounds.
+    # (Steady enough across games to keep a 25% lower bound once the interval allows for games: issue 41.)
+    casts = {"G1": 3, "G2": 3, "G3": 3, "G4": 2, "G5": 0, "G6": 0}
     for i, g in enumerate(casts, 1):
         s.game(g, MAP, "T1", "OPP", started_at=f"2025-01-0{i}T00:00:00Z")
         for r in range(1, 5):
             s.round(g, r, "OPP", "T1", "T1")
-            s.player(g, r, "p1", "T1", "defender", agent="testagent" if g != "G5" else "otheragent")
+            s.player(g, r, "p1", "T1", "defender", agent="testagent" if g != "G6" else "otheragent")
             s.player(g, r, "o1", "OPP", "attacker", agent="otheragent")
             if r <= casts[g]:
                 s.cast(g, r, "p1", "T1", "defender", ABILITY, -10.0, 1000.0 + 10 * r, 1000.0)
     s.finish()
     (f,) = findings._setup_findings("T1", MAP, cat.DEVICE_CLASSES, None, False)
-    assert (f["rate"]["k"], f["rate"]["n"], f["games"]) == (8, 16, {"k": 3, "n": 4})  # unchanged rate
-    assert "in 8/16 defense rounds on Testagent across 3 of those 4 games (50%)" in f["statement"]
-    assert f["statement"].endswith(" Testagent was in 4 of their 5 games here.")
-    assert [(g["game_id"], g["k"], g["n"]) for g in f["per_game"]] == [("G4", 0, 4), ("G3", 2, 4), ("G2", 3, 4), ("G1", 3, 4)]
-    assert f["per_game"][0]["date"] == "2025-01-04" and f["per_game"][0]["opponent"] == "OPP name"
+    assert (f["rate"]["k"], f["rate"]["n"], f["games"]) == (11, 20, {"k": 4, "n": 5})  # unchanged rate
+    assert "in 11/20 defense rounds on Testagent across 4 of those 5 games (55%)" in f["statement"]
+    assert f["statement"].endswith(" Testagent was in 5 of their 6 games here.")
+    assert [(g["game_id"], g["k"], g["n"]) for g in f["per_game"]] == [
+        ("G5", 0, 4), ("G4", 2, 4), ("G3", 3, 4), ("G2", 3, 4), ("G1", 3, 4)]
+    assert f["per_game"][0]["date"] == "2025-01-05" and f["per_game"][0]["opponent"] == "OPP name"
+    assert f["rate"]["deff"] > 1.5  # the zero game widens the interval ...
+    assert f["rate"]["lo"] < stats.wilson(11, 20)[0] and f["rate"]["confidence"] == "medium"  # ... but it clears 25%
 
 
 def test_games_of_wording_at_the_edges():

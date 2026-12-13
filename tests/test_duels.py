@@ -100,6 +100,20 @@ def test_a_spot_that_fails_only_because_of_the_correction(synth_store, calls):
     assert not [f for f in findings.duel_findings("T1", MAP, None, False) if "A Top" in f["title"]]
 
 
+def test_a_spot_lumped_into_one_game_fails_once_the_interval_allows_for_games(synth_store, calls):
+    s = synth_store
+    # 11 of 60 rounds at A Top in 3 games, but 9 of them in one game (issue 41); 8 areas tested.
+    _team(s, ["G1", "G2", "G3", "G4"], at_top=[9, 1, 1, 0], others=tuple(AREAS[1:]))
+    _league(s)
+    s.finish()
+    side = duels.opening_duels(Scope(team_id="T1", map=MAP, side="attacker"))["sides"]["attacker"]
+    (spot,) = [x for x in side["spots"] if x["area"] == "at A Top"]
+    assert (spot["rate"]["k"], spot["rate"]["n"], spot["rate"]["games_k"], side["areas_tested"]) == (11, 60, 3, 8)
+    assert stats.two_proportion_diff_corrected(11, 60, 4, 200, tests=8)["lo"] > 0  # passes with rounds independent …
+    assert spot["rate"]["deff"] > 5 and spot["diff"]["lo"] < 0 and not spot["passes"]  # … not with games allowed for
+    assert spot["rate"]["lo"] < stats.wilson(11, 60)[0]
+
+
 def test_a_spot_from_fewer_than_three_games_is_not_tested(synth_store, calls):
     s = synth_store
     _team(s, ["G1", "G2", "G3", "G4"], at_top=[6, 6, 0, 0])  # 12 rounds at A Top, but in 2 games

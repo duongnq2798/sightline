@@ -1,6 +1,6 @@
 # Devpost submission text
 
-Paste each section into the matching Devpost field. Numbers were read from the built store on 2026-12-12 (`ANALYSIS_VERSION` 25; on 2026-12-13, 26 changed only the team overview's fields, 27 made interval ends exact and rounds exact halves up, as the app does, 28 counted low-rate games in every league baseline, 29 reworded counters and self-scout notes, 30 corrected the team overview's player game counts, 31 added per-game counts to setups, 32 the analysed totals, 33 and 34 the opening-duel rare spots); re-read them if the store is rebuilt. Test and coverage figures were measured on 2026-12-13.
+Paste each section into the matching Devpost field. Numbers were read from the built store on 2026-12-12 (`ANALYSIS_VERSION` 25; on 2026-12-13, 26 changed only the team overview's fields, 27 made interval ends exact and rounds exact halves up, as the app does, 28 counted low-rate games in every league baseline, 29 reworded counters and self-scout notes, 30 corrected the team overview's player game counts, 31 added per-game counts to setups, 32 the analysed totals, 33 and 34 the opening-duel rare spots, 35 made every team rate's interval allow for rounds of one game being alike); re-read them if the store is rebuilt. Test and coverage figures were measured on 2026-12-13.
 
 **Project name:** Sightline
 
@@ -23,7 +23,7 @@ The answers are already in the match data, but nobody can count 42,000 rounds by
 
 Pick a team and a map. Sightline ranks what that team repeats, and draws each habit on a floor plan built from recorded player positions.
 
-- **Tendencies.** Ranked findings. Each one is a sentence filled with counted rounds, a 95% Wilson interval, the rate other teams show in comparable rounds, and a suggested counter. A habit the whole league shares is labelled *map-standard* and ranked down. A habit at twice the league rate or more is labelled *team-specific*.
+- **Tendencies.** Ranked findings. Each one is a sentence filled with counted rounds, a 95% interval that allows for rounds of one game being alike, the rate other teams show in comparable rounds, and a suggested counter. A habit the whole league shares is labelled *map-standard* and ranked down. A habit at twice the league rate or more is labelled *team-specific*.
 - **Utility.** Repeated setups found by clustering every cast of an ability, with timing, aim consistency and the round-win difference with and without the setup (stated as correlation, with a Newcombe interval, and hidden below 10 rounds on either side).
 - **Operator.** Who holds it, on which buys, and where it fights in the first 20 seconds. Its median position is ranked against the medians of the other teams on the same map and side, and becomes a finding only when a distribution-free 95% interval for it lies clear of the league median.
 - **Attack.** Plant-site share for each economy (pistol, eco, half buy, full buy). A site lean is called only when its 95% lower bound beats both chance and the league's share in that economy.
@@ -36,7 +36,7 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
 ### Two insights from the data
 
 1. **For Cloud9's prep against NRG**, the team Cloud9 met most often in this data (8 games).
-   - On Haven defense, s0m's Viper puts up Toxic Screen from the same spot at A Sewer (14 m from B site), with near-identical aim, in **30 of 41 rounds** on Viper across 3 of those 4 games (73%, 95% CI 58–84%). Viper was in 4 of NRG's 7 Haven games; game by game, newest first, the wall went up in 10/11, 11/12, 9/13 and 0/5 of its rounds.
+   - On Haven defense, s0m's Viper puts up Toxic Screen from the same spot at A Sewer (14 m from B site), with near-identical aim, in **30 of 41 rounds** on Viper across 3 of those 4 games (73%, 95% CI 44–90%, wide because the wall is all-or-nothing by game). Viper was in 4 of NRG's 7 Haven games; game by game, newest first, the wall went up in 10/11, 11/12, 9/13 and 0/5 of its rounds.
    - Other teams' Vipers do that in **66 of 1,458** comparable rounds (4.5%).
    - Counter: the data shows where the screen is cast from, when and with what aim, not where it lands. So expect the sightline along that aim line to be cut during the buy phase, and time the push around it or contest the caster at A Sewer.
 2. **Self-scout, Cloud9 on Lotus attack.**
@@ -52,14 +52,14 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
   - It writes a local SQLite store: 856 series, 2,081 games, 42,556 rounds, 1,403,552 ability casts, 297,572 kills, January 2025 to September 2026. The app analyses the valid games only: 817 series, 1,983 games, 40,595 rounds, 1,340,258 casts and 284,064 kills, and its top line says so.
 - **Analysis (Python, NumPy, scikit-learn).**
   - DBSCAN clusters casts, Operator positions and spike plants.
-  - Every rate carries a Wilson interval.
+  - Every rate carries a Wilson interval. A team's rates use Wilson at an effective number of rounds, the rounds divided by how much more the rate varies over games than independent rounds would (floored at 1), so a habit that swings from game to game gets a wider interval and a habit steady across games keeps the plain one.
   - League baselines count other teams with exactly the same circle rule as the scouted team.
   - Findings are fixed templates filled by counts. There is no language model anywhere in the analysis path.
 - **API (FastAPI)** with a versioned result cache, so a changed method never serves a stale answer.
 - **App (React + TypeScript, Vite).** The floor plans are drawn from position data rather than Riot artwork. Each repeated setup is drawn as its cast spot and aim ray, the "sightline" the product is named after.
 - **Tests.**
-  - 276 pytest tests on synthetic feeds and synthetic stores; 93% line coverage of `sightline/`, 87–100% of each analysis module and 97% of the API.
-  - 57 Vitest tests on the frontend: the helpers that format every printed number, the rate bar's fraction, counts label and interval, the per-game row, and the map legend for each kind of layer.
+  - 288 pytest tests on synthetic feeds and synthetic stores; 93% line coverage of `sightline/`, 87–100% of each analysis module and 97% of the API.
+  - 59 Vitest tests on the frontend: the helpers that format every printed number, the rate bar's fraction, counts label and interval, the per-game row, the evidence panel's interval note, and the map legend for each kind of layer.
   - Invariant checks on the real store: one row per player per round, ten players per round, and others.
   - A check that fails if any licensed data file is tracked by Git.
 
@@ -70,7 +70,7 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
   - Shared run configurations for serve, tests, check and cache warm-up, committed in `.idea/runConfigurations/`.
   - The test runner with coverage, which first measured how thin the analysis tests were: 10–22% on the analysis modules.
 - **Claude Agent in JetBrains Air (inside PyCharm)**
-  - It fixed thirty-one issues from the project's skeptical self-reviews, each as its own commit made from Air:
+  - It fixed thirty-two issues from the project's skeptical self-reviews, each as its own commit made from Air:
     - thrown-trap utility classed as placed devices;
     - site leans tested against zero instead of chance and the league;
     - an early-Operator finding with a hidden denominator;
@@ -97,7 +97,8 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
     - setup rates that hid how often the agent was played and how the rounds spread over games;
     - a top line that counted games the feed had rolled back;
     - an opening-duel analysis that borrowed the utility bar and could never fire, rebuilt to judge spots against the league with a correction for the many areas tested;
-    - a map legend that described casts and aim for layers that draw neither.
+    - a map legend that described casts and aim for layers that draw neither;
+    - intervals that treated the rounds of one game as independent.
   - The prompts are in the repository word for word (`docs/air/PROMPTS.md`), and the session log with screenshots is in `docs/JETBRAINS.md`.
   - Every Air commit was then reviewed outside the IDE against the real store.
 

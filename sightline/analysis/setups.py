@@ -266,7 +266,11 @@ def detect_setups(scope: Scope, classes: tuple[str, ...] = cat.DEVICE_CLASSES, m
                     "near_site": site_id, "site_distance_cm": site_d if site_id else None,
                     "place": maps.place(scope.map, cx, cy),
                     "place_detail": maps.place(scope.map, cx, cy, detail=True),
-                    "outcome": stats.two_proportion_diff(with_k, len(rkeys), wo_k, len(wo)),
+                    # Both win rates allow for rounds of one game being alike, so the difference does too.
+                    "outcome": stats.two_proportion_diff(
+                        with_k, len(rkeys), wo_k, len(wo),
+                        games1=stats.per_game_counts({k for k in rkeys if side_rounds[k]["won"]}, rkeys),
+                        games2=stats.per_game_counts({k for k in wo if side_rounds[k]["won"]}, wo)),
                     "points": [{"x": m["x"], "y": m["y"], "t": m["t"], "vx": m["view_x"], "vy": m["view_y"],
                                 "game_id": m["game_id"], "round_no": m["round_no"]} for m in members],
                     "evidence": [round_ref(sd, g, r) for g, r in sorted(rkeys, key=lambda k: (sd.game_by_id[k[0]]["started_at"], k[1]), reverse=True)[:MAX_EVIDENCE]],
