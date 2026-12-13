@@ -1,6 +1,6 @@
 # JetBrains usage
 
-**Status (2026-12-12): PyCharm and JetBrains Air in use.** Self-review issues 3, 4, 5, 7, 8, 9, 10, 14, 15, 16, 17, 18, 19, 20, 23, 24, 25, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48 and 49, and the place wording, were fixed by the Claude Agent inside Air and committed from there (46 commits, including an HTTP Client request file). Before 2026-12-12 nothing in this repository was produced in a JetBrains tool. The shared run configurations in `.idea/runConfigurations/` and `AGENTS.md` were written outside the IDE, to prepare the project for it. This file records what actually happened, with evidence, and never claims usage that did not happen.
+**Status (2026-12-12): PyCharm and JetBrains Air in use.** Self-review issues 3, 4, 5, 7, 8, 9, 10, 14, 15, 16, 17, 18, 19, 20, 23, 24, 25, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49 and 51, and the place wording, were fixed by the Claude Agent inside Air and committed from there (47 commits, including an HTTP Client request file). Before 2026-12-12 nothing in this repository was produced in a JetBrains tool. The shared run configurations in `.idea/runConfigurations/` and `AGENTS.md` were written outside the IDE, to prepare the project for it. This file records what actually happened, with evidence, and never claims usage that did not happen.
 
 ## Log
 
@@ -289,6 +289,15 @@
   - Re-ran the findings on the 83 review team-maps: 417 findings, no k, n, interval, score or order changed against the issue 46 dump; every league share in a setup sentence carries its count; no setup sentence, chip or tooltip says rare, rarely or only. The 23 opening-duel contexts still open "A rare spot, not a habit: it is in a minority of their rounds", which is about the team's own share and was left.
   - On the running API: Sentinels Split reads "Twice the league at this spot, not in the area: … this team 97% (114/118); other teams 45% (1635/3619) …"; bad `last_n` on operator, attack and setups and bad `since` answer 422, valid values 200. Self-scout notes on Cloud9's and NRG's maps: 32 map_standard, 25 tell, 6 tell_alternative among setups, every kind matching its text.
   - In the built-in browser, Cloud9 Lotus with all 11 findings pinned: the match sheet's lead-ins are "A tell:" and "Little to read:", the league line carries counts ("league 4% (148/3601) within 3.2 m, 19% (673/3601) within 8 m") and the label chip; the Finding panel heads the note "Self-scout · Little to read"; no visible text says rare or only. The lead-in repeats the note's own opening ("A tell: This is a tell: …"), opened as issue 51. The owner's local storage was saved first and restored afterwards.
+
+### 2026-12-14: twenty-third Air session (issue 51)
+
+- **Prompt.** The twenty-fourth prompt in [air/PROMPTS.md](air/PROMPTS.md), from the issues 47-49 review: the self-scout lead-in repeated the note's opening ("A tell: This is a tell: …"), and while writing it Claude Code found the opening-duel league share and the forwardness percentile printed without counts.
+- **What it did.** `37994ae`: notes start with what an opponent would see ("An opponent scouting you would see …"); "This is a tell:", "Most teams do this:" and "so it gives them little to read" are gone, since `self_scout_kind` picks the lead-in. The opening-duel statement, counter and note print the league share's k/n, and the forwardness note says over how many teams its percentile is taken. `ANALYSIS_VERSION` 41.
+- **Review outside the IDE**, by Claude Code:
+  - 381 pytest tests and 116 Vitest tests passed; `npm run build` and `sightline check` passed.
+  - On the running API, Cloud9's and NRG's maps: all 70 self-scout notes start "An opponent scouting you would see …" or "Your full-buy site choice …"; none repeats a lead-in. Every opening-duel statement, counter and note prints the league share with its count ("against 4% of other teams' attack rounds (71/1612, lift 3.9)"); the forwardness note reads "further forward than 97% of 78 other teams' Operator players (team medians)".
+  - In the built-in browser, Cloud9 Lotus with all 11 findings pinned: the match sheet reads "A tell: An opponent scouting you would see …" and "Little to read: An opponent …"; the Finding panel heads the note "Self-scout · A tell". The owner's local storage was saved first and restored afterwards.
 
 ## Setup
 
