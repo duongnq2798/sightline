@@ -1,4 +1,4 @@
-import type { Finding, MapGeom, RoundRef } from '../api'
+import type { Finding, MapGeom, PerGame, RoundRef } from '../api'
 import { clock, metres, pct, roundsShown, title } from '../format'
 import { ConfGlyph, Lift, PinIcon, RateBar, SideTag, sideColor } from './bits'
 import { Sightline, type Project } from './MapView'
@@ -94,6 +94,7 @@ export function EvidencePanel({ f, onRound, selfScout }: { f: Finding; onRound: 
         <dl className="kv">
           <dt>Observed</dt><dd>{f.rate.k} of {f.rate.n} {f.rate_label}</dd>
           {f.games && <><dt>Games</dt><dd>seen in {f.games.k} of the {f.games.n} games behind the {f.rate.n} rounds</dd></>}
+          {f.per_game && f.per_game.length > 0 && <><dt>By game</dt><dd><PerGameRow games={f.per_game} /></dd></>}
           <dt>Rate</dt><dd>{pct(f.rate.p)} (95% CI {pct(f.rate.lo)}–{pct(f.rate.hi)})</dd>
           <dt>How often, at worst</dt><dd><ConfGlyph c={f.rate.confidence} /></dd>
           {f.baseline && f.baseline.n > 0 && <><dt>League</dt><dd>{pct(f.baseline.p)} ({f.baseline.k}/{f.baseline.n})</dd></>}
@@ -121,6 +122,18 @@ export function EvidencePanel({ f, onRound, selfScout }: { f: Finding; onRound: 
         )}
       </div>
     </div>
+  )
+}
+
+/** The rate game by game, newest first: each game's rounds with the habit over its rounds behind the rate. */
+export function PerGameRow({ games }: { games: PerGame[] }) {
+  return (
+    <ul className="per-game" aria-label="Rounds with this setup in each game, newest first">
+      {games.map((g) => {
+        const who = `${g.date ?? 'undated'}${g.opponent ? ` vs ${g.opponent}` : ''}: ${g.k} of ${g.n} rounds`
+        return <li key={g.game_id} className={g.k === 0 ? 'none' : undefined} title={who} aria-label={who}>{g.k}/{g.n}</li>
+      })}
+    </ul>
   )
 }
 

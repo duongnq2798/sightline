@@ -129,6 +129,25 @@ def _games(r: dict) -> str:
     return f" across {g} game" + ("" if g == 1 else "s")
 
 
+def _games_of(r: dict, whose: str) -> str:
+    """" across 3 of those 4 games": the games behind k out of the games behind n (``whose``: "those" / "their")."""
+    gk, gn = r.get("games_k"), r.get("games_n")
+    if gk is None or gn is None:
+        return _games(r)
+    if gk == gn:
+        return " in 1 game" if gn == 1 else (f" across both of {whose} games" if gn == 2 else f" across all {gn} of {whose} games")
+    return f" across {gk} of {whose} {gn} games"
+
+
+def agent_presence(agent: str, agent_games: int | None, games_total: int) -> str:
+    """How often the team fielded the agent in this map's games: the setup rate counts only those games."""
+    if agent_games is None or not games_total:
+        return ""
+    if agent_games == games_total:
+        return f" {agent} was in all {games_total} of their games here."
+    return f" {agent} was in {agent_games} of their {games_total} games here."
+
+
 def too_few_games(r: dict) -> bool:
     """Seen in fewer than ``stats.MIN_GAMES`` distinct games: shown in the views, never ranked as a finding."""
     return r.get("games_k") is not None and r["games_k"] < stats.MIN_GAMES
@@ -195,14 +214,17 @@ def _setup_findings(team_id: str, map_name: str, classes: tuple[str, ...], since
             where_full = _where(s["near_site"], s["site_distance_cm"], s.get("place_detail") or s.get("place"))
             time = _clock(s["timing"]["median"])
             denom = f"{SIDE_LABEL[side]} rounds on {agent}" if s["rate_agent"] else f"{SIDE_LABEL[side]} rounds"
+            gm = _games_of(r, "those" if s["rate_agent"] else "their")
             if s["class"] == "thrown":
-                stmt = (f"{who} ({agent}) throws {s['ability_name']} from the same spot {where_full} in {r['k']}/{r['n']} {denom}{_games(r)} "
+                stmt = (f"{who} ({agent}) throws {s['ability_name']} from the same spot {where_full} in {r['k']}/{r['n']} {denom}{gm} "
                         f"({_pct(r['p'])}), {time}, with near-identical aim.")
             elif s["class"] == "placeable":
-                stmt = f"{who} ({agent}) places {s['ability_name']} {where_full} in {r['k']}/{r['n']} {denom}{_games(r)} ({_pct(r['p'])}), usually set {time}."
+                stmt = f"{who} ({agent}) places {s['ability_name']} {where_full} in {r['k']}/{r['n']} {denom}{gm} ({_pct(r['p'])}), usually set {time}."
             else:
-                stmt = (f"{who} ({agent}) uses {s['ability_name']} from the same spot {where_full} in {r['k']}/{r['n']} {denom}{_games(r)} "
+                stmt = (f"{who} ({agent}) uses {s['ability_name']} from the same spot {where_full} in {r['k']}/{r['n']} {denom}{gm} "
                         f"({_pct(r['p'])}), {time}, with near-identical aim.")
+            if s["rate_agent"]:
+                stmt += agent_presence(agent, r.get("games_n"), s.get("games_total") or 0)
             lift = s.get("lift")
             base = s.get("baseline")
             if base and base["n"] >= 20:
@@ -237,6 +259,7 @@ def _setup_findings(team_id: str, map_name: str, classes: tuple[str, ...], since
                 "self_scout_note": (self_scout_opening(s["ability_name"], where, r, lift, base)
                                     + self_scout_alternative(map_name, side, team_id, s)) if self_scout else None,
                 "rate": r, "rate_label": f"{denom} with this setup", "games": _games_field(r), "baseline": base, "lift": lift, "score": score,
+                "per_game": s.get("per_game", []),
                 "layer": {"type": "setup", "setup": {k: s[k] for k in ("id", "x", "y", "radius", "aim", "ability", "ability_name", "class", "points", "side", "position_is_device")}},
                 "evidence": s["evidence"], "evidence_total": s.get("evidence_total", len(s["evidence"])),
                 "player": who, "agent": s["agent"],

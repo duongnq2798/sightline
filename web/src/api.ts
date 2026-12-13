@@ -129,7 +129,11 @@ export interface Finding {
   /** Distinct games behind the rate's k rounds and n rounds. */
   games?: { k: number; n: number } | null
   evidence: RoundRef[]; evidence_total: number; player: string | null; agent?: string | null
+  /** Setup findings: every game behind the rate's n, newest first, with that game's k and n. */
+  per_game?: PerGame[]
 }
+
+export interface PerGame { game_id: string; date: string | null; opponent: string | null; k: number; n: number }
 
 export interface RoundReplay {
   game: { game_id: string; map: string; date: string; event: string; team1_name: string; team2_name: string }

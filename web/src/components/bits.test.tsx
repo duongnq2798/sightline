@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import type { Finding, Rate } from '../api'
 import { RateBar } from './bits'
-import { FindingCard } from './FindingViews'
+import { FindingCard, PerGameRow } from './FindingViews'
 
 const DASH = '–'
 const r: Rate = { k: 14, n: 16, p: 14 / 16, lo: 0.64, hi: 0.97, confidence: 'high' }
@@ -67,5 +67,27 @@ describe('FindingCard', () => {
     const html = renderToStaticMarkup(<FindingCard f={f} active={false} pinned={false} onSelect={() => {}} onPin={() => {}} />)
     expect(textOf(html, 'sub')).toBe(`14/16 defense Operator rounds further forward than the league median · 95% CI 64%${DASH}97%`)
     expect(html).toContain(`aria-label="Their Operator plays further forward 88%, 14/16 defense Operator rounds further forward than the league median, 95% interval 64%${DASH}97%"`)
+  })
+})
+
+describe('PerGameRow (issue 36)', () => {
+  const games = [
+    { game_id: 'g4', date: '2025-08-29', opponent: 'Team D', k: 10, n: 11 },
+    { game_id: 'g3', date: '2025-08-15', opponent: 'Team C', k: 11, n: 12 },
+    { game_id: 'g2', date: '2025-08-02', opponent: null, k: 9, n: 13 },
+    { game_id: 'g1', date: null, opponent: 'Team A', k: 0, n: 5 },
+  ]
+
+  it("prints each game's fraction in the order given (newest first)", () => {
+    const html = renderToStaticMarkup(<PerGameRow games={games} />)
+    const cells = [...html.matchAll(/<li[^>]*>(.*?)<\/li>/g)].map((m) => m[1].replace(/<!-- -->/g, ''))
+    expect(cells).toEqual(['10/11', '11/12', '9/13', '0/5'])
+  })
+
+  it('names each game for screen readers and marks a game without the habit', () => {
+    const html = renderToStaticMarkup(<PerGameRow games={games} />)
+    expect(html).toContain('aria-label="2025-08-29 vs Team D: 10 of 11 rounds"')
+    expect(html).toContain('aria-label="2025-08-02: 9 of 13 rounds"')
+    expect(html).toContain('class="none" title="undated vs Team A: 0 of 5 rounds"')
   })
 })

@@ -233,6 +233,12 @@ def detect_setups(scope: Scope, classes: tuple[str, ...] = cat.DEVICE_CLASSES, m
                 wo_k = sum(1 for k in wo if side_rounds[k]["won"])
                 site_id, site_d = maps.nearest_site(scope.map, cx, cy)
                 games_with = {k[0] for k in rkeys}
+                # The rate's rounds game by game (newest first): every game behind its n, with that game's k and n,
+                # so a reader can see whether the habit is every round of some games or some rounds of every game.
+                per_game_n, per_game_k = Counter(k[0] for k in pool), Counter(k[0] for k in rkeys & pool)
+                per_game = [{"game_id": g, "date": sd.game_by_id[g].get("date"), "opponent": sd.game_by_id[g].get("opponent"),
+                             "k": per_game_k.get(g, 0), "n": per_game_n[g]}
+                            for g in sorted(per_game_n, key=lambda g: sd.game_by_id[g]["started_at"] or "", reverse=True)]
                 setup = {
                     "id": f"{side[:3]}-{ability}-{int(cx)}-{int(cy)}",
                     "ability": ability,
@@ -248,6 +254,7 @@ def detect_setups(scope: Scope, classes: tuple[str, ...] = cat.DEVICE_CLASSES, m
                     "rate_agent": stats.with_games(stats.rate(len(rkeys & pool), len(pool)).as_dict(), rkeys & pool, pool) if pool else None,
                     "games_with": len(games_with),
                     "games_total": len({k[0] for k in side_rounds}),
+                    "per_game": per_game,
                     "timing": {
                         "median": ts[len(ts) // 2] if ts else None,
                         "p25": ts[len(ts) // 4] if ts else None,

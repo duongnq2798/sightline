@@ -95,7 +95,7 @@ def test_setup_finding_from_the_store_is_worded_with_counts_and_league(synth_sto
     fs = findings._setup_findings("T1", MAP, cat.DEVICE_CLASSES, None, False)
     (f,) = fs
     assert "p1 name (Testagent) places Test Placed" in f["statement"]
-    assert "in 7/10 defense rounds on Testagent across 2 games (70%)" in f["statement"]
+    assert "in 7/10 defense rounds on Testagent across both of those games (70%)" in f["statement"]
     assert f["games"] == {"k": 2, "n": 2}
     assert f["context"] == "Team-specific: other teams do this in only 7% of comparable rounds (2/30)."
     assert f["evidence_total"] == 7
@@ -317,3 +317,34 @@ def test_a_map_standard_habit_is_not_called_a_tell(monkeypatch):
 def test_a_distinctive_or_unbaselined_habit_is_still_a_tell(monkeypatch, lift, bk, bn):
     (f,) = _setup_finding(monkeypatch, _fake_setup(lift, bk, bn), self_scout=True)
     assert f["self_scout_note"].startswith("This is a tell: an opponent scouting you would see Test Placed")
+
+
+# --- issue 36: how often the agent is played, and the rate game by game ----------------------------------------
+
+def test_a_setup_states_its_agent_games_and_per_game_counts(synth_store, fake_ability):
+    s = synth_store
+    # T1 defends 4 rounds in each of 5 games; the agent is fielded in G1-G4 only. The setup: 3, 3, 2 and 0 rounds.
+    casts = {"G1": 3, "G2": 3, "G3": 2, "G4": 0, "G5": 0}
+    for i, g in enumerate(casts, 1):
+        s.game(g, MAP, "T1", "OPP", started_at=f"2025-01-0{i}T00:00:00Z")
+        for r in range(1, 5):
+            s.round(g, r, "OPP", "T1", "T1")
+            s.player(g, r, "p1", "T1", "defender", agent="testagent" if g != "G5" else "otheragent")
+            s.player(g, r, "o1", "OPP", "attacker", agent="otheragent")
+            if r <= casts[g]:
+                s.cast(g, r, "p1", "T1", "defender", ABILITY, -10.0, 1000.0 + 10 * r, 1000.0)
+    s.finish()
+    (f,) = findings._setup_findings("T1", MAP, cat.DEVICE_CLASSES, None, False)
+    assert (f["rate"]["k"], f["rate"]["n"], f["games"]) == (8, 16, {"k": 3, "n": 4})  # unchanged rate
+    assert "in 8/16 defense rounds on Testagent across 3 of those 4 games (50%)" in f["statement"]
+    assert f["statement"].endswith(" Testagent was in 4 of their 5 games here.")
+    assert [(g["game_id"], g["k"], g["n"]) for g in f["per_game"]] == [("G4", 0, 4), ("G3", 2, 4), ("G2", 3, 4), ("G1", 3, 4)]
+    assert f["per_game"][0]["date"] == "2025-01-04" and f["per_game"][0]["opponent"] == "OPP name"
+
+
+def test_games_of_wording_at_the_edges():
+    assert findings._games_of({"games_k": 3, "games_n": 4}, "those") == " across 3 of those 4 games"
+    assert findings._games_of({"games_k": 2, "games_n": 2}, "those") == " across both of those games"
+    assert findings._games_of({"games_k": 5, "games_n": 5}, "their") == " across all 5 of their games"
+    assert findings._games_of({"games_k": 1, "games_n": 1}, "those") == " in 1 game"
+    assert findings.agent_presence("Viper", 7, 7) == " Viper was in all 7 of their games here."
