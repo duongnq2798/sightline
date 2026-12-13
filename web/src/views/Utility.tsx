@@ -86,8 +86,8 @@ function SetupRow({ s, active, onClick }: { s: Setup; active: boolean; onClick: 
     <button className="finding" aria-current={active} onClick={onClick}>
       <span className="kicker"><SideTag side={s.side} /> {title(s.agent)} · {s.players[0]?.name}</span>
       <h3>{s.ability_name} · {s.place}</h3>
-      <span className="meta-row"><RateBar r={r} baseline={s.baseline} label={s.ability_name} /></span>
-      <span className="meta-row"><ConfGlyph c={r.confidence} /><Lift lift={s.lift} baseline={s.baseline} area={s.area_baseline} areaLift={s.area_lift} /><span className="ledger muted" style={{ fontSize: 11 }}>{clock(s.timing.median)}</span></span>
+      <span className="meta-row"><RateBar r={r} baseline={s.baseline} label={s.ability_name} circles={{ radius: s.radius, area: s.area_baseline }} /></span>
+      <span className="meta-row"><ConfGlyph c={r.confidence} /><Lift lift={s.lift} baseline={s.baseline} area={s.area_baseline} areaLift={s.area_lift} radius={s.radius} /><span className="ledger muted" style={{ fontSize: 11 }}>{clock(s.timing.median)}</span></span>
     </button>
   )
 }

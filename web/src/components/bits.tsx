@@ -25,19 +25,49 @@ export function ConfGlyph({ c, withLabel = true }: { c: Confidence; withLabel?: 
   )
 }
 
-/** A rate with its Wilson 95% interval and, optionally, the league baseline as a grey tick. */
+/** A setup's league circles: its own radius (cm) and the area baseline. Two circles only when the area circle is
+ *  wider than the setup's own (SELF_REVIEW issue 43); otherwise the card reads as one circle, without radii. */
+export interface Circles { radius: number; area?: AreaRate | null }
+
+export function twoCircles(c?: Circles | null): c is Circles & { area: AreaRate } {
+  return !!c && !!c.area && c.area.radius > c.radius
+}
+
+/** The own circle's radius as printed beside the area's: one decimal, rounded down when rounding would print the
+ *  area's radius (a 7.99 m circle reads "7.9 m", not "8 m" twice). */
+export function ownRadius(c: Circles & { area: AreaRate }): string {
+  const t = metres1(c.radius)
+  return t === metres1(c.area.radius) ? `${Math.floor(c.radius / 10) / 10} m` : t
+}
+
+/** The league text for a rate bar (SELF_REVIEW issue 44). With two circles it prints both league rates, each with its
+ *  radius, so whichever circle the lift chip names, the card prints that circle's league rate and the two divide. */
+export function leagueText(baseline?: Rate | null, circles?: Circles | null): string {
+  if (!baseline || baseline.n === 0) return ''
+  if (!twoCircles(circles)) return `league ${pct(baseline.p)}`
+  return `league ${pct(baseline.p)} within ${ownRadius(circles)}, ${pct(circles.area.p)} within ${metres1(circles.area.radius)}`
+}
+
+/** A rate with its Wilson 95% interval and, optionally, the league baseline as a grey tick (one per circle). */
 /** counts: what k and n count (default "rounds"), printed after the fraction. */
-export function RateBar({ r, baseline, label, counts = 'rounds' }: { r: Rate; baseline?: Rate | null; label?: string; counts?: string }) {
+export function RateBar({ r, baseline, label, counts = 'rounds', circles }: {
+  r: Rate; baseline?: Rate | null; label?: string; counts?: string; circles?: Circles | null
+}) {
+  const league = leagueText(baseline, circles)
+  const two = twoCircles(circles)
   return (
-    <div className="rate" aria-label={`${label ?? 'Rate'} ${pct(r.p)}, ${frac(r)} ${counts}, 95% interval ${ci(r)}`}>
+    <div className="rate" aria-label={`${label ?? 'Rate'} ${pct(r.p)}, ${frac(r)} ${counts}, 95% interval ${ci(r)}${league ? `, ${league}` : ''}`}>
       <span className="big ledger">{pct(r.p)}</span>
       <div className="bar" aria-hidden="true">
         <div className="ci" style={{ left: `${r.lo * 100}%`, width: `${(r.hi - r.lo) * 100}%` }} />
-        {baseline && baseline.n > 0 && <div className="base" style={{ left: `${baseline.p * 100}%` }} title={`League ${pct(baseline.p)}`} />}
+        {baseline && baseline.n > 0 && <div className="base" style={{ left: `${baseline.p * 100}%` }}
+          title={two ? `League ${pct(baseline.p)} within ${ownRadius(circles)}` : `League ${pct(baseline.p)}`} />}
+        {two && baseline && baseline.n > 0 && <div className="base area" style={{ left: `${circles.area.p * 100}%` }}
+          title={`League ${pct(circles.area.p)} within ${metres1(circles.area.radius)}`} />}
         <div className="pt" style={{ left: `${r.p * 100}%` }} />
       </div>
       <span className="sub">
-        {frac(r)} {counts} · 95% CI {ci(r)}{baseline && baseline.n > 0 ? ` · league ${pct(baseline.p)}` : ''}
+        {frac(r)} {counts} · 95% CI {ci(r)}{league ? ` · ${league}` : ''}
       </span>
     </div>
   )
@@ -51,29 +81,37 @@ export function smallerLift(lift: number | null | undefined, areaLift: number | 
 }
 
 /** The league label, decided as findings.setup_label: team-specific only when the lift is 2 or more in both the
- *  team's circle and the area circle (SELF_REVIEW issue 43); map-standard by the team's circle, as before. */
-export function Lift({ lift, baseline, area, areaLift }: {
-  lift?: number | null; baseline?: Rate | null; area?: AreaRate | null; areaLift?: number | null
+ *  team's circle and the area circle (SELF_REVIEW issue 43); map-standard by the team's circle, as before.
+ *  With two circles every multiple names the circle it comes from (issue 44), and the rate bar prints that circle's
+ *  league rate, so the chip's multiple is the card's rate over a league rate the card prints. */
+export function Lift({ lift, baseline, area, areaLift, radius }: {
+  lift?: number | null; baseline?: Rate | null; area?: AreaRate | null; areaLift?: number | null; radius?: number
 }) {
   if (!baseline || baseline.n < 20) return null
   const eff = area ? smallerLift(lift, areaLift) : (lift ?? null)
-  if (eff !== null && eff >= 2) return <span className="lift specific" title="Much more often than other teams in comparable rounds, at this spot and in the area around it">Team-specific · {eff.toFixed(1)}× league</span>
+  const c = { radius: radius ?? 0, area }
+  const two = radius !== undefined && twoCircles(c)
+  // The circle the smaller lift comes from: the area's when its lift is the smaller (or the own circle's is null).
+  const fromArea = area && areaLift != null && eff === areaLift
+  const within = two ? ` within ${fromArea ? metres1(area!.radius) : ownRadius(c as Circles & { area: AreaRate })}` : ''
+  if (eff !== null && eff >= 2) return <span className="lift specific" title="Much more often than other teams in comparable rounds, at this spot and in the area around it">Team-specific · {eff.toFixed(1)}× league{within}</span>
   if (lift != null && lift >= 2 && area && areaLift != null) {
     return <span className="lift" title={`Other teams rarely use this exact spot, but within ${metres1(area.radius)} they do this ${pct(area.p)} of the time`}>Rare spot · {areaLift.toFixed(1)}× league within {metres1(area.radius)}</span>
   }
   if (lift != null && lift < 1.25) return <span className="lift" title="Other teams do this about as often">Map-standard</span>
   if (eff === null) return null
-  return <span className="lift">{eff.toFixed(1)}× league</span>
+  return <span className="lift">{eff.toFixed(1)}× league{within}</span>
 }
 
 /** League rows for a setup: its own circle, and the area circle when that is wider. */
 export function LeagueRows({ baseline, radius, area }: { baseline?: Rate | null; radius: number; area?: AreaRate | null }) {
   if (!baseline || baseline.n === 0) return null
-  const two = area && area.radius !== radius
+  const c = { radius, area }
+  const two = twoCircles(c)
   return (
     <>
-      <dt>League</dt><dd>{pct(baseline.p)} ({baseline.k}/{baseline.n}){two ? ` within ${metres1(radius)} of this spot` : ''}</dd>
-      {two && <><dt>League, area</dt><dd>{pct(area.p)} ({area.k}/{area.n}) within {metres1(area.radius)}</dd></>}
+      <dt>League</dt><dd>{pct(baseline.p)} ({baseline.k}/{baseline.n}){two ? ` within ${ownRadius(c as Circles & { area: AreaRate })} of this spot` : ''}</dd>
+      {two && <><dt>League, area</dt><dd>{pct(area!.p)} ({area!.k}/{area!.n}) within {metres1(area!.radius)}</dd></>}
     </>
   )
 }

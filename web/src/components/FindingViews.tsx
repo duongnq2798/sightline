@@ -11,6 +11,8 @@ const KIND_LABEL: Record<Finding['kind'], string> = {
 export function FindingCard({ f, active, pinned, onSelect, onPin }: {
   f: Finding; active: boolean; pinned: boolean; onSelect: () => void; onPin: () => void
 }) {
+  // A setup card's two league circles (issue 44); other findings have one league and read as before.
+  const circles = f.layer.type === 'setup' ? { radius: f.layer.setup.radius, area: f.area_baseline } : null
   return (
     <div style={{ position: 'relative' }}>
       <button className="finding" aria-current={active} onClick={onSelect}>
@@ -21,11 +23,11 @@ export function FindingCard({ f, active, pinned, onSelect, onPin }: {
         <h3>{f.title}</h3>
         <p>{f.statement}</p>
         <span className="meta-row">
-          <RateBar r={f.rate} baseline={f.baseline} label={f.title} counts={f.rate_label} />
+          <RateBar r={f.rate} baseline={f.baseline} label={f.title} counts={f.rate_label} circles={circles} />
         </span>
         <span className="meta-row">
           <ConfGlyph c={f.rate.confidence} />
-          <Lift lift={f.lift} baseline={f.baseline} area={f.area_baseline} areaLift={f.area_lift} />
+          <Lift lift={f.lift} baseline={f.baseline} area={f.area_baseline} areaLift={f.area_lift} radius={circles?.radius} />
         </span>
       </button>
       <button className="pin" aria-pressed={pinned} onClick={onPin} aria-label={pinned ? `Remove “${f.title}” from the match sheet` : `Pin “${f.title}” to the match sheet`} title={pinned ? 'Pinned to the match sheet' : 'Pin to the match sheet'}>
