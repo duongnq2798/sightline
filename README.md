@@ -12,7 +12,7 @@ Built for the Cloud9 × JetBrains *Sky's The Limit* Hackathon 2026, Category 1 (
 
 | View | Question it answers | How it's computed |
 |---|---|---|
-| **Tendencies** | "What does this team do every time, and how do we punish it?" | Ranked findings. Each one is a templated sentence filled with counted rounds, a Wilson 95% interval, the league rate in comparable rounds, and a suggested counter. |
+| **Tendencies** | "What does this team do every time, and how do we punish it?" | Ranked findings. Each one is a templated sentence filled with counted rounds, a Wilson 95% interval, the league rate in comparable rounds, and a suggested counter. Beside the board, up to three lines name what most clearly differs from the league on this map, with counts. |
 | **Utility** | "Where does their Viper wall from, and does it matter?" | DBSCAN on every cast position for an ability (per team, map, side), with timing, aim consistency (mean resultant length), and round-win difference with and without the setup. |
 | **Operator** | "Who holds the OP, on which buys, how far forward, and when do they fight?" | Operator rounds by economy, holders, positions clustered per time window, forwardness percentile against every other team on the same map and side. |
 | **Attack** | "Which site do they hit on pistol, eco, full buy?" | Plant sites from clusters of every spike plant on the map, site share by economy, entropy-based predictability, plant timing. |

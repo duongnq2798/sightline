@@ -678,6 +678,57 @@ def duel_findings(team_id: str, map_name: str, since: str | None, self_scout: bo
     return out
 
 
+SUMMARY_MAX = 3
+SUMMARY_RULE = ("A setup at twice the league or more in both its circles (team-specific); an opening-duel spot or a site "
+                "lean, each of which passed its corrected test against the league; Operator usage whose 95% interval of "
+                "the difference from other teams excludes zero. Ranked by the board's score.")
+SUMMARY_EMPTY = ("Nothing on this map clears its league test: no setup at twice the league in both circles, no opening-duel "
+                 "spot or site lean above the league after correction, and no Operator rate clearly above or below other teams'.")
+
+
+def _summary_base(f: dict) -> tuple[dict | None, str]:
+    """The league share a summary line compares with, and its radius words: for a setup, the circle its smaller lift
+    comes from (the one its label rests on)."""
+    if f["kind"] != "utility_setup":
+        return f.get("baseline"), ""
+    radius = f["layer"]["setup"]["radius"]
+    _, base, by_area = smaller_lift({**f, "radius": radius})
+    if base is None:
+        return None, ""
+    two = f.get("area_baseline") is not None and f["area_baseline"].get("radius") != radius
+    return base, (f" within {_metres(base['radius'] if by_area else radius)}" if two else "")
+
+
+def summary_qualifies(f: dict) -> bool:
+    """The per-kind rule of the league summary (issue 50): the findings that most clearly differ from the league,
+    each by a test the board already ran. Operator position and forwardness compare positions, not a league share
+    with a count, so they are not listed."""
+    kind = f.get("kind")
+    if kind == "utility_setup":
+        return f.get("label") == "team_specific"
+    if kind in ("opening_duel", "attack_site"):
+        return bool(f.get("baseline")) and f["baseline"]["n"] > 0  # emitted only when the corrected test passed
+    if kind == "operator_usage":
+        return (f.get("league_difference") or {}).get("direction") in ("more", "less")
+    return False
+
+
+def league_summary(fs: list[dict]) -> dict:
+    """Up to three lines naming the findings on the board that most clearly differ from the league, ranked by the
+    board's score, each with its rate and the league share and their counts; or one line saying none does. No new
+    statistic: every number is already on a card."""
+    lines = []
+    for f in sorted((f for f in fs if summary_qualifies(f)), key=lambda f: f["score"], reverse=True)[:SUMMARY_MAX]:
+        base, within = _summary_base(f)
+        if base is None:
+            continue
+        r = f["rate"]
+        lines.append({"id": f["id"], "title": f["title"],
+                      "text": f"{_pct(r['p'])} ({r['k']}/{r['n']}) against other teams' {_pct(base['p'])} "
+                              f"({base['k']}/{base['n']}){within}"})
+    return {"lines": lines, "empty": None if lines else SUMMARY_EMPTY, "rule": SUMMARY_RULE}
+
+
 def findings(team_id: str, map_name: str, since: str | None = None, self_scout: bool = False,
              last_n: int | None = None) -> list[dict]:
     """All findings for one team and map. ``last_n`` limits the team's games to its most recent N on this map;

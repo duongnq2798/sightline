@@ -170,6 +170,11 @@ export interface Finding {
   difference?: { diff: number; lo: number; hi: number; tests: number }
 }
 
+/** The board's short per-map summary (issue 50): up to three findings that most clearly differ from the league, each
+ *  with its rate and the league share and counts (text built in the analysis), or one line saying none does. */
+export interface LeagueSummary { lines: { id: string; title: string; text: string }[]; empty: string | null; rule: string }
+export type FindingsResult = { findings: Finding[]; summary?: LeagueSummary }
+
 export interface PerGame { game_id: string; date: string | null; opponent: string | null; k: number; n: number }
 
 export interface RoundReplay {
@@ -207,7 +212,7 @@ export const api = {
   meta: () => get<Meta>('/api/meta'),
   team: (id: string) => get<TeamOverview>(`/api/teams/${id}`),
   map: (m: string) => get<MapGeom>(`/api/map/${encodeURIComponent(m)}`),
-  findings: (team: string, map: string, selfScout: boolean, lastN: LastN) => get<{ findings: Finding[] }>(`/api/findings?${q({ team, map, self_scout: selfScout, last_n: lastN })}`),
+  findings: (team: string, map: string, selfScout: boolean, lastN: LastN) => get<FindingsResult>(`/api/findings?${q({ team, map, self_scout: selfScout, last_n: lastN })}`),
   setups: (team: string, map: string, classes: string[], side: Side | undefined, lastN: LastN) => get<SetupsResult>(`/api/setups?${q({ team, map, classes: classes.join(','), side, last_n: lastN })}`),
   operator: (team: string, map: string, lastN: LastN) => get<OperatorResult>(`/api/operator?${q({ team, map, last_n: lastN })}`),
   attack: (team: string, map: string, lastN: LastN) => get<AttackResult>(`/api/attack?${q({ team, map, last_n: lastN })}`),

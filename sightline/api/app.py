@@ -178,7 +178,13 @@ def get_findings(team: str, map: str, since: Since = None, self_scout: bool = Fa
     _need_store()
     _need_team_map(team, map)
     return cached("findings", {"t": team, "m": map, "s": since, "self": self_scout, "n": last_n},
-                  lambda: {"findings": findings.findings(team, map, since=since, self_scout=self_scout, last_n=last_n)})
+                  lambda: _findings_payload(team, map, since, self_scout, last_n))
+
+
+def _findings_payload(team: str, map_name: str, since: str | None, self_scout: bool, last_n: int | None) -> dict:
+    fs = findings.findings(team, map_name, since=since, self_scout=self_scout, last_n=last_n)
+    # The board's short per-map summary of what differs from the league (issue 50), from these findings only.
+    return {"findings": fs, "summary": findings.league_summary(fs)}
 
 
 @app.get("/api/scope")

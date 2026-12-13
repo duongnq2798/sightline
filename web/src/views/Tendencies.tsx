@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
-import type { Finding, MapGeom, RoundRef, Side } from '../api'
+import type { Finding, FindingsResult, LeagueSummary, MapGeom, RoundRef, Side } from '../api'
 import { Empty, ErrorBox, Skeleton } from '../components/bits'
 import { EvidencePanel, FindingCard, FindingLayer, MapLegend } from '../components/FindingViews'
 import { MapView } from '../components/MapView'
 import type { Async } from '../hooks'
 
 export function Tendencies({ findings, geom, isPinned, togglePin, onRound, selfScout, teamName, mapName }: {
-  findings: Async<{ findings: Finding[] }>; geom: Async<MapGeom>
+  findings: Async<FindingsResult>; geom: Async<MapGeom>
   isPinned: (f: Finding) => boolean; togglePin: (f: Finding) => void; onRound: (r: RoundRef, player?: string | null) => void
   selfScout: boolean; teamName: string; mapName: string
 }) {
@@ -83,11 +83,31 @@ export function Tendencies({ findings, geom, isPinned, togglePin, onRound, selfS
 
       <aside className="col" aria-label="Evidence">
         <div className="col-scroll">
+          {/* In the evidence column, not above the board: the board must keep four cards in view at 1440x900 (issue 45),
+              and this column scrolls on its own (issue 50). */}
+          {findings.data?.summary && <LeagueSummaryPanel s={findings.data.summary} onPick={(id) => { setSide('all'); setKind('all'); setSelId(id) }} />}
           {sel ? <EvidencePanel f={sel} selfScout={selfScout} onRound={(r) => onRound(r, sel.player)} /> : !findings.loading && (
             <Empty title="Pick a finding">Its evidence (counts, interval, league baseline and the exact rounds) appears here.</Empty>
           )}
         </div>
       </aside>
+    </div>
+  )
+}
+
+/** What differs from the league on this map (issue 50): lines chosen and worded in the analysis; a line selects its
+ *  finding on the board. */
+export function LeagueSummaryPanel({ s, onPick }: { s: LeagueSummary; onPick: (id: string) => void }) {
+  return (
+    <div className="panel league-summary">
+      <h4 title={s.rule}>Differs from the league here</h4>
+      {s.lines.length === 0 ? <p className="muted" style={{ margin: 0, fontSize: 13 }}>{s.empty}</p> : (
+        <ul>
+          {s.lines.map((l) => (
+            <li key={l.id}><button className="linklike" onClick={() => onPick(l.id)}><b>{l.title}</b> <span className="ledger">{l.text}</span></button></li>
+          ))}
+        </ul>
+      )}
     </div>
   )
 }
