@@ -314,8 +314,15 @@ def test_a_caster_position_smoke_counter_never_claims_vision_is_denied_at_the_sp
 
 
 def test_placeable_counter_is_unchanged(monkeypatch):
+    """For a placeable whose description says it detects enemies (issue 53); any other gets the neutral counter."""
+    monkeypatch.setattr(cat, "DETECTS_ENEMIES", {**cat.DETECTS_ENEMIES, ABILITY: "made up: reveals enemies"})
     (f,) = _setup_finding(monkeypatch, _fake_setup(8.0, 3, 30))
     assert f["counter"].startswith("Expect Test Placed ") and "Clear it with recon, a utility trade or a planned break" in f["counter"]
+
+
+def test_a_placeable_with_no_confirmed_detection_gets_the_neutral_counter(monkeypatch):
+    (f,) = _setup_finding(monkeypatch, _fake_setup(8.0, 3, 30))
+    assert f["counter"].startswith("Expect Test Placed ") and "information" not in f["counter"]
 
 
 def test_a_map_standard_habit_is_not_called_a_tell(monkeypatch):

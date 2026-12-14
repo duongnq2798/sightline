@@ -102,6 +102,17 @@ _A = {
                "refract": ("Refract", "mobility"), "convergent-paths": ("Convergent Paths", "ultimate")},
 }
 
+# Placeables whose official description (the agent pages on playvalorant.com, read 2026-12-14) says they reveal,
+# scan for or detect enemies. Only these get the flank-watch wording and the "will be detected" counter (issue 53).
+# Shear (a wall trap), Arc Rose (a flash: "REUSE to blind all players looking at it") and Alarmbot ("hunts down
+# enemies that get in range", no reveal or alert) do not say so; Spycam's and Turret's descriptions were not on the
+# pages, so they are not confirmed and get the neutral wording too.
+DETECTS_ENEMIES: dict[str, str] = {
+    "trapwire": "Enemy players who cross a tripwire will be tethered, revealed, and dazed",
+    "trademark": "EQUIP a trap that scans for enemies.",
+    "sonic-sensor": "The sensor monitors an area for enemies making sound.",
+}
+
 ABILITIES: dict[str, tuple[str, str, str]] = {}
 for _agent, _abs in _A.items():
     for _aid, (_name, _cls) in _abs.items():
@@ -120,6 +131,11 @@ def display_name(ability_id: str | None) -> str:
     if ability_id in ABILITIES:
         return ABILITIES[ability_id][1]
     return (ability_id or "unknown").replace("-", " ").title()
+
+
+def detects_enemies(ability_id: str | None) -> bool:
+    """Whether the ability's official description says it reveals, scans for or detects enemies."""
+    return ability_id in DETECTS_ENEMIES
 
 
 def is_local_placement(ability_id: str | None) -> bool:

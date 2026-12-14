@@ -92,6 +92,8 @@ def _where(site: str | None, dist: float | None, place: str | None = None) -> st
 
 
 COUNTERS = {
+    # A placeable whose description says it detects enemies (catalog DETECTS_ENEMIES); any other placeable gets
+    # COUNTER_PLACED, which says only where and when it is set (issue 53).
     "placeable": "Expect {ability} {where}, set {time}. Clear it with recon, a utility trade or a planned break before committing; "
                  "walking through it hands them information or a free pick.",
     "thrown": "Their {ability} is thrown from the same spot {where} {time}, aimed the same way (aim consistency {r}). "
@@ -120,8 +122,9 @@ COUNTERS_CAST = {
 }
 
 
-COUNTERS_FLANK = ("Their attack flank is watched by {ability} {where}. A retake or lurk through that path will be spotted: "
+COUNTERS_FLANK = ("Their attack flank is watched by {ability} {where}. A retake or lurk through that path will be detected: "
                   "break it first or rotate through another route.")
+COUNTER_PLACED = "Expect {ability} {where}, set {time}. Clear it or plan your route around it before committing."
 
 
 def _distinctiveness(lift: float | None, base: dict | None) -> float:
@@ -348,12 +351,19 @@ def _setup_findings(team_id: str, map_name: str, classes: tuple[str, ...], since
             assoc = outcome_sentence(s.get("outcome"))
             if assoc:
                 context += " " + assoc
-            flank = s["class"] == "placeable" and is_flank_watch(map_name, side, s["x"], s["y"])
+            near_spawn = s["class"] == "placeable" and is_flank_watch(map_name, side, s["x"], s["y"])
+            detects = cat.detects_enemies(s.get("ability"))
+            flank = near_spawn and detects  # a flank watch only if the device detects enemies (issue 53)
             if flank:
                 stmt = stmt.replace(f"places {s['ability_name']} {where_full}",
                                     f"covers the flank with {s['ability_name']} {where_full}, nearer their spawn than any site,")
+            elif near_spawn:
+                stmt = stmt.replace(f"places {s['ability_name']} {where_full}",
+                                    f"places {s['ability_name']} {where_full}, nearer their spawn than any site,")
             if flank:
                 tpl = COUNTERS_FLANK
+            elif s["class"] == "placeable" and not detects:
+                tpl = COUNTER_PLACED
             elif s["class"] in COUNTERS:
                 tpl = COUNTERS[s["class"]]
             else:  # smoke, stall, damage and anything unclassified: located at the caster

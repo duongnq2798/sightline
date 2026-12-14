@@ -40,7 +40,7 @@ Pick a team and a map. Sightline ranks what that team repeats, and draws each ha
    - Other teams' Vipers do that in **66 of 1,458** comparable rounds (4.5%).
    - Counter: the data shows where the screen is cast from, when and with what aim, not where it lands. So expect the sightline along that aim line to be cut during the buy phase, and time the push around it or contest the caster at A Sewer.
 2. **Self-scout, Cloud9 on Lotus attack.**
-   - Xeppaa sets Shear on Vyse by the attacker spawn, watching the flank, in **50 of 79 rounds** on Vyse across all 7 of those games (63%); Vyse was in 7 of Cloud9's 13 Lotus games.
+   - Xeppaa sets Shear on Vyse by the attacker spawn in **50 of 79 rounds** on Vyse across all 7 of those games (63%); Vyse was in 7 of Cloud9's 13 Lotus games.
    - Other teams' Vyses set it within the same 3.2 m in **148 of 3,601** comparable rounds (4.1%), and anywhere within 8 m in **673 of 3,601** (18.7%). So the area is used by other teams too; Cloud9's exact, repeated spot is what stands out, at 3.4 times the league's area rate.
    - An opponent scouting Cloud9 would see it. NRG sets Shear around the same spawn too (47 of 117 rounds), but its casts spread over 13.5 m, where the league does the same in 45% of rounds, so NRG's card reads map-standard.
 

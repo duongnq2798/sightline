@@ -110,3 +110,14 @@ def test_findings_include_thrown_devices(fake_catalog, monkeypatch):
     monkeypatch.setattr(findings, "_setup_findings", lambda t, m, classes, *a: seen.append(tuple(classes)) or [])
     findings.findings("T1", "testmap")
     assert any("thrown" in c for c in seen)
+
+
+def test_only_placeables_whose_official_text_says_they_detect_enemies_are_marked():
+    """Issue 53: checked against the official agent pages on playvalorant.com (2026-12-14). Trapwire ("revealed"),
+    Trademark ("scans for enemies") and Sonic Sensor ("monitors an area for enemies") say so; Shear, Arc Rose and
+    Alarmbot do not; Spycam's and Turret's texts were not on the pages, so they are not marked."""
+    assert set(cat.DETECTS_ENEMIES) == {"trapwire", "trademark", "sonic-sensor"}
+    for aid in cat.DETECTS_ENEMIES:
+        assert cat.classify(aid) == "placeable"
+    for aid in ("arc-rose", "shear", "alarmbot", "spycam", "turret"):
+        assert cat.classify(aid) == "placeable" and not cat.detects_enemies(aid)

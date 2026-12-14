@@ -12,7 +12,16 @@ ABILITY = "test-placed"
 
 @pytest.fixture
 def placed(monkeypatch):
+    """A made-up placeable whose (made-up) description says it reveals enemies: flank wording applies (issue 53)."""
     monkeypatch.setattr(cat, "ABILITIES", {**cat.ABILITIES, ABILITY: ("testagent", "Test Placed", "placeable")})
+    monkeypatch.setattr(cat, "DETECTS_ENEMIES", {**cat.DETECTS_ENEMIES, ABILITY: "reveals enemies who cross it"})
+
+
+@pytest.fixture
+def placed_neutral(monkeypatch):
+    """A made-up placeable with no confirmed reveal or alarm: neutral wording only (issue 53)."""
+    monkeypatch.setattr(cat, "ABILITIES", {**cat.ABILITIES, ABILITY: ("testagent", "Test Placed", "placeable")})
+    monkeypatch.setattr(cat, "DETECTS_ENEMIES", {k: v for k, v in cat.DETECTS_ENEMIES.items() if k != ABILITY})
 
 
 def _geometry(s):
@@ -57,11 +66,34 @@ def test_attack_placeable_wording_follows_the_rule(synth_store, monkeypatch, pla
     flank = _finding(monkeypatch, _setup(0.0, -6000.0))
     assert "covers the flank with Test Placed at Somewhere, nearer their spawn than any site, in 8/10" in flank["statement"]
     assert flank["counter"].startswith("Their attack flank is watched by Test Placed")
+    assert "will be detected" in flank["counter"] and "spotted" not in flank["counter"]
     assert flank["rate_label"] == "attack rounds on Testagent with this setup"
     assert flank["rate_label_short"] == "rounds on Testagent"
     at_site = _finding(monkeypatch, _setup(9000.0, 0.0))
     assert "places Test Placed at Somewhere in 8/10" in at_site["statement"] and "flank" not in at_site["statement"]
     assert "flank" not in at_site["counter"]
+
+
+def test_flank_wording_and_spotted_counter_only_for_an_ability_that_detects(synth_store, monkeypatch, placed_neutral):
+    """Arc Rose's case: set near the attackers' spawn, but its description claims no reveal, so no flank watch and no
+    "spotted"; the statement says only where and when it is set."""
+    _geometry(synth_store)
+    synth_store.finish()
+    f = _finding(monkeypatch, _setup(0.0, -6000.0))
+    assert "places Test Placed at Somewhere, nearer their spawn than any site, in 8/10" in f["statement"]
+    for text in (f["statement"], f["counter"]):
+        for word in ("flank", "spotted", "detect", "reveal", "information", "watch"):
+            assert word not in text.lower(), (word, text)
+    assert f["counter"].startswith("Expect Test Placed at Somewhere, set ")
+    at_site = _finding(monkeypatch, _setup(9000.0, 0.0))
+    assert "information" not in at_site["counter"] and "places Test Placed at Somewhere in 8/10" in at_site["statement"]
+
+
+def test_a_detecting_placeable_at_a_site_keeps_the_information_counter(synth_store, monkeypatch, placed):
+    _geometry(synth_store)
+    synth_store.finish()
+    f = _finding(monkeypatch, _setup(9000.0, 0.0))
+    assert "hands them information" in f["counter"]
 
 
 def test_no_flank_call_without_spawns_or_sites(synth_store, monkeypatch, placed):
