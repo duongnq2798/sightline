@@ -91,3 +91,12 @@ def test_profile_takes_one_value_per_round(synth_store):
     assert (a["rounds"], a["games"]) == (6, 3)
     assert a["round_median"] == pytest.approx(0.2)
     assert a["round_median_ci"] == [pytest.approx(0.2), pytest.approx(0.2)]
+
+
+def test_forwardness_carries_its_axis_layer_and_league_position():
+    """Issue 52: the map draws what the finding claims, from the finding's own numbers."""
+    f = findings.operator_forwardness_finding("defender", _side([0.35, 0.50]), self_scout=False)
+    assert f["layer"] == {"type": "operator_axis", "side": "defender", "median": 0.425, "lo": 0.35, "hi": 0.50,
+                          "league_median": 0.30, "rounds": 20, "league_teams": 40}
+    assert f["league_position"] == {"median": 0.425, "lo": 0.35, "hi": 0.50, "league_median": 0.30, "league_teams": 40,
+                                    "rounds": 20, "games": 4, "direction": "forward"}

@@ -485,7 +485,13 @@ def operator_forwardness_finding(side: str, s: dict, self_scout: bool) -> dict |
         # The same kind of score as the other findings (the rate's lower bound), weighted like the Operator-usage
         # summary, so it cannot rise above a strong setup by default.
         "score": r["lo"] * 0.8,
-        "layer": {"type": "operator", "side": side},
+        # What the finding claims, drawn on the spawn-to-spawn axis (issue 52): the team's median, its interval and
+        # the league median, all already in the statement.
+        "layer": {"type": "operator_axis", "side": side, "median": a["round_median"], "lo": lo, "hi": hi,
+                  "league_median": lm, "rounds": n, "league_teams": a["league_teams"]},
+        "league_position": {"median": a["round_median"], "lo": lo, "hi": hi, "league_median": lm,
+                            "league_teams": a["league_teams"], "rounds": n, "games": a["games"],
+                            "direction": "forward" if forward else "back"},
         "evidence": a.get("round_evidence", []), "evidence_total": a.get("round_evidence_total", n),
         "player": (s["holders"][0]["name"] if s.get("holders") else None),
     }
@@ -679,11 +685,17 @@ def duel_findings(team_id: str, map_name: str, since: str | None, self_scout: bo
 
 
 SUMMARY_MAX = 3
-SUMMARY_RULE = ("A setup at twice the league or more in both its circles (team-specific); an opening-duel spot or a site "
-                "lean, each of which passed its corrected test against the league; Operator usage whose 95% interval of "
-                "the difference from other teams excludes zero. Ranked by the board's score.")
+# One definition of "differs from the league" (issue 52), used by the summary, its rule text and the methodology:
+# a finding whose own league test passed, with its interval clear of the league value.
+SUMMARY_RULE = ("A finding differs from the league when its own league test passed: a setup at twice the league or more "
+                "in both its circles (team-specific); an opening-duel spot or a site lean above the league after "
+                "correction; Operator usage whose 95% interval of the difference from other teams excludes zero; an "
+                "Operator median position whose 95% interval lies entirely forward of or behind other teams' median. "
+                "The early Operator angle compares a team with itself, not with the league, so it is not listed. "
+                "Ranked by the board's score.")
 SUMMARY_EMPTY = ("Nothing on this map clears its league test: no setup at twice the league in both circles, no opening-duel "
-                 "spot or site lean above the league after correction, and no Operator rate clearly above or below other teams'.")
+                 "spot or site lean above the league after correction, no Operator rate clearly above or below other "
+                 "teams', and no Operator median position clearly forward of or behind theirs.")
 
 
 def _summary_base(f: dict) -> tuple[dict | None, str]:
@@ -701,8 +713,8 @@ def _summary_base(f: dict) -> tuple[dict | None, str]:
 
 def summary_qualifies(f: dict) -> bool:
     """The per-kind rule of the league summary (issue 50): the findings that most clearly differ from the league,
-    each by a test the board already ran. Operator position and forwardness compare positions, not a league share
-    with a count, so they are not listed."""
+    each by a test the board already ran (SUMMARY_RULE). Forwardness is emitted only when its median's interval
+    lies beyond the league median (issue 52); the early Operator angle has no league test."""
     kind = f.get("kind")
     if kind == "utility_setup":
         return f.get("label") == "team_specific"
@@ -710,7 +722,24 @@ def summary_qualifies(f: dict) -> bool:
         return bool(f.get("baseline")) and f["baseline"]["n"] > 0  # emitted only when the corrected test passed
     if kind == "operator_usage":
         return (f.get("league_difference") or {}).get("direction") in ("more", "less")
+    if kind == "operator_forwardness":
+        return bool(f.get("league_position"))
     return False
+
+
+def _summary_text(f: dict) -> str | None:
+    """A summary line's numbers: the finding's rate (or median position) and the league's, with their counts."""
+    if f["kind"] == "operator_forwardness":
+        lp = f["league_position"]
+        return (f"median position {_share_of_axis(lp['median'])} of the way from their spawn to the enemy spawn over "
+                f"{lp['rounds']} rounds in {lp['games']} games (95% interval {_share_of_axis(lp['lo'])}–"
+                f"{_share_of_axis(lp['hi'])}) against other teams' median {_share_of_axis(lp['league_median'])} "
+                f"({lp['league_teams']} teams)")
+    base, within = _summary_base(f)
+    if base is None:
+        return None
+    r = f["rate"]
+    return f"{_pct(r['p'])} ({r['k']}/{r['n']}) against other teams' {_pct(base['p'])} ({base['k']}/{base['n']}){within}"
 
 
 def league_summary(fs: list[dict]) -> dict:
@@ -719,13 +748,9 @@ def league_summary(fs: list[dict]) -> dict:
     statistic: every number is already on a card."""
     lines = []
     for f in sorted((f for f in fs if summary_qualifies(f)), key=lambda f: f["score"], reverse=True)[:SUMMARY_MAX]:
-        base, within = _summary_base(f)
-        if base is None:
-            continue
-        r = f["rate"]
-        lines.append({"id": f["id"], "title": f["title"],
-                      "text": f"{_pct(r['p'])} ({r['k']}/{r['n']}) against other teams' {_pct(base['p'])} "
-                              f"({base['k']}/{base['n']}){within}"})
+        text = _summary_text(f)
+        if text is not None:
+            lines.append({"id": f["id"], "title": f["title"], "text": text})
     return {"lines": lines, "empty": None if lines else SUMMARY_EMPTY, "rule": SUMMARY_RULE}
 
 

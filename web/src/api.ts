@@ -136,6 +136,8 @@ export interface AttackResult { rounds: number; sites: Site[]; by_economy: Parti
 export type Layer =
   | { type: 'setup'; setup: Pick<Setup, 'id' | 'x' | 'y' | 'radius' | 'aim' | 'ability' | 'ability_name' | 'class' | 'points' | 'side' | 'position_is_device'> }
   | { type: 'operator'; side: Side }
+  /** Operator forwardness (issue 52): positions are shares of the axis from the side's own spawn (0) to the enemy spawn (1). */
+  | { type: 'operator_axis'; side: Side; median: number; lo: number; hi: number; league_median: number; rounds: number; league_teams: number }
   | { type: 'operator_cluster'; side: Side; bucket: number; cluster: OpCluster }
   | { type: 'plants'; site: string }
   | { type: 'duel'; duel: { id: string; x: number; y: number; radius: number; side: Side; points: { x: number; y: number; won: boolean; t: number | null }[] } }

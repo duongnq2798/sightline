@@ -20,6 +20,15 @@ def _other(fid, kind, score, **kw):
     return {"id": fid, "kind": kind, "title": f"{kind} {fid}", "score": score, "rate": _r(12, 60), "baseline": _r(20, 1000), **kw}
 
 
+def _fwd(fid, score, forward=True):
+    """An Operator forwardness finding as findings.operator_forwardness_finding builds it (issue 52)."""
+    lp = {"median": 0.39, "lo": 0.28, "hi": 0.51, "league_median": 0.25, "league_teams": 78, "rounds": 41, "games": 9,
+          "direction": "forward"} if forward else {"median": 0.12, "lo": 0.05, "hi": 0.2, "league_median": 0.25,
+                                                  "league_teams": 30, "rounds": 25, "games": 6, "direction": "back"}
+    return {"id": fid, "kind": "operator_forwardness", "title": "Operator plays further forward on defense", "score": score,
+            "rate": _r(30, 41), "league_position": lp}
+
+
 def test_the_rule_per_kind():
     q = findings.summary_qualifies
     assert q(_setup("a", 0.5, "team_specific", 15.4, 3.4))
@@ -30,7 +39,10 @@ def test_the_rule_per_kind():
     assert q(_other("o", "operator_usage", 0.3, league_difference={"direction": "less"}))
     assert not q(_other("o", "operator_usage", 0.3, league_difference={"direction": "same"}))
     assert not q(_other("o", "operator_usage", 0.3))  # too few rounds to compare
-    assert not q(_other("p", "operator_position", 0.9)) and not q(_other("f", "operator_forwardness", 0.9))
+    # The early Operator angle compares a team with itself (before and after 0:20), never with the league.
+    assert not q(_other("p", "operator_position", 0.9))
+    # Forwardness is emitted only when its median's interval lies beyond the league median: it differs from the league.
+    assert q(_fwd("f", 0.9))
 
 
 def test_ranked_by_score_at_most_three_with_counts():
@@ -57,3 +69,24 @@ def test_one_line_when_nothing_qualifies():
     assert s["lines"] == [] and s["empty"] == findings.SUMMARY_EMPTY
     assert findings.league_summary([])["empty"] == findings.SUMMARY_EMPTY
     assert "twice the league" in s["rule"] and "excludes zero" in s["rule"]
+
+
+# --- issue 52: one definition of "differs from the league", forwardness included ---
+
+def test_forwardness_is_listed_with_its_numbers_and_counts():
+    s = findings.league_summary([_fwd("f", 0.4), _other("p", "operator_position", 0.9)])
+    assert [l["id"] for l in s["lines"]] == ["f"] and s["empty"] is None
+    assert s["lines"][0]["text"] == ("median position 39% of the way from their spawn to the enemy spawn over 41 rounds in "
+                                     "9 games (95% interval 28%–51%) against other teams' median 25% (78 teams)")
+    back = findings.league_summary([_fwd("b", 0.4, forward=False)])["lines"][0]["text"]
+    assert "12%" in back and "(30 teams)" in back
+
+
+def test_the_empty_sentence_and_the_rule_name_every_kind_checked():
+    """NRG Ascent's case: the empty sentence must never stand beside a forwardness finding, and it names what was checked."""
+    assert findings.league_summary([_fwd("f", 0.4)])["empty"] is None
+    s = findings.league_summary([_other("p", "operator_position", 0.9)])
+    assert s["lines"] == []
+    for text in (s["empty"], s["rule"]):
+        assert "Operator" in text and "median position" in text, text
+    assert "early Operator angle" in s["rule"]

@@ -1,7 +1,7 @@
 import type { Finding, MapGeom, PerGame, RoundRef } from '../api'
 import { clock, metres, pct, roundsShown, selfScoutLead, title } from '../format'
 import { CardTitle, ConfGlyph, FindingChip, LeagueRows, PinIcon, RateBar, SideTag } from './bits'
-import { MARK, drawsAim, legendItems, ringDash, sideMark, type Swatch } from './marks'
+import { MARK, alongAxis, drawsAim, legendItems, ringDash, sideMark, type Swatch } from './marks'
 import { Sightline, type Project } from './MapView'
 
 const KIND_LABEL: Record<Finding['kind'], string> = {
@@ -84,6 +84,21 @@ export function FindingLayer({ f, p, cell, geom }: { f: Finding; p: Project; cel
         <circle cx={cx} cy={cy} r={Math.max(d.radius / cell, 4)} fill="none" stroke={color} strokeWidth={2}
           strokeDasharray={ringDash(f.rate.confidence)} vectorEffect="non-scaling-stroke" />
         <circle cx={cx} cy={cy} r={3.2} fill={MARK.centre} stroke="var(--surface)" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+      </g>
+    )
+  }
+  if (L.type === 'operator_axis') {
+    const own = geom.spawns[L.side], enemy = geom.spawns[L.side === 'attacker' ? 'defender' : 'attacker']
+    if (!own || !enemy) return null
+    const color = sideMark(L.side)
+    const at = (v: number) => { const q = alongAxis(own, enemy, v); return p(q.x, q.y) }
+    const [ax, ay] = at(0), [bx, by] = at(1), [lx, ly] = at(L.lo), [hx, hy] = at(L.hi), [mx, my] = at(L.median), [gx, gy] = at(L.league_median)
+    return (
+      <g>
+        <line x1={ax} y1={ay} x2={bx} y2={by} stroke={MARK.axis} strokeWidth={1.5} strokeDasharray={MARK.axisDash} vectorEffect="non-scaling-stroke" />
+        <line x1={lx} y1={ly} x2={hx} y2={hy} stroke={color} strokeWidth={6} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+        <circle cx={gx} cy={gy} r={6} fill="none" stroke={MARK.centre} strokeWidth={2} vectorEffect="non-scaling-stroke" />
+        <circle cx={mx} cy={my} r={4.5} fill={color} stroke="var(--surface)" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
       </g>
     )
   }

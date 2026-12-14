@@ -57,3 +57,18 @@ describe('legendItems', () => {
     expect(legendItems(null)).toEqual([{ label: 'Pick a finding to draw it on the floor plan', note: true }])
   })
 })
+
+describe('the Operator forwardness layer (issue 52)', () => {
+  const axis: Layer = { type: 'operator_axis', side: 'defender', median: 0.39, lo: 0.28, hi: 0.51, league_median: 0.25, rounds: 41, league_teams: 78 }
+  it('names every mark it draws: the axis, the team median, its interval and the league median', () => {
+    expect(labels(legendItems(axis))).toEqual([
+      'Axis from the defense spawn (0%) to the attack spawn (100%)',
+      'Team median position, one value per Operator round (41 rounds): 39%',
+      '95% interval of that median: 28%–51%',
+      'League median of 78 other teams\' medians: 25%',
+    ])
+  })
+  it('never reads "No map layer" for a forwardness finding', () => {
+    expect(labels(legendItems(axis)).join(' ')).not.toContain('No map layer')
+  })
+})

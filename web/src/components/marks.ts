@@ -12,7 +12,16 @@ export const MARK = {
   plantFill: 'rgba(217,130,43,.16)',
   plantStroke: 'var(--atk)',
   centre: 'var(--ink)',
+  axis: 'var(--muted)',
+  axisDash: '2 4',
 } as const
+
+/** A share of the spawn-to-spawn axis as the finding's statement prints it (halves up). */
+export const axisPct = (v: number) => `${Math.floor(v * 100 + 0.5)}%`
+
+/** A point at share v of the way from one world position to another. */
+export const alongAxis = (from: { x: number; y: number }, to: { x: number; y: number }, v: number) =>
+  ({ x: from.x + (to.x - from.x) * v, y: from.y + (to.y - from.y) * v })
 
 /** The side's colour, as FindingLayer draws casts, duels and rings (the app-wide side colour). */
 export const sideMark = sideColor
@@ -59,6 +68,17 @@ export function legendItems(layer: Layer | null, confidence: Confidence = 'insuf
     }
     case 'operator_cluster':
       return [{ label: 'Where the Operator was held', swatch: { kind: 'ring', stroke: MARK.clusterStroke, fill: MARK.clusterFill } }]
+    case 'operator_axis': {
+      const c = sideMark(layer.side)
+      const own = layer.side === 'attacker' ? 'attack' : 'defense'
+      const enemy = layer.side === 'attacker' ? 'defense' : 'attack'
+      return [
+        { label: `Axis from the ${own} spawn (0%) to the ${enemy} spawn (100%)`, swatch: { kind: 'line', stroke: MARK.axis, dash: MARK.axisDash } },
+        { label: `Team median position, one value per Operator round (${layer.rounds} rounds): ${axisPct(layer.median)}`, swatch: { kind: 'dot', fill: c, stroke: c } },
+        { label: `95% interval of that median: ${axisPct(layer.lo)}–${axisPct(layer.hi)}`, swatch: { kind: 'line', stroke: c } },
+        { label: `League median of ${layer.league_teams} other teams' medians: ${axisPct(layer.league_median)}`, swatch: { kind: 'ring', stroke: MARK.centre } },
+      ]
+    }
     case 'plants':
       return [{ label: 'Plant site', swatch: { kind: 'ring', stroke: MARK.plantStroke, fill: MARK.plantFill } }]
     default:
