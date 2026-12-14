@@ -285,9 +285,9 @@ def test_operator_usage_from_one_game_is_not_ranked(synth_store):
 
 CAST_COUNTER_ENDINGS = {
     ("smoke", "defender"): "Expect the sightline along that aim line to be cut then: time your push around it, or contest the caster at that spot.",
-    ("smoke", "attacker"): "Expect the sightline along that aim line to be cut then, as their execute starts: take it as the cue to reposition, or punish the caster at that spot.",
+    ("smoke", "attacker"): "Expect the sightline along that aim line to be cut then: be ready to reposition when it lands, or punish the caster at that spot.",
     ("stall", "defender"): "Time your push around it, or contest the caster at that spot.",
-    ("stall", "attacker"): "Expect it as their execute starts: play off that aim line until it ends, or punish the caster at that spot.",
+    ("stall", "attacker"): "Expect it then: play off that aim line until it ends, or punish the caster at that spot.",
     ("damage", "defender"): "Do not stand on that aim line then, and contest the caster at that spot.",
     ("damage", "attacker"): "Do not hold on that aim line then, and punish the caster at that spot.",
 }
@@ -304,6 +304,17 @@ def test_caster_position_counters_say_where_it_is_cast_from(monkeypatch, cls, si
     assert f["counter"].startswith("Their Test Cast is cast from the same spot ")
     assert "during the buy phase, with the same aim (consistency 0.90); where it lands is not in the data. " in f["counter"]
     assert f["counter"].endswith(CAST_COUNTER_ENDINGS[(cls, side)])
+
+
+@pytest.mark.parametrize("cls,side", sorted(CAST_COUNTER_ENDINGS))
+def test_a_caster_counter_states_only_the_timing_it_counted(monkeypatch, cls, side):
+    """Issue 54: the counted timing is the cast time ("during the buy phase", "around 0:12"); nothing in the data
+    says when their execute starts, so no counter says so."""
+    (f,) = _setup_finding(monkeypatch, _cast_setup(cls, side))
+    c = f["counter"].lower()
+    for words in ("execute", "as their", "when they push", "retake starts", "entry"):
+        assert words not in c, (words, f["counter"])
+    assert "during the buy phase" in c  # the one timing counted for this synthetic setup
 
 
 @pytest.mark.parametrize("side", ["defender", "attacker"])

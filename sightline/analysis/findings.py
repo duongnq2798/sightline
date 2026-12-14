@@ -104,16 +104,17 @@ COUNTERS = {
 
 # Smoke, stall and damage setups are located at the caster (position_is_device is false): the data shows where
 # the ability is cast from, when and with what aim, never where it lands. These counters claim only that.
-# Keyed by the scouted team's side: "defender" means the reader attacks into it.
+# Keyed by the scouted team's side: "defender" means the reader attacks into it. "Then" is the cast time the
+# finding counted ({time}); no counter says when an execute or push starts, which is not counted (issue 54).
 _CAST_FROM = "Their {ability} is cast from the same spot {where} {time}, with the same aim (consistency {r}); where it lands is not in the data. "
 COUNTERS_CAST = {
     "smoke": {
         "defender": _CAST_FROM + "Expect the sightline along that aim line to be cut then: time your push around it, or contest the caster at that spot.",
-        "attacker": _CAST_FROM + "Expect the sightline along that aim line to be cut then, as their execute starts: take it as the cue to reposition, or punish the caster at that spot.",
+        "attacker": _CAST_FROM + "Expect the sightline along that aim line to be cut then: be ready to reposition when it lands, or punish the caster at that spot.",
     },
     "stall": {
         "defender": _CAST_FROM + "Time your push around it, or contest the caster at that spot.",
-        "attacker": _CAST_FROM + "Expect it as their execute starts: play off that aim line until it ends, or punish the caster at that spot.",
+        "attacker": _CAST_FROM + "Expect it then: play off that aim line until it ends, or punish the caster at that spot.",
     },
     "damage": {
         "defender": _CAST_FROM + "Do not stand on that aim line then, and contest the caster at that spot.",
