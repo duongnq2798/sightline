@@ -148,5 +148,5 @@ python, fastapi, sqlite, numpy, scikit-learn, react, typescript, vite, pycharm, 
 The GRID licence does not allow hosting the data or anything derived from it, so judges run Sightline locally against the official data repository. The steps are in the README (about 10 minutes to build the store on 8 cores, 5 GB of disk).
 
 - Repository: https://github.com/duongnq2798/sightline
-- Demo video: https://youtu.be/fitLjOuJ5JU
+- Demo video: https://youtu.be/VdsZnRQ_pV8
 - AI workflow story (bonus): `AI_SHOWCASE.md` in the repository
