@@ -9,6 +9,15 @@ import { HBar } from './Operator'
 const ECON_LABEL: Record<Economy, string> = { pistol: 'Pistol', eco: 'Eco', half: 'Half buy', full: 'Full buy' }
 const ECONS = Object.keys(ECON_LABEL) as Economy[]
 
+/** The site marks on the Attack map (SELF_REVIEW issue 57): one size for every site (the mean cluster radius, at
+ *  least 6 px), so a wide plant cluster is not drawn as a larger share; the shading follows the plant share, which is
+ *  printed under each site. */
+export function siteMarks(sites: { id: string; radius: number }[], shares: Record<string, number>, cell: number) {
+  const mean = sites.length ? sites.reduce((a, s) => a + s.radius, 0) / sites.length : 0
+  const r = Math.max(mean / cell, 6)
+  return sites.map((s) => ({ id: s.id, r, opacity: 0.08 + (shares[s.id] ?? 0) * 0.55 }))
+}
+
 export function Attack({ team, map, lastN, geom, onRound, selfScout = false }: {
   team: string; map: string; lastN: LastN; geom: Async<MapGeom>; onRound: (r: RoundRef) => void; selfScout?: boolean
 }) {
@@ -28,7 +37,7 @@ export function Attack({ team, map, lastN, geom, onRound, selfScout = false }: {
         <div className="seg" style={{ margin: '0 16px 12px' }} role="group" aria-label="Economy">
           {econKeys.map((k) => <button key={k} className="chip" aria-pressed={econ === k} onClick={() => setEcon(k)}>{ECON_LABEL[k]} <span className="n">{a!.by_economy[k]!.rounds}</span></button>)}
         </div>
-        <div className="col-scroll" style={{ padding: '0 12px 16px', display: 'grid', gap: 12, alignContent: 'start' }}>
+        <div className="col-scroll" style={{ padding: '0 12px 16px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12, alignContent: 'start' }}>
           {res.loading && [0, 1].map((i) => <Skeleton key={i} h={140} />)}
           {!!res.error && <ErrorBox error={res.error} onRetry={res.reload} />}
           {a && a.rounds === 0 && <Empty title="No attack rounds">This team has no recorded attack rounds on {map}.</Empty>}
@@ -92,24 +101,27 @@ export function Attack({ team, map, lastN, geom, onRound, selfScout = false }: {
           <div className="map-frame" style={geom.data ? ({ aspectRatio: `${geom.data.width} / ${geom.data.height}`, '--ar': geom.data.width / geom.data.height } as React.CSSProperties) : undefined}>
             {geom.data ? (
               <MapView geom={geom.data} showSites={false} label={`Plant share by site on ${map}`}>
-                {(p, cell) => geom.data!.sites.map((s) => {
+                {(p, cell) => {
+                  const shares = Object.fromEntries(Object.entries(cur?.sites ?? {}).map(([id, r]) => [id, r.p]))
+                  const marks = siteMarks(geom.data!.sites, shares, cell)
+                  return geom.data!.sites.map((s, i) => {
                   const [x, y] = p(s.x, s.y)
-                  const r = cur?.sites[s.id]
-                  const share = r?.p ?? 0
-                  const rad = Math.max(s.radius / cell, 6)
+                  const share = shares[s.id] ?? 0
+                  const { r: rad, opacity } = marks[i]
                   return (
                     <g key={s.id} style={{ cursor: 'pointer' }} onClick={() => setSite(s.id)} role="button" aria-label={`Site ${s.label}: ${pct(share)} of plants`}>
-                      <circle cx={x} cy={y} r={rad} fill="var(--atk)" opacity={0.08 + share * 0.55} />
+                      <circle cx={x} cy={y} r={rad} fill="var(--atk)" opacity={opacity} />
                       <circle cx={x} cy={y} r={rad} fill="none" stroke={site === s.id ? 'var(--accent)' : 'var(--atk)'} strokeWidth={site === s.id ? 2.4 : 1.4} vectorEffect="non-scaling-stroke" />
                       <text x={x} y={y - 1} textAnchor="middle" style={{ font: `600 ${Math.max(10, 520 / cell)}px var(--f-proclaim)` }} fill="var(--ink)">{s.label}</text>
                       <text x={x} y={y + Math.max(9, 420 / cell)} textAnchor="middle" style={{ font: `${Math.max(8, 300 / cell)}px var(--f-ledger)` }} fill="var(--ink)">{pct(share)}</text>
                     </g>
                   )
-                })}
+                  })
+                }}
               </MapView>
             ) : geom.error ? <ErrorBox error={geom.error} /> : <Skeleton h={500} style={{ height: '100%' }} />}
           </div>
-          <p className="map-caption">Sites are clusters of every spike plant recorded on this map. GRID does not name them; each takes the letter of the nearest published site callout within 25 m (valorant-api.com, unofficial), and keeps its number otherwise.</p>
+          <p className="map-caption">Every site is drawn the same size; its shading and the printed figure give the share of plants. Sites are clusters of every spike plant recorded on this map. GRID does not name them; each takes the letter of the nearest published site callout within 25 m (valorant-api.com, unofficial), and keeps its number otherwise.</p>
         </div>
       </section>
 

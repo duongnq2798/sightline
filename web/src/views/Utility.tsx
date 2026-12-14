@@ -45,7 +45,7 @@ export function Utility({ team, map, lastN, geom, onRound }: {
       </section>
       <section className="col" aria-label="Map">
         <div className="map-stage">
-          <div className="map-toolbar"><span className="ledger muted" style={{ fontSize: 11 }}>{sel ? `${sel.ability_name.toUpperCase()} · ${sel.players[0]?.name ?? ''}` : `${shown.length} MOST CONSISTENT SETUPS · CLICK ONE TO ISOLATE`}</span></div>
+          <div className="map-toolbar"><span className="ledger muted" style={{ fontSize: 11 }}>{sel ? `${sel.ability_name.toUpperCase()} · ${sel.players[0]?.name ?? ''}` : setupsCaption(shown.length)}</span></div>
           <div className="map-frame" style={geom.data ? ({ aspectRatio: `${geom.data.width} / ${geom.data.height}`, '--ar': geom.data.width / geom.data.height } as React.CSSProperties) : undefined}>
             {geom.data ? (
               <MapView geom={geom.data}>
@@ -78,6 +78,12 @@ export function Utility({ team, map, lastN, geom, onRound }: {
       </aside>
     </div>
   )
+}
+
+/** The map caption when no setup is selected: the count in the right number (issue 57). */
+export function setupsCaption(n: number): string {
+  if (n === 0) return '0 MOST CONSISTENT SETUPS'
+  return n === 1 ? '1 MOST CONSISTENT SETUP · CLICK IT TO ISOLATE' : `${n} MOST CONSISTENT SETUPS · CLICK ONE TO ISOLATE`
 }
 
 export function SetupRow({ s, active, onClick }: { s: Setup; active: boolean; onClick: () => void }) {

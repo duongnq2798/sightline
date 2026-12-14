@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import AfterValidator
 
@@ -275,6 +275,14 @@ def ability_catalog():
                                            "class": cat.classify(u["ability"]), "agents": Counter()})
         a["agents"][u["agent"]] += u["n"]
     return [{**a, "agents": dict(a["agents"])} for a in seen.values()]
+
+
+# Any other /api/ path is an API error, never the app's HTML (issue 57). Registered after every API route and before
+# the web app's catch-all, so known routes still match first.
+@app.api_route("/api/{path:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"],
+               include_in_schema=False)
+def api_not_found(path: str):
+    return JSONResponse({"detail": f"No API route at /api/{path}"}, status_code=404)
 
 
 # ---- static web app (built by `npm run build` in web/) ----

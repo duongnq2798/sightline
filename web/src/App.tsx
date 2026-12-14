@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { api, type Finding, type LastN, type Meta, type RoundRef, type Team } from './api'
 import { ErrorBox, Skeleton, Wordmark } from './components/bits'
+import { MapChips } from './components/MapChips'
 import { RoundReplay } from './components/RoundReplay'
 import { useAsync, useLocalStorage, useStoredPins } from './hooks'
 import { isPinned, mergeRefreshed, scopeKey, staleScopes, togglePin as toggle, unpin, type Analysis, type PinScope } from './pins'
@@ -99,14 +100,14 @@ function Shell({ meta }: { meta: Meta }) {
           </div>
           <div className="field maps">
           <span className="scope-label">Map</span>
-          <div className="chips" role="group" aria-label="Map">
+          <MapChips>
             {overview.loading && <Skeleton h={32} style={{ width: 260, borderRadius: 999 }} />}
             {teamMaps.map((m) => (
               <button key={m.map} className="chip map" aria-pressed={m.map === map} onClick={() => setMapPref({ ...mapPref, [team.team_id]: m.map })}>
                 {m.map} <span className="n">{m.games}</span>
               </button>
             ))}
-          </div>
+          </MapChips>
           </div>
         </div>
       </header>

@@ -97,6 +97,15 @@ a { color: var(--accent); }
   mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
 .field.maps .chips .chip { flex: none; }
 .field.maps .chips .chip:last-child { margin-right: 24px; }
+/* Issue 57: when chips are out of view, a button at the right edge says how many and scrolls to them. It sits over
+   the row (no extra height), so the board keeps its four cards at 1440x900. */
+.chips-wrap { position: relative; min-width: 0; }
+.chips-more {
+  position: absolute; right: 0; top: 0; bottom: 2px; display: inline-flex; align-items: center; padding: 0 10px;
+  font: 500 12px/1 var(--f-ui); color: var(--ink); background: var(--surface-2); border: 1px solid var(--line-strong);
+  border-radius: 999px; box-shadow: -10px 0 10px var(--bg); cursor: pointer;
+}
+.chips-more:hover { border-color: var(--ink-2); }
 .scope-label { font: 500 12px/1 var(--f-ui); color: var(--muted); }
 
 .picker { position: relative; }
