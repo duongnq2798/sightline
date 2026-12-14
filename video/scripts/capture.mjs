@@ -58,11 +58,12 @@ manifest.havenChip = chipBox
 await shot('haven', {
   topCard: card('Toxic Screen lineup at A Sewer'),
   statement: page.locator('aside .statement'),
-  context: page.locator('aside .panel p.muted').first(),
+  context: page.locator('aside .panel:not(.league-summary) p.muted').first(),
   counter: page.locator('aside .counter').first(),
   kv: page.locator('aside dl.kv'),
   map: page.locator('.map-frame'),
   chip: havenChip,
+  summary: page.locator('.league-summary'),
 })
 
 // Evidence list, then one round's replay
@@ -97,7 +98,7 @@ await page.waitForTimeout(300)
 await aside.evaluate((el) => { el.scrollTop = 0 })
 await page.waitForTimeout(300)
 const pin = page.locator('button.pin').first()
-await shot('haven_counter', { counter: page.locator('aside .counter').first(), context: page.locator('aside .panel p.muted').first(), pin })
+await shot('haven_counter', { counter: page.locator('aside .counter').first(), context: page.locator('aside .panel:not(.league-summary) p.muted').first(), pin })
 await pin.click()
 await page.waitForTimeout(400)
 await shot('haven_pinned', { pin, counter: page.locator('aside .counter').first() })
@@ -142,7 +143,7 @@ await settle(1400)
 const shear = card('Shear at attacker spawn')
 await shear.click()
 await page.waitForTimeout(500)
-await shot('c9_lotus', { card: shear, statement: page.locator('aside .statement'), note: page.locator('aside .counter').first(), kv: page.locator('aside dl.kv'), map: page.locator('.map-frame'), picker: page.locator('button.picker-btn') })
+await shot('c9_lotus', { card: shear, statement: page.locator('aside .statement'), note: page.locator('aside .counter').first(), kv: page.locator('aside dl.kv'), map: page.locator('.map-frame'), picker: page.locator('button.picker-btn'), summary: page.locator('.league-summary') })
 
 // Recency: Last 10
 const last10 = page.getByRole('button', { name: 'Last 10' })

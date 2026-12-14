@@ -2,7 +2,7 @@ import React from 'react'
 import { AbsoluteFill, Easing, Img, interpolate, Sequence, staticFile, useVideoConfig } from 'remotion'
 import { Audio } from '@remotion/media'
 import { AppFrame, Backdrop, Captions, Chapter, FW, useT, Wordmark } from './components'
-import { boxOf, center, extraBox, replayFrames, shotFile, union, type Box } from './lib'
+import { boxOf, center, extraBox, replayFrames, shotFile, union, wordAt, type Box } from './lib'
 import { c, ease, fonts } from './theme'
 import timeline from './timeline.json'
 
@@ -80,45 +80,48 @@ const Counter: React.FC<{ to: number; at: number }> = ({ to, at }) => {
 const Intro: React.FC = () => {
   const t = useT()
   const ray = fade(t, 0.2, 1.1)
-  const titleOut = fade(t, 8.4, 9.0)
+  const wSeries = wordAt('intro', '817'), wRounds = wordAt('intro', '40')
+  // The title holds until the voice moves on ("and counts what a team does"), then the app comes in.
+  const tOut = wordAt('intro', 'and', 1) - 0.3
+  const titleOut = fade(t, tOut, tOut + 0.6)
   return (
     <AbsoluteFill>
       <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center', gap: 70, opacity: 1 - titleOut, scale: String(1 - 0.04 * titleOut) }}>
         <Rise at={0}><Wordmark size={150} ray={ray} /></Rise>
         <Rise at={0.9}><div style={{ fontFamily: fonts.ui, fontSize: 40, color: c.ink2 }}>Opponent tendencies from official GRID match data</div></Rise>
         <div style={{ display: 'flex', gap: 140, marginTop: 10 }}>
-          <Rise at={L + 3.5}>
+          <Rise at={wSeries}>
             <div style={{ textAlign: 'center' }}>
-              <div style={{ fontFamily: fonts.proclaim, fontWeight: 600, fontSize: 130, color: c.ink, lineHeight: 1 }}><Counter to={856} at={L + 3.5} /></div>
+              <div style={{ fontFamily: fonts.proclaim, fontWeight: 600, fontSize: 130, color: c.ink, lineHeight: 1 }}><Counter to={817} at={wSeries} /></div>
               <Kicker color={c.muted}>official series</Kicker>
             </div>
           </Rise>
-          <Rise at={L + 5.4}>
+          <Rise at={wRounds}>
             <div style={{ textAlign: 'center' }}>
-              <div style={{ fontFamily: fonts.proclaim, fontWeight: 600, fontSize: 130, color: c.accent, lineHeight: 1 }}><Counter to={42556} at={L + 5.4} /></div>
+              <div style={{ fontFamily: fonts.proclaim, fontWeight: 600, fontSize: 130, color: c.accent, lineHeight: 1 }}><Counter to={40595} at={wRounds} /></div>
               <Kicker color={c.muted}>rounds counted</Kicker>
             </div>
           </Rise>
         </div>
       </AbsoluteFill>
-      <Sequence from={Math.round(8.6 * 30)} layout="none">
-        <IntroApp />
+      <Sequence from={Math.round((tOut + 0.2) * 30)} layout="none">
+        <IntroApp o={Math.round((tOut + 0.2) * 30) / 30} />
       </Sequence>
     </AbsoluteFill>
   )
 }
-const IntroApp: React.FC = () => {
-  // Starts at 8.6 s into the intro scene.
-  const o = 8.6
+const IntroApp: React.FC<{ o: number }> = ({ o }) => {
+  // Starts o seconds into the intro scene; chips and the limits panel follow the words.
+  const wNo = wordAt('intro', 'no'), wEvery = wordAt('intro', 'every', 0), wRate = wordAt('intro', 'every', 1)
   const chips = [
-    { at: L + 11.3 - o, text: 'No AI guesswork' },
-    { at: L + 13.6 - o, text: 'Every sentence: counted rounds' },
-    { at: L + 16.2 - o, text: 'Every rate: a 95% interval' },
+    { at: wNo - o, text: 'No AI guesswork' },
+    { at: wEvery - o, text: 'Every sentence: counted rounds' },
+    { at: wRate - o, text: 'Every rate: a 95% interval' },
   ]
   return (
     <AppFrame
-      layers={[{ src: S('nrg_lotus'), at: 0 }, { src: S('limits'), at: L + 13.4 - o }]}
-      cam={[{ at: 0, zoom: 1 }, { at: 1.4, box: [0, 0, 1440, 330], dur: 1.6 }, { at: L + 13.4 - o, box: boxOf('limits', 'dialog'), pad: 20, dur: 1.2 }]}
+      layers={[{ src: S('nrg_lotus'), at: 0 }, { src: S('limits'), at: wEvery - 0.2 - o }]}
+      cam={[{ at: 0, zoom: 1 }, { at: 1.4, box: [0, 0, 1440, 330], dur: 1.6 }, { at: wEvery - 0.2 - o, box: boxOf('limits', 'dialog'), pad: 20, dur: 1.2 }]}
       spots={[{ box: boxOf('nrg_lotus', 'proofline'), from: 1.6, to: 4.2, spotlight: false, label: 'Built from official GRID data' }]}
     >
       <div style={{ position: 'absolute', right: 120, top: 150, display: 'flex', flexDirection: 'column', gap: 18, alignItems: 'flex-end' }}>
@@ -139,6 +142,7 @@ const Bars: React.FC<{ at: number; until: number }> = ({ at, until }) => {
   if (o <= 0) return null
   const p = fade(t, at + 0.3, at + 1.6)
   const q = fade(t, at + 1.7, at + 2.6)
+  const r = fade(t, at + 3.0, at + 3.9)
   const row = (label: string, sub: string, pct: number, color: string, prog: number) => (
     <div style={{ marginBottom: 46 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 14 }}>
@@ -157,30 +161,36 @@ const Bars: React.FC<{ at: number; until: number }> = ({ at, until }) => {
         <Kicker>Toxic Screen from the same spot · Haven defense</Kicker>
         <div style={{ height: 34 }} />
         {row("s0m (NRG)", '30 of 41 rounds · 3 games', 73.2, c.accent, p)}
-        {row("Other teams' Vipers", '66 of 1,458 rounds', 4.5, c.lineStrong, q)}
+        {row("Other teams' Vipers, at that spot", '66 of 1,458 rounds · 2.6 m', 4.5, c.lineStrong, q)}
+        {row("Other teams' Vipers, within 8 m", '176 of 1,458 rounds', 12.1, c.lineStrong, r)}
       </Card>
     </AbsoluteFill>
   )
 }
 const Haven: React.FC = () => {
   const t = useT()
-  const dimBars = 0.72 * fade(t, L + 15.9, L + 16.4) * (1 - fade(t, L + 22.0, L + 22.4))
-  const chip = boxOf('haven', 'chip')
   const top = boxOf('haven', 'topCard')
-  const kv = boxOf('haven', 'kv')
+  const stmt = boxOf('haven', 'statement')
+  const summary = boxOf('haven', 'summary')
+  const chip = boxOf('haven', 'chip')
+  const wTop = wordAt('haven', 'top'), w30 = wordAt('haven', '30'), wOther = wordAt('haven', 'other'), wGap = wordAt('haven', 'gap')
+  const wHeads = wordAt('haven', 'heads'), wEnd = wordAt('haven', 'league', 0, 'e')
+  const barsUntil = wGap + 0.6
+  const dimBars = 0.72 * fade(t, wOther - 0.1, wOther + 0.4) * (1 - fade(t, barsUntil, barsUntil + 0.4))
   return (
     <AppFrame
       layers={[{ src: S('nrg_lotus'), at: 0 }, { src: S('haven'), at: L + 1.5 }]}
-      cam={[{ at: 0, zoom: 1 }, { at: L + 5.2, box: union(top, boxOf('haven', 'map')), pad: 20, dur: 1.2 }, { at: L + 11.2, box: [kv[0], kv[1] - 4, kv[2], 120], zoom: 2.2, dur: 1.1 }, { at: L + 15.4, zoom: 1, dur: 0.9 }]}
+      cam={[{ at: 0, zoom: 1 }, { at: wTop - 0.5, box: union(top, boxOf('haven', 'map')), pad: 20, dur: 1.2 }, { at: w30 - 0.5, box: stmt, pad: 30, dur: 1.1 }, { at: wOther - 0.6, zoom: 1, dur: 0.9 }, { at: wHeads - 0.5, box: union(summary, stmt), pad: 30, dur: 1.1 }]}
       cursor={[{ at: 0.2, x: 860, y: 420 }, { at: 0.5, ...center(chip), click: true, dur: 0.85 }, { at: 2.4, x: 300, y: 430, dur: 1.2 }]}
       spots={[
-        { box: top, from: L + 6.0, to: L + 11.0, label: 'Ranked first' },
-        { box: [kv[0], kv[1], kv[2], 54], from: L + 11.8, to: L + 15.3, spotlight: false, label: '30/41 · 3 games' },
+        { box: top, from: wTop, to: w30 - 0.6, label: 'Ranked first' },
+        { box: stmt, from: w30 + 0.3, to: wOther - 0.7, spotlight: false, label: '30/41 · 3 of 4 games' },
+        { box: summary, from: wHeads + 0.4, to: wEnd + 0.4, spotlight: false, label: 'Differs from the league here' },
       ]}
       dim={dimBars}
     >
       <Chapter kicker="Use case 1 · Monday, 21:00" title="Match prep vs NRG" at={0.1} until={L + 5.0} />
-      <Bars at={L + 15.9} until={L + 22.0} />
+      <Bars at={wOther - 0.1} until={barsUntil} />
     </AppFrame>
   )
 }
@@ -226,18 +236,19 @@ const Honest: React.FC = () => {
 // ---------------------------------------------------------------- 6. Operator on Ascent
 const Operator: React.FC = () => {
   const chip = extraBox('ascentChip')
+  const wOn = wordAt('operator', 'ascent'), wFur = wordAt('operator', 'further'), wCtr = wordAt('operator', 'counter'), wEnd = wordAt('operator', 'contact', 0, 'e')
   return (
     <AppFrame
-      layers={[{ src: S('haven_pinned'), at: 0 }, { src: S('ascent_op'), at: L + 2.2 }]}
+      layers={[{ src: S('haven_pinned'), at: 0 }, { src: S('ascent_op'), at: wOn - 0.3 }]}
       enter={false}
-      cam={[{ at: 0, zoom: 1 }, { at: L + 3.0, box: union(boxOf('ascent_op', 'card'), boxOf('ascent_op', 'statement')), pad: 10, dur: 1.2 }, { at: L + 9.2, box: boxOf('ascent_op', 'counter'), pad: 40, dur: 1.0 }]}
+      cam={[{ at: 0, zoom: 1 }, { at: wOn + 0.4, box: union(boxOf('ascent_op', 'card'), boxOf('ascent_op', 'statement')), pad: 10, dur: 1.2 }, { at: wCtr - 0.5, box: boxOf('ascent_op', 'counter'), pad: 40, dur: 1.0 }]}
       cursor={[{ at: 0.2, x: 700, y: 400 }, { at: 0.6, ...center(chip), click: true, dur: 1.1 }]}
       spots={[
-        { box: boxOf('ascent_op', 'statement'), from: L + 4.2, to: L + 9.0, spotlight: false, label: 'Further forward than 97% of 67 teams' },
-        { box: boxOf('ascent_op', 'counter'), from: L + 10.0, to: L + 14.4, spotlight: false, label: 'Counter' },
+        { box: boxOf('ascent_op', 'statement'), from: wFur - 0.2, to: wCtr - 0.6, spotlight: false, label: 'Further forward than 97% of 78 other teams' },
+        { box: boxOf('ascent_op', 'counter'), from: wCtr + 0.3, to: wEnd + 0.4, spotlight: false, label: 'Counter' },
       ]}
     >
-      <Chapter kicker="Operator profile · NRG on Ascent" title="Where their Operator plays" at={0.3} until={L + 4.0} />
+      <Chapter kicker="Operator profile · NRG on Ascent" title="Where their Operator plays" at={0.3} until={wOn + 1.2} />
     </AppFrame>
   )
 }
@@ -246,18 +257,19 @@ const Operator: React.FC = () => {
 const SelfScout: React.FC = () => {
   const pickerBtn = boxOf('c9_lotus', 'picker')
   const c9 = boxOf('picker', 'cloud9')
+  const wPick = wordAt('selfscout', 'pick'), wLotus = wordAt('selfscout', 'lotus'), wTell = wordAt('selfscout', "that's"), wEnd = wordAt('selfscout', 'first', 0, 'e')
   return (
     <AppFrame
-      layers={[{ src: S('ascent_op'), at: 0 }, { src: S('picker'), at: L + 1.0 }, { src: S('c9_lotus'), at: L + 2.3 }]}
+      layers={[{ src: S('ascent_op'), at: 0 }, { src: S('picker'), at: wPick - 0.3 }, { src: S('c9_lotus'), at: wPick + 1.0 }]}
       enter={false}
-      cam={[{ at: 0, zoom: 1 }, { at: L + 4.6, box: union(boxOf('c9_lotus', 'card'), boxOf('c9_lotus', 'map')), pad: 16, dur: 1.2 }, { at: L + 14.0, box: boxOf('c9_lotus', 'note'), pad: 34, dur: 1.0 }]}
-      cursor={[{ at: 0.1, x: 760, y: 360 }, { at: 0.3, ...center(pickerBtn), click: true, dur: 0.7 }, { at: L + 1.3, ...center(c9), click: true, dur: 0.75 }, { at: L + 3.0, x: 300, y: 600, dur: 1 }]}
+      cam={[{ at: 0, zoom: 1 }, { at: wLotus - 0.4, box: union(boxOf('c9_lotus', 'card'), boxOf('c9_lotus', 'map')), pad: 16, dur: 1.2 }, { at: wTell - 0.5, box: boxOf('c9_lotus', 'note'), pad: 34, dur: 1.0 }]}
+      cursor={[{ at: 0.1, x: 760, y: 360 }, { at: wPick - 1.0, ...center(pickerBtn), click: true, dur: 0.7 }, { at: wPick, ...center(c9), click: true, dur: 0.75 }, { at: wPick + 1.6, x: 300, y: 600, dur: 1 }]}
       spots={[
-        { box: boxOf('c9_lotus', 'card'), from: L + 5.6, to: L + 13.8, label: "Cloud9's tell" },
-        { box: boxOf('c9_lotus', 'note'), from: L + 14.6, to: L + 18.4, spotlight: false, label: 'Self-scout' },
+        { box: boxOf('c9_lotus', 'card'), from: wLotus + 0.6, to: wTell - 0.6, label: "Cloud9's tell" },
+        { box: boxOf('c9_lotus', 'note'), from: wTell + 0.2, to: wEnd + 0.4, spotlight: false, label: 'Self-scout' },
       ]}
     >
-      <Chapter kicker="Use case 2 · Scrim block" title="Self-scout Cloud9" at={0.2} until={L + 4.6} />
+      <Chapter kicker="Use case 2 · Scrim block" title="Self-scout Cloud9" at={0.2} until={wLotus - 0.4} />
     </AppFrame>
   )
 }
@@ -336,19 +348,22 @@ const Shot: React.FC<{ shot: keyof typeof SHOTS; at: number; x: number; y: numbe
     </div>
   )
 }
-const JetBrains: React.FC = () => (
+const JetBrains: React.FC = () => {
+  const wFix = wordAt('jetbrains', 'forty'), wCommit = wordAt('jetbrains', 'commit'), wChecked = wordAt('jetbrains', 'checked')
+  return (
   <AbsoluteFill>
     <Shot shot="tests" at={0.1} x={90} y={230} w={520} rot={-2} />
     <Shot shot="air1" at={L + 1.4} x={650} y={120} w={620} rot={1} />
     <Shot shot="air2" at={L + 4.6} x={1320} y={150} w={530} rot={-1.2} />
     <div style={{ position: 'absolute', left: 110, bottom: 150, display: 'flex', gap: 26 }}>
-      <Rise at={L + 5.6}><Card style={{ padding: '24px 32px' }}><Stat value="16" label="issues fixed in JetBrains Air" accent /></Card></Rise>
-      <Rise at={L + 8.4}><Card style={{ padding: '24px 32px' }}><Stat value="18" label="commits, each re-checked on real data" /></Card></Rise>
-      <Rise at={L + 10.4}><Card style={{ padding: '24px 32px' }}><Stat value="195" label="tests passing" /></Card></Rise>
+      <Rise at={wFix}><Card style={{ padding: '24px 32px' }}><Stat value="48" label="issues fixed in JetBrains Air" accent /></Card></Rise>
+      <Rise at={wCommit}><Card style={{ padding: '24px 32px' }}><Stat value="55" label="commits, each re-checked on real data" /></Card></Rise>
+      <Rise at={wChecked}><Card style={{ padding: '24px 32px' }}><Stat value="558" label="tests passing (420 + 138)" /></Card></Rise>
     </div>
     <Chapter kicker="How it was built" title="PyCharm + Claude Agent in JetBrains Air" at={0.1} />
   </AbsoluteFill>
-)
+  )
+}
 
 // ---------------------------------------------------------------- 11. close
 const Close: React.FC = () => {
