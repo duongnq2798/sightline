@@ -224,9 +224,20 @@ def smaller_lift(s: dict) -> tuple[float | None, dict | None, bool]:
     return lift, base, False
 
 
+def is_setup_map_standard(s: dict) -> bool:
+    """The one map-standard rule (SELF_REVIEW issue 56), used by the label, the chip, the score and the self-scout
+    kind: a usable baseline (20 or more comparable league rounds) and the smaller of the two lifts under 1.25.
+    Other teams do the same about as often in at least one of the circles."""
+    base = s.get("baseline")
+    if not base or base.get("n", 0) < 20:
+        return False
+    eff, eff_base, _ = smaller_lift(s)
+    return is_map_standard_for_self_scout(eff, eff_base)
+
+
 def setup_label(s: dict) -> str | None:
-    """'team_specific' (lift 2 or more in both circles), 'spot_only' (2 or more in the team's circle only),
-    'map_standard' (under 1.25 in the team's circle, as before issue 43), 'between', or None without a usable
+    """'team_specific' (lift 2 or more in both circles), 'map_standard' (the smaller lift under 1.25, issue 56),
+    'spot_only' (2 or more in the team's circle, under 2 in the area), 'between', or None without a usable
     baseline (fewer than 20 comparable league rounds)."""
     base, lift = s.get("baseline"), s.get("lift")
     if not base or base.get("n", 0) < 20:
@@ -234,10 +245,10 @@ def setup_label(s: dict) -> str | None:
     eff, _, _ = smaller_lift(s)
     if eff is not None and eff >= 2:
         return "team_specific"
+    if is_setup_map_standard(s):
+        return "map_standard"
     if lift is not None and lift >= 2:
         return "spot_only"
-    if lift is not None and lift < 1.25:
-        return "map_standard"
     return "between"
 
 
@@ -275,7 +286,9 @@ def setup_context(s: dict) -> str:
         return (f"Twice the league at this spot, not in the area: at least twice as often as other teams "
                 f"{spot}, but under twice as often within {_metres(area['radius'])}: {team}{others}.")
     if label == "map_standard":
-        return f"Map-standard: other teams do the same about as often in comparable rounds: {team}{others}."
+        _, eff_base, by_area = smaller_lift(s)
+        circle = f"within {_metres(eff_base['radius'] if by_area else s['radius'])}, " if two else ""
+        return f"Map-standard: {circle}other teams do the same about as often in comparable rounds: {team}{others}."
     return f"League rate in comparable rounds: {team}{others}."
 
 
@@ -375,7 +388,7 @@ def _setup_findings(team_id: str, map_name: str, classes: tuple[str, ...], since
             alt = setups.alternative_spot(map_name, side, team_id, s) if self_scout else None
             scout_kind = None
             if self_scout:
-                scout_kind = ("map_standard" if is_map_standard_for_self_scout(eff_lift, eff_base)
+                scout_kind = ("map_standard" if is_setup_map_standard(s)
                               else "tell_alternative" if alt is not None else "tell")
             out.append({
                 "id": f"setup:{s['id']}", "kind": "utility_setup", "class": s["class"], "side": side,

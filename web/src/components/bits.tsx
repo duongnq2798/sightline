@@ -112,7 +112,8 @@ export function smallerLift(lift: number | null | undefined, areaLift: number | 
 }
 
 /** The league label, decided as findings.setup_label: team-specific only when the lift is 2 or more in both the
- *  team's circle and the area circle (SELF_REVIEW issue 43); map-standard by the team's circle, as before.
+ *  team's circle and the area circle (SELF_REVIEW issue 43); map-standard when the smaller lift is under 1.25, the
+ *  one rule the label, the score and the self-scout kind also use (issue 56).
  *  With two circles every multiple names the circle it comes from (issue 44), and the rate bar prints that circle's
  *  league rate, so the chip's multiple is the card's rate over a league rate the card prints. */
 export function Lift({ lift, baseline, area, areaLift, radius }: {
@@ -127,13 +128,13 @@ export function Lift({ lift, baseline, area, areaLift, radius }: {
   const within = two ? ` within ${fromArea ? metres1(area!.radius) : ownRadius(c as Circles & { area: AreaRate })}` : ''
   // Lifts print rounded down (liftText), so a value under 2 never reads as reaching the bar (issue 47).
   if (eff !== null && eff >= 2) return <span className="lift specific" title={`At least twice as often as other teams in comparable rounds${two ? ', at this spot and in the area around it' : ''}`}>Team-specific · {liftText(eff)}× league{within}</span>
+  if (eff !== null && eff < 1.25) return <span className="lift" title={`Other teams do this about as often${within}`}>Map-standard · {liftText(eff)}× league{within}</span>
   if (lift != null && lift >= 2 && area && areaLift != null) {
     // "Spot, not area" (label key spot_only): twice the league at the exact spot, not in the area. Nothing here calls the
     // league share rare: at a 45% share the team is still at least twice as often at the spot.
     const own = two ? ` within ${ownRadius(c as Circles & { area: AreaRate })} of this spot` : ' at this spot'
     return <span className="lift" title={`At least twice as often as other teams${own}, but under twice as often within ${metres1(area.radius)}: other teams ${share(area)} there`}>Spot, not area · {liftText(areaLift)}× league within {metres1(area.radius)}</span>
   }
-  if (lift != null && lift < 1.25) return <span className="lift" title="Other teams do this about as often">Map-standard</span>
   if (eff === null) return null
   return <span className="lift">{liftText(eff)}× league{within}</span>
 }

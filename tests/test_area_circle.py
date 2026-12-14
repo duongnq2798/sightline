@@ -79,13 +79,15 @@ def test_a_wide_circle_is_its_own_area_circle():
     assert findings.setup_context(s) == "Team-specific: at least twice as often as other teams in comparable rounds: other teams 10% (10/100)."
 
 
-def test_map_standard_is_still_decided_by_the_teams_own_circle():
+def test_map_standard_is_decided_by_the_smaller_lift():
+    """Issue 56: one rule for the label, the chip, the score and the self-scout kind (was the team's circle alone)."""
     base, area = stats.rate(80, 100).as_dict(), stats.rate(90, 100).as_dict()
     s = {"radius": 260.0, "lift": 1.1, "baseline": base, "area_baseline": {**area, "radius": 800.0}, "area_lift": 0.98}
     assert findings.setup_label(s) == "map_standard"
     base = stats.rate(50, 100).as_dict()
     s = {"radius": 260.0, "lift": 1.6, "baseline": base, "area_baseline": {**area, "radius": 800.0}, "area_lift": 0.9}
-    assert findings.setup_label(s) == "between"
+    assert findings.setup_label(s) == "map_standard"  # was "between": the area lift 0.9 is the smaller
+    assert findings.setup_label({**s, "area_lift": 1.4}) == "between"
     assert findings.setup_label({**s, "baseline": stats.rate(1, 10).as_dict()}) is None  # under 20 league rounds
 
 
@@ -122,7 +124,8 @@ def test_score_and_self_scout_opening_use_the_smaller_lift(synth_store, monkeypa
     area = spot_only["area_baseline"]
     assert spot_only["score"] == pytest.approx(r["lo"] * findings._distinctiveness(0.8 / 0.70, area))
     assert spot_only["score"] < alone["score"] == pytest.approx(r["lo"] * findings._distinctiveness(10.0, alone["baseline"]))
-    assert spot_only["label"] == "spot_only" and alone["label"] == "team_specific"
+    # Area lift 1.14 is under 1.25: map-standard by the one rule (issue 56), as its score and kind already were.
+    assert spot_only["label"] == "map_standard" and alone["label"] == "team_specific"
     assert spot_only["self_scout_note"].startswith("An opponent scouting you would see")
     assert "other teams do the same in 70% of comparable rounds (70/100) within 8 m" in spot_only["self_scout_note"]
     assert alone["self_scout_note"].startswith("An opponent scouting you would see")

@@ -76,10 +76,10 @@ describe('a setup card names the circle of every league number (issue 44)', () =
     expect(ruleBreak(html)).toBeNull()
   })
 
-  it('"between" with the area lift the smaller: the chip names 8 m', () => {
+  it('area lift the smaller and under 1.25: map-standard, and the chip names 8 m (issue 56)', () => {
     // 82% (65/79); 47% within 3.2 m; 81% within 8 m.
     const html = card(setupFinding(rate(65, 79), rate(470, 1000), 320, area(810, 1000)))
-    expect(chipOf(html)).toBe('1.0× league within 8 m')
+    expect(chipOf(html)).toBe('Map-standard · 1.0× league within 8 m')
     expect(leagueOf(html)).toBe('league 47% within 3.2 m, 81% within 8 m')
     expect(ruleBreak(html)).toBeNull()
   })
