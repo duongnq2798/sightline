@@ -51,6 +51,13 @@ export function selfScoutLead(kind: SelfScoutKind | null | undefined): string {
   if (kind === 'map_standard') return 'Little to read'
   return 'Self-scout'
 }
+/** Who a view's text is about (SELF_REVIEW issue 55): the scouted team ("they") or, in self-scout, the reader's
+ *  own team ("you"), so headers and sentences address the team the way the findings do. */
+export function person(selfScout: boolean) {
+  return selfScout
+    ? { they: 'you', their: 'your', They: 'You', Their: 'Your', Them: 'You' }
+    : { they: 'they', their: 'their', They: 'They', Their: 'Their', Them: 'Them' }
+}
 export const ci = (r: Rate) => `${pct(r.lo)}–${pct(r.hi)}`
 export const frac = (r: Rate) => `${r.k}/${r.n}`
 /** A team rate in running text: "64% (16/25, 95% CI 24%–91%)". */

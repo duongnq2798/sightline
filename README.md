@@ -19,7 +19,7 @@ Built for the Cloud9 × JetBrains *Sky's The Limit* Hackathon 2026, Category 1 (
 | **Match sheet** | "What do I hand the players?" | Pinned findings as a printable one-page brief, each with its map, the call, and the evidence line. |
 | **Round replay** | "Show me." | Every cast, kill, plant and recorded position in one round, on a scrubber. |
 
-Scouting Cloud9 itself switches to **self-scout** mode: the same findings, phrased as habits an opponent could read, with a counted alternative where the league has one.
+Scouting Cloud9 itself switches to **self-scout** mode: the same findings addressed to the team ("Your opening duel is at A Top … You won 6 of those 11"; the Attack view reads "Where you hit"), each with a note on what an opponent could read and a counted alternative where the league has one.
 
 ## Trust model
 

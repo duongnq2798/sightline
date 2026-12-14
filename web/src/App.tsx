@@ -140,8 +140,8 @@ function Shell({ meta }: { meta: Meta }) {
             {tab === 'tendencies' && <Tendencies findings={findings} geom={geom} isPinned={(f) => !!pinScope && isPinned(pins, pinScope, f)} togglePin={togglePin}
               onRound={(r, player) => setReplay({ r, player })} selfScout={selfScout} teamName={team.name} mapName={map} />}
             {tab === 'utility' && <Utility team={team.team_id} map={map} lastN={lastN} geom={geom} onRound={(r, player) => setReplay({ r, player })} />}
-            {tab === 'operator' && <Operator team={team.team_id} map={map} lastN={lastN} geom={geom} onRound={(r, player) => setReplay({ r, player })} />}
-            {tab === 'attack' && <Attack team={team.team_id} map={map} lastN={lastN} geom={geom} onRound={(r) => setReplay({ r })} />}
+            {tab === 'operator' && <Operator team={team.team_id} map={map} lastN={lastN} geom={geom} selfScout={selfScout} onRound={(r, player) => setReplay({ r, player })} />}
+            {tab === 'attack' && <Attack team={team.team_id} map={map} lastN={lastN} geom={geom} selfScout={selfScout} onRound={(r) => setReplay({ r })} />}
           </>
         )}
         {tab === 'sheet' && <MatchSheet items={pins} unpin={(key) => setPins((ps) => unpin(ps, key))} clear={() => setPins(() => [])} analysis={analysis} source={meta.build.source} dropped={dropped} failedScopes={failedScopes} />}

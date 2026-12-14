@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { api, type LastN, type MapGeom, type OpCluster, type Rate, type RoundRef, type Side } from '../api'
 import { ConfGlyph, Empty, ErrorBox, RateBar, Skeleton, sideColor } from '../components/bits'
 import { MapView } from '../components/MapView'
-import { ci, clock, frac, pct, roundsShown, spawnAxis, title } from '../format'
+import { ci, clock, frac, pct, person, roundsShown, spawnAxis, title } from '../format'
 import { useAsync, type Async } from '../hooks'
 
 const ECON: [keyof import('../api').OpSide['by_economy'], string][] = [['pistol', 'Pistol'], ['eco', 'Eco'], ['half', 'Half buy'], ['full', 'Full buy']]
@@ -23,8 +23,8 @@ export function HBar({ label, r, color }: { label: string; r: Rate | null | unde
   )
 }
 
-export function Operator({ team, map, lastN, geom, onRound }: {
-  team: string; map: string; lastN: LastN; geom: Async<MapGeom>; onRound: (r: RoundRef, player?: string | null) => void
+export function Operator({ team, map, lastN, geom, onRound, selfScout = false }: {
+  team: string; map: string; lastN: LastN; geom: Async<MapGeom>; onRound: (r: RoundRef, player?: string | null) => void; selfScout?: boolean
 }) {
   const res = useAsync(() => api.operator(team, map, lastN), [team, map, lastN])
   const [side, setSide] = useState<Side>('defender')
@@ -86,7 +86,7 @@ export function Operator({ team, map, lastN, geom, onRound }: {
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', font: '11px var(--f-ledger)', color: 'var(--muted)' }}><span>Passive</span><span>League median</span><span>Aggressive</span></div>
                         <p style={{ margin: '10px 0 0', fontSize: 13 }}>
-                          Their median Operator position is further forward than {Math.round(ag.percentile)}% of {ag.league_teams} other teams' medians on this side. <span className="muted">{ag.samples} positions; teams ranked need {ag.min_team_samples}+ positions.</span>
+                          {person(selfScout).Their} median Operator position is further forward than {Math.round(ag.percentile)}% of {ag.league_teams} other teams' medians on this side. <span className="muted">{ag.samples} positions; teams ranked need {ag.min_team_samples}+ positions.</span>
                         </p>
                       </>
                     )}

@@ -2,16 +2,17 @@ import { useState } from 'react'
 import { api, type LastN, type Economy, type MapGeom, type RoundRef } from '../api'
 import { Empty, ErrorBox, Skeleton } from '../components/bits'
 import { MapView } from '../components/MapView'
-import { ci, clock, frac, pct, roundsShown } from '../format'
+import { ci, clock, frac, pct, person, roundsShown } from '../format'
 import { useAsync, type Async } from '../hooks'
 import { HBar } from './Operator'
 
 const ECON_LABEL: Record<Economy, string> = { pistol: 'Pistol', eco: 'Eco', half: 'Half buy', full: 'Full buy' }
 const ECONS = Object.keys(ECON_LABEL) as Economy[]
 
-export function Attack({ team, map, lastN, geom, onRound }: {
-  team: string; map: string; lastN: LastN; geom: Async<MapGeom>; onRound: (r: RoundRef) => void
+export function Attack({ team, map, lastN, geom, onRound, selfScout = false }: {
+  team: string; map: string; lastN: LastN; geom: Async<MapGeom>; onRound: (r: RoundRef) => void; selfScout?: boolean
 }) {
+  const w = person(selfScout)
   const res = useAsync(() => api.attack(team, map, lastN), [team, map, lastN])
   const [picked, setEcon] = useState<Economy>('full')
   const [site, setSite] = useState<string | null>(null)
@@ -23,7 +24,7 @@ export function Attack({ team, map, lastN, geom, onRound }: {
   return (
     <div className="workspace">
       <section className="col" aria-labelledby="at-h">
-        <div className="col-head"><h2 id="at-h">Where they hit</h2><span className="ledger muted" style={{ fontSize: 11 }}>{a?.rounds ?? '–'} attack rounds</span></div>
+        <div className="col-head"><h2 id="at-h">Where {w.they} hit</h2><span className="ledger muted" style={{ fontSize: 11 }}>{a?.rounds ?? '–'} attack rounds</span></div>
         <div className="seg" style={{ margin: '0 16px 12px' }} role="group" aria-label="Economy">
           {econKeys.map((k) => <button key={k} className="chip" aria-pressed={econ === k} onClick={() => setEcon(k)}>{ECON_LABEL[k]} <span className="n">{a!.by_economy[k]!.rounds}</span></button>)}
         </div>
@@ -37,7 +38,7 @@ export function Attack({ team, map, lastN, geom, onRound }: {
                 <h4>Plant site · {ECON_LABEL[econ]}</h4>
                 {a!.sites.map((s) => <HBar key={s.id} label={`Site ${s.label}`} r={cur.sites[s.id]} color="var(--atk)" />)}
                 <table className="data" style={{ marginTop: 8 }}>
-                  <thead><tr><th>Site</th><th style={{ textAlign: 'right' }}>Them</th><th style={{ textAlign: 'right' }}>Chance</th><th style={{ textAlign: 'right' }}>League</th><th style={{ textAlign: 'right' }}>Lean</th></tr></thead>
+                  <thead><tr><th>Site</th><th style={{ textAlign: 'right' }}>{w.Them}</th><th style={{ textAlign: 'right' }}>Chance</th><th style={{ textAlign: 'right' }}>League</th><th style={{ textAlign: 'right' }}>Lean</th></tr></thead>
                   <tbody>
                     {a!.sites.map((s) => {
                       const lg = cur.league[s.id]
@@ -47,7 +48,7 @@ export function Attack({ team, map, lastN, geom, onRound }: {
                   </tbody>
                 </table>
                 <p className="muted" style={{ margin: '8px 0 0', fontSize: 12 }}>
-                  Share of their plants by site. {cur.planted} of {cur.rounds} rounds planted; {cur.no_plant} without a plant.
+                  Share of {w.their} plants by site. {cur.planted} of {cur.rounds} rounds planted; {cur.no_plant} without a plant.
                   A lean needs at least 6 plants from 3 games and a lower bound above both chance and the league's share in {ECON_LABEL[econ].toLowerCase()} rounds{cur.tests ? `, corrected for the ${cur.tests} economy-site cells tested` : ''}.
                 </p>
               </div>
@@ -59,7 +60,7 @@ export function Attack({ team, map, lastN, geom, onRound }: {
                       <div className="mark" style={{ left: `calc(${cur.predictability * 100}% - 1.5px)` }} />
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', font: '11px var(--f-ledger)', color: 'var(--muted)' }}><span>Spread evenly</span><span>Always the same site</span></div>
-                    <p style={{ margin: '10px 0 0', fontSize: 13 }}>{pct(cur.predictability)} predictable: one minus the normalised entropy of their plant-site choice.</p>
+                    <p style={{ margin: '10px 0 0', fontSize: 13 }}>{pct(cur.predictability)} predictable: one minus the normalised entropy of {w.their} plant-site choice.</p>
                   </>
                 )}
               </div>
@@ -123,7 +124,7 @@ export function Attack({ team, map, lastN, geom, onRound }: {
                 ))}
               </ul>
             </div>
-          ) : <Empty title="Pick a site">Every round they planted there opens as a replay.</Empty>}
+          ) : <Empty title="Pick a site">Every round {w.they} planted there opens as a replay.</Empty>}
         </div>
       </aside>
     </div>

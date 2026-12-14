@@ -13,6 +13,7 @@ come from the data.
 from __future__ import annotations
 
 import math
+import re
 
 from sightline.analysis import attack, duels, maps, operator, setups, stats
 from sightline.analysis.scope import Scope
@@ -765,6 +766,30 @@ def league_summary(fs: list[dict]) -> dict:
     return {"lines": lines, "empty": None if lines else SUMMARY_EMPTY, "rule": SUMMARY_RULE}
 
 
+_YOU = {"they": "you", "their": "your", "them": "you", "theirs": "yours", "themselves": "yourselves"}
+_PRONOUN = re.compile(r"\b(they|their|them|theirs|themselves)\b", re.IGNORECASE)
+_SENTENCE = re.compile(r"(?<=[.!?:])\s+")
+
+
+def second_person(text: str) -> str:
+    """A finding statement addressed to the team itself, for self-scout (SELF_REVIEW issue 55): "Their opening duel"
+    becomes "Your opening duel", "They won" "You won". The templates are written in the third person about the
+    scouted team; a pronoun that follows "other teams" in the same sentence is about those teams and is kept
+    ("Other teams field one in 31% of their defense rounds")."""
+    out = []
+    for sentence in _SENTENCE.split(text):
+        cut = sentence.lower().find("other teams")
+        def swap(m: re.Match) -> str:
+            if cut != -1 and m.start() > cut:
+                return m.group(0)
+            w = _YOU[m.group(0).lower()]
+            return w.capitalize() if m.group(0)[0].isupper() else w
+        out.append(_PRONOUN.sub(swap, sentence))
+    # Re-join with the separators the split consumed (always one space in the templates).
+    seps = _SENTENCE.findall(text)
+    return "".join(s + (seps[i] if i < len(seps) else "") for i, s in enumerate(out))
+
+
 def findings(team_id: str, map_name: str, since: str | None = None, self_scout: bool = False,
              last_n: int | None = None) -> list[dict]:
     """All findings for one team and map. ``last_n`` limits the team's games to its most recent N on this map;
@@ -775,5 +800,8 @@ def findings(team_id: str, map_name: str, since: str | None = None, self_scout: 
     fs += _operator_findings(team_id, map_name, since, self_scout, last_n)
     fs += _attack_findings(team_id, map_name, since, self_scout, last_n)
     fs += duel_findings(team_id, map_name, since, self_scout, last_n)
+    if self_scout:
+        for f in fs:
+            f["statement"] = second_person(f["statement"])
     fs.sort(key=lambda f: f["score"], reverse=True)
     return fs
