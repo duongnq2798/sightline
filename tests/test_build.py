@@ -65,6 +65,20 @@ def data_repo(tmp_path, monkeypatch):
     return data
 
 
+def test_a_build_that_fails_in_its_last_step_leaves_the_old_store_in_use(data_repo, monkeypatch):
+    """Issue 59: the map column and the indexes are added before the new file takes the old one's place."""
+    config.CACHE_DIR.mkdir(parents=True)
+    config.DB_PATH.write_bytes(b"the old store")
+
+    def fail(path=None):
+        raise RuntimeError("stopped while adding indexes")
+
+    monkeypatch.setattr(build_mod, "enrich", fail)
+    with pytest.raises(RuntimeError):
+        build_mod.build(workers=1)
+    assert config.DB_PATH.read_bytes() == b"the old store"
+
+
 def test_build_writes_a_complete_store_and_survives_a_broken_feed(data_repo):
     db_path = build_mod.build(workers=1)
     db = sqlite3.connect(db_path)

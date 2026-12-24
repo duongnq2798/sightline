@@ -293,16 +293,16 @@ CAST_COUNTER_ENDINGS = {
 }
 
 
-def _cast_setup(cls, side):
+def _cast_setup(cls, side, t=12.0):
     s = _fake_setup(8.0, 3, 30, side=side, cls=cls)
-    return {**s, "position_is_device": False, "ability_name": "Test Cast"}
+    return {**s, "position_is_device": False, "ability_name": "Test Cast", "timing": {"median": t}}
 
 
 @pytest.mark.parametrize("cls,side", sorted(CAST_COUNTER_ENDINGS))
 def test_caster_position_counters_say_where_it_is_cast_from(monkeypatch, cls, side):
     (f,) = _setup_finding(monkeypatch, _cast_setup(cls, side))
     assert f["counter"].startswith("Their Test Cast is cast from the same spot ")
-    assert "during the buy phase, with the same aim (consistency 0.90); where it lands is not in the data. " in f["counter"]
+    assert "around 0:12 into the round, with the same aim (consistency 0.90); where it lands is not in the data. " in f["counter"]
     assert f["counter"].endswith(CAST_COUNTER_ENDINGS[(cls, side)])
 
 
@@ -310,11 +310,23 @@ def test_caster_position_counters_say_where_it_is_cast_from(monkeypatch, cls, si
 def test_a_caster_counter_states_only_the_timing_it_counted(monkeypatch, cls, side):
     """Issue 54: the counted timing is the cast time ("during the buy phase", "around 0:12"); nothing in the data
     says when their execute starts, so no counter says so."""
-    (f,) = _setup_finding(monkeypatch, _cast_setup(cls, side))
+    for t, said in ((12.0, "around 0:12"), (-10.0, "during the buy phase")):
+        (f,) = _setup_finding(monkeypatch, _cast_setup(cls, side, t))
+        c = f["counter"].lower()
+        for words in ("execute", "as their", "when they push", "retake starts", "entry"):
+            assert words not in c, (words, f["counter"])
+        assert said in c  # the one timing counted for this synthetic setup
+
+
+@pytest.mark.parametrize("cls", ["smoke", "stall", "damage", "recon", "flash", "thrown"])
+@pytest.mark.parametrize("side", ["defender", "attacker"])
+def test_a_buy_phase_cast_is_never_countered_by_fighting_the_caster(monkeypatch, cls, side):
+    """Issue 60: until the barriers drop nobody can reach the caster or push, so the counter is about the opening."""
+    (f,) = _setup_finding(monkeypatch, _cast_setup(cls, side, -10.0))
     c = f["counter"].lower()
-    for words in ("execute", "as their", "when they push", "retake starts", "entry"):
+    for words in ("contest the", "punish", "time your push", "reposition when"):
         assert words not in c, (words, f["counter"])
-    assert "during the buy phase" in c  # the one timing counted for this synthetic setup
+    assert "before the barriers drop" in c and "during the buy phase" in c
 
 
 @pytest.mark.parametrize("side", ["defender", "attacker"])

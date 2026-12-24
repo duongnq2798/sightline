@@ -85,6 +85,13 @@ describe('reading stored pins', () => {
     expect(isFindingShape({ ...finding('x'), layer: { type: 'unknown' } })).toBe(false)
   })
 
+  it('keeps a stored pin of every layer the app draws (issue 58)', () => {
+    for (const type of ['setup', 'operator', 'operator_cluster', 'operator_axis', 'plants', 'duel']) {
+      const p = pin(A, { ...finding('x'), layer: { ...finding('x').layer, type } as Finding['layer'] })
+      expect(readPins([p]), type).toMatchObject({ pins: [{ team: 'T1' }], dropped: 0 })
+    }
+  })
+
   it('migrates an old-shape pin: all games, legacy, stale so it is refreshed', () => {
     const old = { finding: finding('wall'), team: 'T1', teamName: 'Team One', map: 'mapone', selfScout: false, pinnedAt: '2026-12-12T09:00:00Z' }
     const { pins: [p], dropped } = readPins([old])

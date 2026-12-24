@@ -205,10 +205,8 @@ def build(limit: int | None = None, workers: int | None = None, only: set[str] |
     ])
     db.commit()
     db.close()
-    if config.DB_PATH.exists():
-        config.DB_PATH.unlink()
-    tmp.rename(config.DB_PATH)
-    enrich(config.DB_PATH)
+    enrich(tmp)  # before the swap, so a build stopped here leaves the old store in use (issue 59)
+    tmp.replace(config.DB_PATH)
     print(f"Built {config.DB_PATH} from {done - len(errors)} series in {time.time() - started:.0f}s "
           f"({len(errors)} errors, {incomplete} incomplete rounds skipped, "
           f"{replayed} rounds replayed after a restore, earlier attempt dropped)")

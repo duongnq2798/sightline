@@ -70,11 +70,14 @@ def _pct_apart(lo: float, *refs: float) -> tuple[str, ...]:
     return out
 
 
+BUY_PHASE_BEFORE = -1  # seconds; a cast earlier than this was made with the barriers up
+
+
 def _clock(t: float | None) -> str:
     """Round time phrase. t < 0 is the buy phase; barriers drop at t = 0."""
     if t is None:
         return "at an unknown time"
-    if t < -1:
+    if t < BUY_PHASE_BEFORE:
         return "during the buy phase"
     if t < 3:
         return "as the barriers drop"
@@ -123,6 +126,20 @@ COUNTERS_CAST = {
     },
 }
 
+
+# Cast in the buy phase (issue 60): the barriers are still up, so nobody can reach the caster or push yet, and the
+# advice is about the opening. Placeables are left out: a device that is set early is still there to be cleared.
+_BARRIERS = "It is cast before the barriers drop, so you cannot contest it: "
+COUNTERS_BUY = {
+    "smoke": _CAST_FROM + _BARRIERS + "plan your opening for the sightline along that aim line to be cut.",
+    "stall": _CAST_FROM + _BARRIERS + "plan an opening that does not depend on that aim line.",
+    "damage": _CAST_FROM + _BARRIERS + "do not stand on that aim line then.",
+    "recon": _CAST_FROM + _BARRIERS + "stay off that aim line until the round starts, or show a false setup on it.",
+    "flash": _CAST_FROM + _BARRIERS + "do not hold on that aim line as they drop.",
+    "thrown": "Their {ability} is thrown from the same spot {where} {time}, aimed the same way (aim consistency {r}). "
+              "It is thrown before the barriers drop, so you cannot contest it, and where it lands is not in the data: "
+              "walk that aim line in practice to find the trap.",
+}
 
 COUNTERS_FLANK = ("Their attack flank is watched by {ability} {where}. A retake or lurk through that path will be detected: "
                   "break it first or rotate through another route.")
@@ -379,6 +396,8 @@ def _setup_findings(team_id: str, map_name: str, classes: tuple[str, ...], since
                 tpl = COUNTERS_FLANK
             elif s["class"] == "placeable" and not detects:
                 tpl = COUNTER_PLACED
+            elif s["class"] != "placeable" and s["timing"]["median"] is not None and s["timing"]["median"] < BUY_PHASE_BEFORE:
+                tpl = COUNTERS_BUY.get(s["class"], COUNTERS_BUY["stall"])
             elif s["class"] in COUNTERS:
                 tpl = COUNTERS[s["class"]]
             else:  # smoke, stall, damage and anything unclassified: located at the caster

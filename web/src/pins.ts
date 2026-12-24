@@ -88,7 +88,7 @@ export function mergeRefreshed(pins: Pin[], s: PinScope, findings: Finding[], a:
 
 // --- reading stored pins ---------------------------------------------------------------------------------------
 
-const LAYERS = ['setup', 'operator', 'operator_cluster', 'plants', 'duel']
+const LAYERS = ['setup', 'operator', 'operator_cluster', 'operator_axis', 'plants', 'duel'] // every Layer type in api.ts
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
 const isStr = (v: unknown): v is string => typeof v === 'string'

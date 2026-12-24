@@ -89,6 +89,8 @@ A placeable set on attack is described as watching the flank only when it sits n
 
 Counters for smoke, stall and damage setups (located at the caster) say where the ability is cast from, when (the cast time the finding counted, such as "during the buy phase") and with what aim, and that where it lands is not in the data. Since issue 54 none says when the team's execute or push starts, which is not counted: the attack smoke counter reads "Expect the sightline along that aim line to be cut then: be ready to reposition when it lands, or punish the caster at that spot", the attack stall counter "Expect it then: …". On the local store (84 team-maps) 72 scouting counters change (70 smoke, 2 stall, on 48 team-maps); nothing else changes.
 
+Since issue 60, a cast made in the buy phase (more than 1 second before the barriers drop) has its own counters. Nobody can reach the caster or push while the barriers are up, so these say that the cast cannot be contested and speak about the opening: for a smoke, "It is cast before the barriers drop, so you cannot contest it: plan your opening for the sightline along that aim line to be cut." No number, rate, score or order changes.
+
 ## What this is not
 
 - Not a prediction model. It describes recorded past games.
