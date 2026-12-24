@@ -62,7 +62,7 @@ Last updated 2026-12-25. Read this first when picking the project up in a new se
 - **Checked** by five independent reviewers against the code and the store, and the install steps were run in a clean clone on Windows (build with `--limit 5`). Not run: macOS, Linux, Node 22.
 - **Fixed from that check:** issues 58 (a pin was lost on reload), 59 (the build swapped files too early) and 60 (buy-phase counters told players to contest a caster nobody can reach). The video on YouTube was recorded before issue 60 and shows the old sentence.
 - **Issue 61, found while re-recording the video:** the match sheet printed two pins on four pages, and landscape cut the sheet off. Fixed with its own print layout.
-- **Open:** no professional coach has tried it; the video has been re-recorded for `ANALYSIS_VERSION` 44 (`video/out/sightline-demo.mp4`, git-ignored) and waits for the owner to upload it; then replace https://youtu.be/VdsZnRQ_pV8 everywhere (repository and Devpost).
+- **Open:** no professional coach has tried it; the video has been re-recorded for `ANALYSIS_VERSION` 44 (`video/out/sightline-demo-v44.mp4`, git-ignored; YouTube title and description in `video/out/youtube.txt`) and waits for the owner to upload it. Then replace https://youtu.be/VdsZnRQ_pV8 everywhere (repository, Devpost and the judge guide PDF), drop the notes that the video shows the old counter, and send the changed texts to Devpost again (`story.md`, `testing.md` and `jetbrains.md` now say 142 Vitest tests).
 - **Devpost form filled on 2026-12-25:** story, 24 tags, 8 gallery images with captions, five judge texts, the contribution text and `Sightline-judge-guide.pdf`. The page was opened again afterwards and everything was there.
 
 ## Next work, in order

@@ -68,7 +68,8 @@ await shot('haven', {
 })
 
 // Evidence list, then one round's replay
-await aside.evaluate((el) => { const ul = el.querySelector('ul.rounds'); el.scrollTop = ul.offsetTop - 120 })
+// The first round 100 px below the panel's top edge, so it is on screen when the cursor clicks it.
+await aside.evaluate((el) => { el.scrollTop += el.querySelector('ul.rounds').getBoundingClientRect().top - el.getBoundingClientRect().top - 100 })
 await page.waitForTimeout(400)
 const firstRound = page.locator('aside ul.rounds button, aside ul.rounds li').first()
 await shot('haven_rounds', { rounds: page.locator('aside ul.rounds'), firstRound })
@@ -124,6 +125,7 @@ await page.waitForTimeout(500)
 await shot('ascent_op', { card: opCard, statement: page.locator('aside .statement'), counter: page.locator('aside .counter').first(), kv: page.locator('aside dl.kv') })
 await page.locator('button.pin').first().click()
 await page.waitForTimeout(300)
+await shot('ascent_pinned')
 
 // Match sheet with the two NRG pins
 await page.getByRole('tab', { name: 'Match sheet' }).click()
@@ -153,6 +155,13 @@ const shear = card('Shear at attacker spawn')
 await shear.click()
 await page.waitForTimeout(500)
 await shot('c9_lotus', { card: shear, statement: page.locator('aside .statement'), note: page.locator('aside .counter').first(), kv: page.locator('aside dl.kv'), map: page.locator('.map-frame'), picker: page.locator('button.picker-btn'), summary: page.locator('.league-summary') })
+
+// The self-scout note scrolled fully into view
+await aside.evaluate((el) => { el.scrollTop += el.querySelector('.counter').getBoundingClientRect().bottom - el.getBoundingClientRect().bottom + 40 })
+await page.waitForTimeout(300)
+await shot('c9_note', { note: page.locator('aside .counter').first() })
+await aside.evaluate((el) => { el.scrollTop = 0 })
+await page.waitForTimeout(300)
 
 // Recency: Last 10
 const last10 = page.getByRole('button', { name: 'Last 10' })

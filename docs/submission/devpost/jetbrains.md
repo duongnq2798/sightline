@@ -6,7 +6,7 @@ Sightline was developed in PyCharm 2026.3 and with the Claude Agent in JetBrains
 PYCHARM 2026.3
 - Interpreter and project set-up.
 - Shared run configurations for serve, tests, check and cache warm-up, committed in .idea/runConfigurations/, so anyone who opens the project in PyCharm can run it with one click.
-- The test runner with coverage. It first showed how thin the analysis tests were (10-22% on the analysis modules) and set the target for the test work Air then did. After it: 94% line coverage (measured 2026-12-14). Today there are 433 pytest tests and 139 Vitest tests on the frontend.
+- The test runner with coverage. It first showed how thin the analysis tests were (10-22% on the analysis modules) and set the target for the test work Air then did. After it: 94% line coverage (measured 2026-12-14). Today there are 433 pytest tests and 142 Vitest tests on the frontend.
 - The HTTP Client. api.http calls every API route and checks each answer's shape and rules, such as k never above n and the rate inside its interval.
 
 JETBRAINS AIR (Claude Agent, inside PyCharm)

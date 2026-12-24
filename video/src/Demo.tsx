@@ -116,18 +116,18 @@ const IntroApp: React.FC<{ o: number }> = ({ o }) => {
   const chips = [
     { at: wNo - o, text: 'No AI guesswork' },
     { at: wEvery - o, text: 'Every sentence: counted rounds' },
-    { at: wRate - o, text: 'Every rate: a 95% interval' },
+    { at: wRate - o, text: 'Every habit: a 95% interval' },
   ]
   return (
     <AppFrame
       layers={[{ src: S('nrg_lotus'), at: 0 }, { src: S('limits'), at: wEvery - 0.2 - o }]}
-      cam={[{ at: 0, zoom: 1 }, { at: 1.4, box: [0, 0, 1440, 330], dur: 1.6 }, { at: wEvery - 0.2 - o, box: boxOf('limits', 'dialog'), pad: 20, dur: 1.2 }]}
-      spots={[{ box: boxOf('nrg_lotus', 'proofline'), from: 1.6, to: 4.2, spotlight: false, label: 'Built from official GRID data' }]}
+      cam={[{ at: 0, zoom: 1 }, { at: 1.2, box: [0, 0, 760, 330], pad: 0, dur: 1.4 }, { at: wEvery - 0.2 - o, box: [420, 59, 720, 783], pad: 20, dur: 1.2 }]}
+      spots={[{ box: [18, 6, 624, 14], from: 2.2, to: 4.2, spotlight: false }]}
     >
-      <div style={{ position: 'absolute', right: 120, top: 150, display: 'flex', flexDirection: 'column', gap: 18, alignItems: 'flex-end' }}>
+      <div style={{ position: 'absolute', right: 24, top: 150, display: 'flex', flexDirection: 'column', gap: 18, alignItems: 'flex-end' }}>
         {chips.map((ch) => (
           <Rise key={ch.text} at={ch.at} until={9.9}>
-            <div style={{ padding: '14px 24px', borderRadius: 12, background: c.accent, color: c.accentInk, fontFamily: fonts.proclaim, fontWeight: 600, fontSize: 40, textTransform: 'uppercase', letterSpacing: '0.03em', boxShadow: '0 20px 60px rgba(0,0,0,.5)' }}>{ch.text}</div>
+            <div style={{ padding: '12px 20px', borderRadius: 12, background: c.accent, color: c.accentInk, fontFamily: fonts.proclaim, fontWeight: 600, fontSize: 36, textTransform: 'uppercase', letterSpacing: '0.03em', boxShadow: '0 20px 60px rgba(0,0,0,.5)' }}>{ch.text}</div>
           </Rise>
         ))}
       </div>
@@ -157,12 +157,12 @@ const Bars: React.FC<{ at: number; until: number }> = ({ at, until }) => {
   )
   return (
     <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center', opacity: o }}>
-      <Card style={{ width: 1180, padding: '50px 60px 20px', scale: String(0.96 + 0.04 * o) }}>
+      <Card style={{ width: 1260, padding: '50px 60px 20px', scale: String(0.96 + 0.04 * o) }}>
         <Kicker>Toxic Screen from the same spot · Haven defense</Kicker>
         <div style={{ height: 34 }} />
-        {row("s0m (NRG)", '30 of 41 rounds · 3 games', 73.2, c.accent, p)}
-        {row("Other teams' Vipers, at that spot", '66 of 1,458 rounds · 2.6 m', 4.5, c.lineStrong, q)}
-        {row("Other teams' Vipers, within 8 m", '176 of 1,458 rounds', 12.1, c.lineStrong, r)}
+        {row("s0m (NRG)", '30 of 41 rounds · 95% CI 44–90%', 73.2, c.accent, p)}
+        {row("Other teams, within 2.6 m", '66 of 1,458 · 95% CI 3.6–5.7%', 4.5, c.lineStrong, q)}
+        {row("Other teams, within 8 m", '176 of 1,458 · 95% CI 10.5–13.8%', 12.1, c.lineStrong, r)}
       </Card>
     </AbsoluteFill>
   )
@@ -185,7 +185,7 @@ const Haven: React.FC = () => {
       spots={[
         { box: top, from: wTop, to: w30 - 0.6, label: 'Ranked first' },
         { box: stmt, from: w30 + 0.3, to: wOther - 0.7, spotlight: false, label: '30/41 · 3 of 4 games' },
-        { box: summary, from: wHeads + 0.4, to: wEnd + 0.4, spotlight: false, label: 'Differs from the league here' },
+        { box: summary, from: wHeads + 0.4, to: wEnd + 0.4, spotlight: false },
       ]}
       dim={dimBars}
     >
@@ -239,7 +239,7 @@ const Operator: React.FC = () => {
   const wOn = wordAt('operator', 'ascent'), wFur = wordAt('operator', 'further'), wCtr = wordAt('operator', 'counter'), wEnd = wordAt('operator', 'contact', 0, 'e')
   return (
     <AppFrame
-      layers={[{ src: S('haven_pinned'), at: 0 }, { src: S('ascent_op'), at: wOn - 0.3 }]}
+      layers={[{ src: S('haven_pinned'), at: 0 }, { src: S('ascent_op'), at: 1.9 }]}
       enter={false}
       cam={[{ at: 0, zoom: 1 }, { at: wOn + 0.4, box: union(boxOf('ascent_op', 'card'), boxOf('ascent_op', 'statement')), pad: 10, dur: 1.2 }, { at: wCtr - 0.5, box: boxOf('ascent_op', 'counter'), pad: 40, dur: 1.0 }]}
       cursor={[{ at: 0.2, x: 700, y: 400 }, { at: 0.6, ...center(chip), click: true, dur: 1.1 }]}
@@ -260,13 +260,13 @@ const SelfScout: React.FC = () => {
   const wPick = wordAt('selfscout', 'pick'), wLotus = wordAt('selfscout', 'lotus'), wTell = wordAt('selfscout', "that's"), wEnd = wordAt('selfscout', 'first', 0, 'e')
   return (
     <AppFrame
-      layers={[{ src: S('ascent_op'), at: 0 }, { src: S('picker'), at: wPick - 0.3 }, { src: S('c9_lotus'), at: wPick + 1.0 }]}
+      layers={[{ src: S('ascent_pinned'), at: 0 }, { src: S('picker'), at: wPick - 0.3 }, { src: S('c9_lotus'), at: wPick + 1.0 }, { src: S('c9_note'), at: wTell - 0.5 }]}
       enter={false}
-      cam={[{ at: 0, zoom: 1 }, { at: wLotus - 0.4, box: union(boxOf('c9_lotus', 'card'), boxOf('c9_lotus', 'map')), pad: 16, dur: 1.2 }, { at: wTell - 0.5, box: boxOf('c9_lotus', 'note'), pad: 34, dur: 1.0 }]}
+      cam={[{ at: 0, zoom: 1 }, { at: wLotus - 0.4, box: union(boxOf('c9_lotus', 'card'), boxOf('c9_lotus', 'map')), pad: 16, dur: 1.2 }, { at: wTell - 0.5, box: boxOf('c9_note', 'note'), pad: 34, dur: 1.0 }]}
       cursor={[{ at: 0.1, x: 760, y: 360 }, { at: wPick - 1.0, ...center(pickerBtn), click: true, dur: 0.7 }, { at: wPick, ...center(c9), click: true, dur: 0.75 }, { at: wPick + 1.6, x: 300, y: 600, dur: 1 }]}
       spots={[
         { box: boxOf('c9_lotus', 'card'), from: wLotus + 0.6, to: wTell - 0.6, label: "Cloud9's tell" },
-        { box: boxOf('c9_lotus', 'note'), from: wTell + 0.2, to: wEnd + 0.4, spotlight: false, label: 'Self-scout' },
+        { box: boxOf('c9_note', 'note'), from: wTell + 0.2, to: wEnd + 0.4, spotlight: false, label: 'Self-scout' },
       ]}
     >
       <Chapter kicker="Use case 2 · Scrim block" title="Self-scout Cloud9" at={0.2} until={wLotus - 0.4} />
@@ -281,7 +281,7 @@ const Paper: React.FC<{ at: number; zoomAt: number }> = ({ at, zoomAt }) => {
   const t = useT()
   const o = fade(t, at, at + 0.6)
   if (o <= 0) return null
-  const z = interpolate(t, [zoomAt, zoomAt + 1.1], [0.5, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.bezier(0.45, 0, 0.2, 1) })
+  const z = interpolate(t, [zoomAt, zoomAt + 1.1], [0.5, 0.84], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.bezier(0.45, 0, 0.2, 1) })
   return (
     <AbsoluteFill style={{ background: `rgba(9,9,11,${0.72 * o})` }}>
       <Img src={staticFile(sheetPrint)} style={{
@@ -350,34 +350,37 @@ const AnyTeam: React.FC = () => {
 // ---------------------------------------------------------------- 10. JetBrains
 // Each screenshot is cropped to the part that reads at 1080p: [x, y, w, h] in source pixels.
 const SHOTS = {
-  tests: { src: 'captures/jb_tests.jpg', w: 1512, crop: [968, 30, 466, 400] },
-  air1: { src: 'captures/jb_air1.png', w: 1621, crop: [80, 100, 840, 780] },
-  air2: { src: 'captures/jb_air2.png', w: 1513, crop: [0, 95, 790, 800] },
+  tests: { src: 'captures/jb_tests.jpg', w: 1512, crop: [988, 34, 446, 404], label: 'PyCharm coverage, first run (12 Dec)' },
+  air1: { src: 'captures/jb_air1.png', w: 1621, crop: [90, 45, 830, 565], label: 'JetBrains Air: issues 3, 4 and 5' },
+  air2: { src: 'captures/jb_air2.png', w: 1513, crop: [0, 45, 805, 640], label: 'JetBrains Air: tests for the analysis' },
 } as const
-const Shot: React.FC<{ shot: keyof typeof SHOTS; at: number; x: number; y: number; w: number; rot: number }> = ({ shot, at, x, y, w, rot }) => {
+const Shot: React.FC<{ shot: keyof typeof SHOTS; at: number; x: number; y: number; w: number }> = ({ shot, at, x, y, w }) => {
   const t = useT()
   const o = fade(t, at, at + 0.7)
-  const { src, w: natW, crop } = SHOTS[shot]
+  const { src, w: natW, crop, label } = SHOTS[shot]
   const k = w / crop[2]
   return (
-    <div style={{ position: 'absolute', left: x, top: y + (1 - o) * 40, width: w, height: crop[3] * k, opacity: o, rotate: `${rot}deg`, borderRadius: 14, overflow: 'hidden', border: `1px solid ${c.line}`, boxShadow: '0 40px 100px rgba(0,0,0,.65)', background: c.surface }}>
-      <Img src={staticFile(src)} style={{ position: 'absolute', left: -crop[0] * k, top: -crop[1] * k, width: natW * k, maxWidth: 'none' }} />
+    <div style={{ position: 'absolute', left: x, top: y + (1 - o) * 40, width: w, opacity: o }}>
+      <div style={{ position: 'relative', height: crop[3] * k, borderRadius: 14, overflow: 'hidden', border: `1px solid ${c.line}`, boxShadow: '0 40px 100px rgba(0,0,0,.65)', background: c.surface }}>
+        <Img src={staticFile(src)} style={{ position: 'absolute', left: -crop[0] * k, top: -crop[1] * k, width: natW * k, maxWidth: 'none' }} />
+      </div>
+      <div style={{ marginTop: 12, fontFamily: fonts.ui, fontSize: 24, color: c.muted }}>{label}</div>
     </div>
   )
 }
 const JetBrains: React.FC = () => {
-  const wFix = wordAt('jetbrains', 'forty'), wCommit = wordAt('jetbrains', 'commit'), wChecked = wordAt('jetbrains', 'checked')
+  const wFix = wordAt('jetbrains', 'forty'), wCommit = wordAt('jetbrains', 'commit'), wTests = wordAt('jetbrains', 'commit', 0, 'e') + 0.5
   return (
   <AbsoluteFill>
-    <Shot shot="tests" at={0.1} x={90} y={230} w={520} rot={-2} />
-    <Shot shot="air1" at={L + 1.4} x={650} y={120} w={620} rot={1} />
-    <Shot shot="air2" at={L + 4.6} x={1320} y={150} w={530} rot={-1.2} />
-    <div style={{ position: 'absolute', left: 110, bottom: 150, display: 'flex', gap: 26 }}>
+    <Shot shot="tests" at={0.1} x={60} y={225} w={500} />
+    <Shot shot="air1" at={L + 1.4} x={590} y={225} w={690} />
+    <Shot shot="air2" at={L + 4.6} x={1310} y={225} w={555} />
+    <div style={{ position: 'absolute', left: 60, bottom: 130, display: 'flex', gap: 26 }}>
       <Rise at={wFix}><Card style={{ padding: '24px 32px' }}><Stat value="48" label="issues fixed in JetBrains Air" accent /></Card></Rise>
-      <Rise at={wCommit}><Card style={{ padding: '24px 32px' }}><Stat value="55" label="commits, each re-checked on real data" /></Card></Rise>
-      <Rise at={wChecked}><Card style={{ padding: '24px 32px' }}><Stat value="575" label="tests passing (433 + 142)" /></Card></Rise>
+      <Rise at={wCommit}><Card style={{ padding: '24px 32px' }}><Stat value="55" label="commits, each reviewed afterwards" /></Card></Rise>
+      <Rise at={wTests}><Card style={{ padding: '24px 32px' }}><Stat value="575" label="tests passing (433 + 142)" /></Card></Rise>
     </div>
-    <Chapter kicker="How it was built" title="PyCharm + Claude Agent in JetBrains Air" at={0.1} />
+    <Chapter kicker="How it was built" title="PyCharm + Claude Agent in JetBrains Air" at={0.1} left={60} />
   </AbsoluteFill>
   )
 }
@@ -413,7 +416,7 @@ const SCENES: Record<string, { C: React.FC; captions: boolean }> = {
 
 const Music: React.FC = () => {
   const { fps, durationInFrames } = useVideoConfig()
-  const spans = timeline.scenes.map((s) => [s.from + s.voFrom, s.from + s.voFrom + s.voSeconds * fps])
+  const spans = timeline.scenes.map((s) => [s.from + s.voFrom, s.from + s.voFrom + Math.min(s.voSeconds, s.words[s.words.length - 1].e + 0.2) * fps])
   return (
     <Audio
       src={staticFile('audio/music.mp3')}

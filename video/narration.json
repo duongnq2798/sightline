@@ -42,7 +42,7 @@
     },
     {
       "id": "jetbrains",
-      "text": "I built it in PyCharm. Working inside JetBrains Air, the Claude Agent fixed forty-eight issues from skeptical reviews, in fifty-five commits, and every commit was checked against the real data."
+      "text": "I built it in PyCharm. Working inside JetBrains Air, the Claude Agent fixed forty-eight issues from skeptical reviews, in fifty-five commits."
     },
     {
       "id": "close",

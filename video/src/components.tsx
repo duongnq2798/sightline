@@ -70,9 +70,11 @@ export const AppFrame: React.FC<{
 const Spotlight: React.FC<{ spot: Spot; cam: ReturnType<typeof camAt>; t: number }> = ({ spot, cam, t }) => {
   const o = fade(t, spot.from, spot.from + 0.35) * (1 - fade(t, spot.to, spot.to + 0.35))
   if (o <= 0) return null
-  const a = project(cam, FW, spot.box[0] - 6, spot.box[1] - 6)
-  const w = (spot.box[2] + 12) * a.s
-  const h = (spot.box[3] + 12) * a.s
+  // Kept inside the frame, so a box at the page's edge still shows all four sides.
+  const p = project(cam, FW, spot.box[0] - 6, spot.box[1] - 6)
+  const a = { x: Math.max(6, p.x), y: Math.max(6, p.y) }
+  const w = Math.min(FW - 8, p.x + (spot.box[2] + 12) * p.s) - a.x
+  const h = Math.min(FH - 8, p.y + (spot.box[3] + 12) * p.s) - a.y
   return (
     <div style={{
       position: 'absolute', left: a.x, top: a.y, width: w, height: h, borderRadius: 10, opacity: o,
@@ -119,12 +121,12 @@ const Cursor: React.FC<{ keys: CursorKey[]; cam: ReturnType<typeof camAt>; t: nu
 }
 
 /** Chapter chip: what kind of moment this is in a team's week. */
-export const Chapter: React.FC<{ kicker: string; title: string; at?: number; until?: number }> = ({ kicker, title, at = 0.1, until }) => {
+export const Chapter: React.FC<{ kicker: string; title: string; at?: number; until?: number; left?: number }> = ({ kicker, title, at = 0.1, until, left = FX + 28 }) => {
   const t = useT()
   const o = fade(t, at, at + 0.5) * (until === undefined ? 1 : 1 - fade(t, until, until + 0.4))
   return (
     <div style={{
-      position: 'absolute', left: FX + 28, top: FY + 82, opacity: o, translate: `${(1 - o) * -16}px 0`,
+      position: 'absolute', left, top: FY + 82, opacity: o, translate: `${(1 - o) * -16}px 0`,
       display: 'flex', alignItems: 'center', gap: 14, padding: '12px 20px 12px 16px', borderRadius: 12,
       background: 'rgba(17,17,19,.92)', border: `1px solid ${c.accentMid}`, boxShadow: '0 18px 50px rgba(0,0,0,.5)',
     }}>
@@ -149,6 +151,10 @@ export const Captions: React.FC<{ sceneId: string; lead: number }> = ({ sceneId,
     if (/[.?!:]$/.test(w.w) || len > 46 || (/,$/.test(w.w) && len > 26)) { lines.push(cur); cur = [] }
   }
   if (cur.length) lines.push(cur)
+  // A single last word goes back to the line before it.
+  for (let i = lines.length - 1; i > 0; i--) {
+    if (lines[i].length === 1 && !/[.?!:]$/.test(lines[i - 1][lines[i - 1].length - 1].w)) lines.splice(i - 1, 2, [...lines[i - 1], ...lines[i]])
+  }
   const line = lines.find((l, i) => t < (lines[i + 1]?.[0].s ?? l[l.length - 1].e + 0.6) && t >= l[0].s - 0.15)
   if (!line) return null
   return (
