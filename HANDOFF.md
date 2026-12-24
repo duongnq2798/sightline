@@ -62,6 +62,7 @@ Last updated 2026-12-25. Read this first when picking the project up in a new se
 - **Checked** by five independent reviewers against the code and the store, and the install steps were run in a clean clone on Windows (build with `--limit 5`). Not run: macOS, Linux, Node 22.
 - **Fixed from that check:** issues 58 (a pin was lost on reload), 59 (the build swapped files too early) and 60 (buy-phase counters told players to contest a caster nobody can reach). The video was recorded before issue 60 and shows the old sentence.
 - **Open:** no professional coach has tried it; re-recording the video is optional.
+- **Devpost form filled on 2026-12-25:** story, 24 tags, 8 gallery images with captions, five judge texts, the contribution text and `Sightline-judge-guide.pdf`. The page was opened again afterwards and everything was there.
 
 ## Next work, in order
 
