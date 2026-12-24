@@ -1,7 +1,7 @@
 {
   "voice": "Eric - Smooth, Trustworthy (cjVigY5qzO86Huf0OWal)",
   "model": "eleven_v3",
-  "note": "Every number below was read from the running app on 2026-12-14 (ANALYSIS_VERSION 43). 'say' is the text sent to the voice when a name needs a spelling it can pronounce; captions use 'text'.",
+  "note": "Every number below was read from the running app on 2026-12-14 (ANALYSIS_VERSION 43) and again on 2026-12-25 (version 44): none had changed. 'say' is the text sent to the voice when a name needs a spelling it can pronounce; captions use 'text'.",
   "scenes": [
     {
       "id": "hook",

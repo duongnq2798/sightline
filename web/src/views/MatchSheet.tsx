@@ -94,7 +94,7 @@ function SheetItem({ p, idx, self, analysis, failed, onRemove }: {
   )
 }
 
-/** The players' copy: plain words, one call per finding, printable on one or two pages. */
+/** The players' copy: plain words, one call per finding, printable: up to three findings on one A4 or Letter page. */
 export function MatchSheet({ items, unpin, clear, analysis, source, dropped = 0, failedScopes = [] }: {
   items: Pin[]; unpin: (key: string) => void; clear: () => void; analysis: Analysis; source: 'starter' | 'own'
   /** Stored pins that failed the shape check and were removed when the app loaded. */
@@ -111,7 +111,7 @@ export function MatchSheet({ items, unpin, clear, analysis, source, dropped = 0,
     <div className="sheet">
       <Empty title="The match sheet is empty">
         Pin findings with <span style={{ display: 'inline-flex', verticalAlign: 'middle' }}><PinIcon filled={false} /></span> on the Tendencies board.
-        They land here as a one-page brief for the players, with the evidence printed under each call.
+        They land here as a short printable brief for the players, with the evidence printed under each call.
       </Empty>
       {droppedNote}
     </div>

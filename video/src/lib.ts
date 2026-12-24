@@ -19,6 +19,9 @@ export const boxOf = (id: string, name: string): Box => {
 export const extraBox = (name: 'havenChip' | 'ascentChip' | 'last10'): Box => (manifest as unknown as Record<string, Box>)[name]
 export const replayFrames = (manifest as unknown as { replay: { frames: string[] } }).replay.frames
 
+/** The match sheet as the browser printed it: one A4 page. */
+export const sheetPrint = (manifest as unknown as { sheetPrint: string }).sheetPrint
+
 export const scene = (id: string) => {
   const s = timeline.scenes.find((x) => x.id === id)
   if (!s) throw new Error(`no scene ${id}`)

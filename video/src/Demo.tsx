@@ -2,7 +2,7 @@ import React from 'react'
 import { AbsoluteFill, Easing, Img, interpolate, Sequence, staticFile, useVideoConfig } from 'remotion'
 import { Audio } from '@remotion/media'
 import { AppFrame, Backdrop, Captions, Chapter, FW, useT, Wordmark } from './components'
-import { boxOf, center, extraBox, replayFrames, shotFile, union, wordAt, type Box } from './lib'
+import { boxOf, center, extraBox, replayFrames, sheetPrint, shotFile, union, wordAt, type Box } from './lib'
 import { c, ease, fonts } from './theme'
 import timeline from './timeline.json'
 
@@ -223,11 +223,11 @@ const Honest: React.FC = () => {
     <AppFrame
       layers={[{ src: S('haven_counter'), at: 0 }, { src: S('haven_pinned'), at: L + 16.3 }]}
       enter={false}
-      cam={[{ at: 0, zoom: 1 }, { at: 0.4, box: union(boxOf('haven', 'statement'), ctx), pad: 24, dur: 1.2 }, { at: L + 13.0, box: counter, pad: 30, dur: 1.0 }, { at: L + 15.2, box: [180, 270, 420, 300], dur: 1.0 }]}
+      cam={[{ at: 0, zoom: 1 }, { at: 0.4, box: union(boxOf('haven', 'statement'), ctx), pad: 24, dur: 1.2 }, { at: L + 12.4, box: counter, pad: 30, dur: 0.9 }, { at: L + 15.2, box: [180, 270, 420, 300], dur: 1.0 }]}
       cursor={[{ at: L + 14.8, x: 600, y: 520 }, { at: L + 15.4, ...center(pin), click: true, dur: 0.8 }]}
       spots={[
-        { box: ctx, from: L + 3.0, to: L + 12.6, label: 'Correlation, not proof' },
-        { box: counter, from: L + 13.6, to: L + 15.0, spotlight: false, label: 'Rule-based counter' },
+        { box: ctx, from: L + 3.0, to: L + 12.0, label: 'Correlation, not proof' },
+        { box: counter, from: L + 13.0, to: L + 15.0, spotlight: false, label: 'Rule-based counter' },
       ]}
     />
   )
@@ -275,21 +275,38 @@ const SelfScout: React.FC = () => {
 }
 
 // ---------------------------------------------------------------- 8. match day
+// The printed sheet: first the whole page, then closer on the calls and the evidence under each one.
+const PAPER_W = 1240
+const Paper: React.FC<{ at: number; zoomAt: number }> = ({ at, zoomAt }) => {
+  const t = useT()
+  const o = fade(t, at, at + 0.6)
+  if (o <= 0) return null
+  const z = interpolate(t, [zoomAt, zoomAt + 1.1], [0.5, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.bezier(0.45, 0, 0.2, 1) })
+  return (
+    <AbsoluteFill style={{ background: `rgba(9,9,11,${0.72 * o})` }}>
+      <Img src={staticFile(sheetPrint)} style={{
+        position: 'absolute', left: (1920 - PAPER_W) / 2, top: 26, width: PAPER_W, height: PAPER_W * 1.4142, transformOrigin: '50% 0', scale: String(z),
+        opacity: o, translate: `0 ${(1 - o) * 60}px`, borderRadius: 4, background: '#fff', boxShadow: '0 40px 120px rgba(0,0,0,.7)',
+      }} />
+    </AbsoluteFill>
+  )
+}
 const MatchDay: React.FC = () => {
   const l10 = extraBox('last10')
   const print = boxOf('matchsheet', 'print')
+  const wPage = wordAt('matchday', 'one'), wEach = wordAt('matchday', 'each')
   return (
     <AppFrame
       layers={[{ src: S('c9_lotus'), at: 0 }, { src: S('c9_last10'), at: L + 2.2 }, { src: S('matchsheet'), at: L + 5.6 }]}
       enter={false}
-      cam={[{ at: 0, zoom: 1 }, { at: 0.4, box: [820, 0, 620, 160], dur: 1.1 }, { at: L + 5.6, zoom: 1, dur: 0.8 }, { at: L + 7.2, box: [140, 150, 1180, 560], pad: 10, dur: 1.2 }]}
-      cursor={[{ at: 0.2, x: 1000, y: 300 }, { at: 0.8, ...center(l10), click: true, dur: 0.9 }, { at: L + 9.0, ...center(print), dur: 1.0 }]}
+      cam={[{ at: 0, zoom: 1 }, { at: 0.4, box: [640, 0, 800, 200], pad: 0, dur: 1.1 }, { at: L + 5.6, zoom: 1, dur: 0.8 }, { at: L + 6.4, box: [140, 150, 1180, 560], pad: 10, dur: 0.9 }]}
+      cursor={[{ at: 0.2, x: 1000, y: 300 }, { at: 0.8, ...center(l10), click: true, dur: 0.9 }, { at: L + 6.7, ...center(print), click: true, dur: 0.9 }]}
       spots={[
-        { box: [860, 3, 580, 22], from: L + 2.6, to: L + 5.4, spotlight: false, label: 'Last 10 games' },
-        { box: print, from: L + 9.6, to: L + 12.6, spotlight: false, label: 'Print for the players' },
+        { box: [658, 5, 238, 15], from: L + 2.6, to: L + 5.2, spotlight: false, label: 'Last 10 games' },
       ]}
     >
-      <Chapter kicker="Use case 3 · Match day" title="One page for the players" at={L + 5.8} until={L + 12.4} />
+      <Chapter kicker="Use case 3 · Match day" title="One page for the players" at={L + 5.7} until={L + 7.5} />
+      <Paper at={wPage - 0.5} zoomAt={wEach - 0.7} />
     </AppFrame>
   )
 }
@@ -358,7 +375,7 @@ const JetBrains: React.FC = () => {
     <div style={{ position: 'absolute', left: 110, bottom: 150, display: 'flex', gap: 26 }}>
       <Rise at={wFix}><Card style={{ padding: '24px 32px' }}><Stat value="48" label="issues fixed in JetBrains Air" accent /></Card></Rise>
       <Rise at={wCommit}><Card style={{ padding: '24px 32px' }}><Stat value="55" label="commits, each re-checked on real data" /></Card></Rise>
-      <Rise at={wChecked}><Card style={{ padding: '24px 32px' }}><Stat value="558" label="tests passing (420 + 138)" /></Card></Rise>
+      <Rise at={wChecked}><Card style={{ padding: '24px 32px' }}><Stat value="575" label="tests passing (433 + 142)" /></Card></Rise>
     </div>
     <Chapter kicker="How it was built" title="PyCharm + Claude Agent in JetBrains Air" at={0.1} />
   </AbsoluteFill>

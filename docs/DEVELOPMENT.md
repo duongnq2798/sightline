@@ -53,7 +53,7 @@ There are no secrets and no API keys.
 
 ## Tests
 
-433 pytest tests and 139 Vitest tests. They need no GRID data: `tests/feedkit.py` writes feeds in GRID's format with invented IDs, and `tests/synthstore.py` builds a small store. Line coverage of `sightline/` was 94% when last measured (2026-12-14):
+433 pytest tests and 142 Vitest tests. They need no GRID data: `tests/feedkit.py` writes feeds in GRID's format with invented IDs, and `tests/synthstore.py` builds a small store. Line coverage of `sightline/` was 94% when last measured (2026-12-14):
 
 ```bash
 coverage run --source=sightline -m pytest

@@ -44,7 +44,7 @@ WHAT TO TRY (about 5 minutes)
 
 CHECKS
 - python -m pytest: 433 tests on synthetic matches, no GRID data needed.
-- In web/: npm test runs 139 frontend tests.
+- In web/: npm test runs 142 frontend tests.
 - python -m sightline check: nine rules on the real database, and it fails if a licensed data file is tracked by Git.
 - In PyCharm: api.http calls every API route with the HTTP Client (environment "local") and checks each answer.
 

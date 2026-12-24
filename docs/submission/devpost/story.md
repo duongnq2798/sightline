@@ -106,7 +106,7 @@ No professional coach has tested it yet. That is the first thing I want to do af
 **Tests**
 
 - 433 pytest tests on synthetic feeds and stores. Line coverage of `sightline/` was 94% when last measured (14 December), 87–100% of each analysis module and 98% of the API.
-- 139 Vitest tests on the frontend: number formatting, the rate bar, a check that every multiple on a card divides out of the rates the card prints, and the rules for pins and the match sheet.
+- 142 Vitest tests on the frontend: number formatting, the rate bar, a check that every multiple on a card divides out of the rates the card prints, and the rules for pins and the match sheet.
 - Nine invariants on the real database, such as at most ten players in a round and no cast stored twice.
 - A check that fails if any licensed data file is tracked by Git.
 

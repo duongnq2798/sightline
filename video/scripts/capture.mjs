@@ -3,6 +3,7 @@
 // bounding boxes of the elements the video points at are saved to public/captures/manifest.json (CSS px).
 // The captures show numbers derived from GRID data, so public/captures/ is git-ignored and never committed.
 import { chromium } from 'playwright-core'
+import { execFileSync } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
@@ -21,7 +22,7 @@ const box = async (loc) => {
 }
 const settle = async (ms = 600) => {
   await page.waitForLoadState('networkidle')
-  await page.waitForFunction(() => !document.querySelector('.computing'))
+  await page.waitForFunction(() => !document.querySelector('.computing, .skeleton'))  // no floor plan still loading
   await page.waitForTimeout(ms)
 }
 const shot = async (id, boxes = {}, { jpeg = false } = {}) => {
@@ -128,6 +129,14 @@ await page.waitForTimeout(300)
 await page.getByRole('tab', { name: 'Match sheet' }).click()
 await settle(900)
 await shot('matchsheet', { tab: page.getByRole('tab', { name: 'Match sheet' }), main: page.locator('main'), print: page.getByRole('button', { name: 'Print' }) })
+// The same sheet as the browser prints it on A4: the video shows this page. Needs Python with PyMuPDF.
+const pdf = fileURLToPath(new URL('sheet_print.pdf', OUT))
+await page.pdf({ path: pdf, format: 'A4', preferCSSPageSize: true })
+const pages = Number(execFileSync('python', ['-c', `import fitz, sys
+d = fitz.open(sys.argv[1]); d[0].get_pixmap(dpi=220).save(sys.argv[2]); print(len(d))`, pdf, fileURLToPath(new URL('sheet_print.png', OUT))], { encoding: 'utf8' }))
+if (pages !== 1) throw new Error(`the match sheet printed on ${pages} pages, the video says one`)
+manifest.sheetPrint = 'captures/sheet_print.png'
+console.log('match sheet printed on one A4 page')
 await page.getByRole('tab', { name: 'Tendencies' }).click()
 await settle(600)
 

@@ -80,7 +80,7 @@ const Spotlight: React.FC<{ spot: Spot; cam: ReturnType<typeof camAt>; t: number
     }}>
       {spot.label && (
         <div style={{
-          position: 'absolute', ...(a.x + w > FW * 0.62 ? { right: -3 } : { left: -3 }), top: -46, padding: '6px 12px', borderRadius: 8, background: c.accent, color: c.accentInk,
+          position: 'absolute', ...(a.x + w > FW * 0.62 ? { right: -3 } : { left: -3 }), ...(a.y < 50 ? { bottom: -52 } : { top: -46 }), padding: '6px 12px', borderRadius: 8, background: c.accent, color: c.accentInk,
           fontFamily: fonts.proclaim, fontWeight: 600, fontSize: 24, letterSpacing: '0.04em', textTransform: 'uppercase', whiteSpace: 'nowrap',
         }}>{spot.label}</div>
       )}

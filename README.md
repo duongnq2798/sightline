@@ -182,7 +182,7 @@ Wrong input gets a clear JSON error, never an empty result: an unknown team or m
 python -m pytest          # 433 tests
 cd web
 npm run build             # type-checks the app
-npm test                  # 139 tests
+npm test                  # 142 tests
 ```
 
 They run on synthetic matches, so no GRID data is needed. Python line coverage was 94% when last measured (2026-12-14). `python -m sightline check` tests nine rules on the real database, such as at most ten players in a round and no cast stored twice.

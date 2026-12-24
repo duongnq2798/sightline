@@ -23,7 +23,7 @@ Last updated 2026-12-25. Read this first when picking the project up in a new se
 | `11ce243` | PyCharm run configurations (`.idea/runConfigurations/`), `AGENTS.md`, `docs/JETBRAINS.md` setup |
 
 **State at the last check (2026-12-25):**
-- 433 pytest and 139 Vitest tests pass; lint, web build and `sightline check` pass. Coverage was last measured on 2026-12-14 (94% of `sightline/`). `ANALYSIS_VERSION` 44.
+- 433 pytest and 142 Vitest tests pass; lint, web build and `sightline check` pass. Coverage was last measured on 2026-12-14 (94% of `sightline/`). `ANALYSIS_VERSION` 44.
 - `python -m sightline check` reports OK.
 - The UI was checked at 1440, 1280, 1024, 768 and 375 px.
 
@@ -60,8 +60,9 @@ Last updated 2026-12-25. Read this first when picking the project up in a new se
 - **Submitted on Devpost:** https://devpost.com/software/sightline-qmj4f5, editable until the deadline. Every field and its text is in `docs/submission/DEVPOST.md` and `docs/submission/devpost/`. Change the file first, then the form.
 - **Documents:** new README, `docs/ARCHITECTURE.md`, `USER_GUIDE.md`, `API.md`, `DEVELOPMENT.md`, and eight diagrams drawn by `docs/diagrams/build_diagrams.py` (SVG for GitHub, PNG for Devpost).
 - **Checked** by five independent reviewers against the code and the store, and the install steps were run in a clean clone on Windows (build with `--limit 5`). Not run: macOS, Linux, Node 22.
-- **Fixed from that check:** issues 58 (a pin was lost on reload), 59 (the build swapped files too early) and 60 (buy-phase counters told players to contest a caster nobody can reach). The video was recorded before issue 60 and shows the old sentence.
-- **Open:** no professional coach has tried it; re-recording the video is optional.
+- **Fixed from that check:** issues 58 (a pin was lost on reload), 59 (the build swapped files too early) and 60 (buy-phase counters told players to contest a caster nobody can reach). The video on YouTube was recorded before issue 60 and shows the old sentence.
+- **Issue 61, found while re-recording the video:** the match sheet printed two pins on four pages, and landscape cut the sheet off. Fixed with its own print layout.
+- **Open:** no professional coach has tried it; the video has been re-recorded for `ANALYSIS_VERSION` 44 (`video/out/sightline-demo.mp4`, git-ignored) and waits for the owner to upload it; then replace https://youtu.be/VdsZnRQ_pV8 everywhere (repository and Devpost).
 - **Devpost form filled on 2026-12-25:** story, 24 tags, 8 gallery images with captions, five judge texts, the contribution text and `Sightline-judge-guide.pdf`. The page was opened again afterwards and everything was there.
 
 ## Next work, in order

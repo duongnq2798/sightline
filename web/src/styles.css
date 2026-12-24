@@ -392,10 +392,26 @@ table.data tr.clickable:hover td { background: var(--surface-2); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition-duration: 120ms !important; animation: none !important; } }
 
-/* ---------- print: the match sheet is the players' copy ---------- */
+/* ---------- print: the match sheet is the players' copy ----------
+   Paper is narrower than the 820 px phone breakpoint and the app is as tall as the screen on wide pages, so both are
+   undone here: the map stays beside its text, and the sheet runs over as many pages as it needs (issue 61). */
+@page { margin: 10mm 11mm; }
 @media print {
-  :root { --bg: #fff; --surface: #fff; --surface-2: #fff; --surface-3: #f3f4f6; --ink: #0b0e12; --ink-2: #1f2937; --muted: #4b5563; --line: #d1d5db; --floor: 70, 80, 95; }
+  :root {
+    --bg: #fff; --surface: #fff; --surface-2: #fff; --surface-3: #f3f4f6; --ink: #0b0e12; --ink-2: #1f2937; --muted: #4b5563; --line: #d1d5db; --floor: 70, 80, 95;
+    --line-strong: #6b7280; --accent: #4f6d00; --accent-soft: transparent; --accent-mid: #9ca3af; --atk: #a34a00; --def: #0b6b73;
+    color-scheme: light;
+  }
+  html, body, #root { height: auto; }
   body { background: #fff; }
-  .proofline, .topbar, .tabs, .footer, .no-print { display: none !important; }
-  .sheet { margin: 0; max-width: none; }
+  .app, .app > main { display: block; height: auto; min-height: 0; overflow: visible; }
+  .proofline, .topbar, .tabbar, .app > .footer, .no-print { display: none !important; }
+  .sheet { margin: 0; max-width: none; padding: 0; }
+  .sheet-head h1 { font-size: 28px; }
+  .sheet-item { grid-template-columns: 150px 1fr; gap: 14px; padding: 8px 0; font-size: 11.5px; }
+  .sheet-item h3 { font-size: 14px; margin-bottom: 3px; }
+  .sheet-item .counter { padding: 6px 10px; font-size: 11.5px; }
+  .sheet-item p { line-height: 1.35; }
+  .sheet-item p.ledger { gap: 3px 10px !important; } /* over its inline screen gap */
+  .lift.specific { background: none; color: var(--ink); border-color: var(--ink); }
 }

@@ -51,7 +51,7 @@ Win rates with and without a setup are a comparison, not a cause. Teams buy an O
 
 ## 5. Make the match sheet
 
-Pin the findings the players need, then open **Match sheet** and press **Print**. Each one gets its small map, the call, and the count behind it.
+Pin the findings the players need, then open **Match sheet** and press **Print**. Each one gets its small map, the call, and the count behind it. Up to three findings fit on one page (A4 or Letter, portrait).
 
 Pins are stored in this browser. If the analysis or the data has changed since you pinned something, the sheet fetches the current numbers, and tells you when a finding no longer holds.
 
