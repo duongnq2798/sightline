@@ -5,7 +5,8 @@ Sightline was built for the Cloud9 × JetBrains hackathon on the GRID data relea
 ## What you need
 
 - **GRID series event files for VALORANT**, one per series. GRID's File Download API delivers them as `events_<seriesId>_grid.jsonl.zip` (see GRID's help center). File Download is not part of GRID's free Open Access tier, so you need a GRID agreement that includes it. Check your agreement's terms for how you may use and store the data.
-- Python 3.14 and Node 20+, as in the [README](../README.md#run-it-locally).
+- **Aim is not in the standard files.** Without GRID's ability supplement, repeated smokes, walls, flashes and thrown traps are listed in the Utility tab but not ranked on the board, because the ranking asks for near-identical aim. Placed devices, Operator, attack and opening-duel findings work as usual.
+- Python 3.14 and Node 22.12+, as in the [README](../README.md#run-it-locally).
 
 Sightline reads the files on your machine and sends nothing anywhere.
 

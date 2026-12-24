@@ -1,6 +1,6 @@
 # Handoff: where the work stands
 
-Last updated 2026-12-12. Read this first when picking the project up in a new session or with a new account. Then read `AGENTS.md` (the rules) and `docs/judging/SELF_REVIEW.md` (the open issues).
+Last updated 2026-12-25. Read this first when picking the project up in a new session or with a new account. Then read `AGENTS.md` (the rules) and `docs/judging/SELF_REVIEW.md` (the open issues).
 
 ## The project
 
@@ -22,8 +22,8 @@ Last updated 2026-12-12. Read this first when picking the project up in a new se
 | `2fb8a0d` | Independent judge self-review (`docs/judging/SELF_REVIEW.md`); 1024 px layout fix; doc corrections |
 | `11ce243` | PyCharm run configurations (`.idea/runConfigurations/`), `AGENTS.md`, `docs/JETBRAINS.md` setup |
 
-**State at the last check:**
-- 420 pytest tests passing, 94% line coverage of `sightline/`, 98% of `sightline/api/app.py` (coverage measured 2026-12-13, not re-measured since); 138 frontend tests (`cd web && npm test`, Vitest 5.1.2) (2026-12-14). `ANALYSIS_VERSION` 43.
+**State at the last check (2026-12-25):**
+- 433 pytest and 139 Vitest tests pass; lint, web build and `sightline check` pass. Coverage was last measured on 2026-12-14 (94% of `sightline/`). `ANALYSIS_VERSION` 44.
 - `python -m sightline check` reports OK.
 - The UI was checked at 1440, 1280, 1024, 768 and 375 px.
 
@@ -54,6 +54,14 @@ Last updated 2026-12-12. Read this first when picking the project up in a new se
 - Second Air prompt: issues 7, 14 and 8 (`28a33fc`, `4f26ff0`, `881625d`), reviewed: 131 tests pass, coverage 79% overall and 94–100% per analysis module, `ANALYSIS_VERSION` 10. The agent reported a forwardness-scale bug, now issue 15 (open).
 - Third Air prompt: issues 15 and 9 (`7a983c7`, `731ec8b`). The spawn now comes from the round-start state; the store was rebuilt (856 series, 42,556 rounds, all invariants OK). Recency chips cover every view. 142 tests pass and `ANALYSIS_VERSION` is 12.
 - On the store, the stricter tests cut attack findings from 380 to 14 and early-Operator findings from 9 to 3, over the 159 team-maps with at least 60 attack rounds. Cloud9 keeps 2–16 findings per map.
+
+## 2026-12-25 session (Claude Code, not in Air)
+
+- **Submitted on Devpost:** https://devpost.com/software/sightline-qmj4f5, editable until the deadline. Every field and its text is in `docs/submission/DEVPOST.md` and `docs/submission/devpost/`. Change the file first, then the form.
+- **Documents:** new README, `docs/ARCHITECTURE.md`, `USER_GUIDE.md`, `API.md`, `DEVELOPMENT.md`, and eight diagrams drawn by `docs/diagrams/build_diagrams.py` (SVG for GitHub, PNG for Devpost).
+- **Checked** by five independent reviewers against the code and the store, and the install steps were run in a clean clone on Windows (build with `--limit 5`). Not run: macOS, Linux, Node 22.
+- **Fixed from that check:** issues 58 (a pin was lost on reload), 59 (the build swapped files too early) and 60 (buy-phase counters told players to contest a caster nobody can reach). The video was recorded before issue 60 and shows the old sentence.
+- **Open:** no professional coach has tried it; re-recording the video is optional.
 
 ## Next work, in order
 

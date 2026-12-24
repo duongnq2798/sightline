@@ -1,0 +1,1 @@
+Solo entry. I chose the problem and the category, set the rules the tool must follow (no invented data, a count and an interval on every rate, limits shown in the app), directed the AI coding tools that wrote most of the code, ran the JetBrains Air sessions in PyCharm, and decided what went into the product, the video and this page.
