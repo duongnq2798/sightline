@@ -17,16 +17,14 @@ The owner has three entries in this hackathon, one repository each:
 **Burnlist and Spotter have had the same finish as Sightline** (2026-12-25, approved by the owner: push GitHub, update Devpost, keep both videos). Each has its own `HANDOFF.md`; read it before working there.
 
 - Checked from here afterwards: all three public pages show the right video, no broken image and "Submitted to". All tests of the three repositories were run again: Sightline 433 pytest and 142 Vitest, Burnlist 49 and 258, Spotter 206 and 52 browser tests, all passing after the fix below.
-- **An independent check of Burnlist and Spotter then found real errors** (same day). They are fixed and pushed; each repository's `HANDOFF.md` has the details:
+- **An independent check of Burnlist and Spotter then found real errors** (same day). They are fixed and pushed, Spotter's fix is live (version `a6f659e2`), and both Devpost pages and judge guide PDFs are updated and read back; each repository's `HANDOFF.md` has the details:
   - Burnlist: a README step put the data in the wrong folder, and some claims said too much.
   - Spotter: pressing Space again and again saved "AAA" on the leaderboard, and some claims said too much.
 
 **Waiting for the owner:**
 
-1. Spotter: a yes to deploy the leaderboard fix. The live site still has the bug.
-2. Burnlist and Spotter: a yes to copy the corrected text and the rebuilt PDFs to the Devpost pages, which still have the earlier wording.
-3. Spotter: delete the four old gallery pictures or keep them. Delete only on a yes.
-4. Burnlist and Spotter: read the public "contribution" text on each page. An agent wrote it in the owner's voice. On Spotter, "I chose the idea and the rules" needs the owner's word: the repository records only that the owner approved the design.
+1. Spotter: delete the four old gallery pictures or keep them. Delete only on a yes.
+2. Burnlist and Spotter: read the public "contribution" text on each page. An agent wrote it in the owner's voice. On Spotter, "I chose the idea and the rules" needs the owner's word: the repository records only that the owner approved the design.
 
 **Left for Sightline, all optional:**
 
