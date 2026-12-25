@@ -1,6 +1,6 @@
 ## Start here
 
-- 🎬 **Demo video (2:55):** [youtu.be/VdsZnRQ_pV8](https://youtu.be/VdsZnRQ_pV8)
+- 🎬 **Demo video (2:55):** [youtu.be/QQXRTPBlXHw](https://youtu.be/QQXRTPBlXHw)
 - 💻 **Source code (MIT):** [github.com/duongnq2798/sightline](https://github.com/duongnq2798/sightline)
 - ▶️ **Run it on your machine:** [four steps, about 20 minutes](https://github.com/duongnq2798/sightline#run-it-locally)
 - 📘 **User guide:** [how a coach uses it](https://github.com/duongnq2798/sightline/blob/main/docs/USER_GUIDE.md)
@@ -46,14 +46,14 @@ No professional coach has tested it yet. That is the first thing I want to do af
 - Other teams' Vipers do that in **66 of 1,458** comparable rounds (4.5%) at that spot, and in 176 of 1,458 (12%) anywhere within 8 m.
 - NRG won 19 of the 30 rounds with it and 9 of the 11 without. The interval of that difference, −44 to +20 points, includes zero, so the data does not show that the wall helps or hurts them.
 - **What to do with it:** it is cast before the barriers drop, so nobody can contest it. Plan the opening for the sightline along that aim line to be cut. The data shows where the screen is cast from and the aim, not where it lands, and the app says so.
-- **See it in the app:** [the finding at 0:32](https://youtu.be/VdsZnRQ_pV8?t=32) and [one of its rounds replayed at 1:02](https://youtu.be/VdsZnRQ_pV8?t=62).
+- **See it in the app:** [the finding at 0:32](https://youtu.be/QQXRTPBlXHw?t=32) and [one of its rounds replayed at 1:02](https://youtu.be/QQXRTPBlXHw?t=62).
 
 **2. Self-scout: Cloud9 on Lotus attack.**
 
 - Xeppaa sets Shear on Vyse by the attacker spawn in **50 of 79 rounds** on Vyse, across all 7 of those games (63%). Vyse was in 7 of Cloud9's 13 Lotus games, played January to August 2025.
 - Other teams' Vyses set it within the same 3.2 m in **148 of 3,601** comparable rounds (4.1%), and anywhere within 8 m in **673 of 3,601** (18.7%). The area is used by others too; Cloud9's exact, repeated spot is what stands out, at 3.4 times the league's area rate.
 - **Why it matters:** an opponent scouting Cloud9 would see it. NRG sets Shear around the same spawn too (47 of 117 rounds), but its casts spread over 13.5 m, where the league does the same in 45% of rounds, so NRG's card reads *map-standard*: little to learn from it.
-- **See it in the app:** [self-scout at 1:47](https://youtu.be/VdsZnRQ_pV8?t=107).
+- **See it in the app:** [self-scout at 1:47](https://youtu.be/QQXRTPBlXHw?t=107).
 
 ## What it does
 
@@ -152,7 +152,7 @@ The prompts are in the repository word for word, and the session log has screens
 
 - Every finding lists the rounds where it happened (long lists show 40 or 60 and say how many there are), and every listed round opens as a replay.
 - When a team has no habit that clears the bar, the board says so instead of filling the space.
-- The mistakes are public. `AI_SHOWCASE.md` lists seventeen errors the AI made, how each was caught and what changed. The review log also has the three found while this page was being checked, one of them in the advice on its first finding; the video was recorded before that fix.
+- The mistakes are public. `AI_SHOWCASE.md` lists seventeen errors the AI made, how each was caught and what changed. The review log also has the four found while this page was being checked and the video re-recorded, one of them in the advice on its first finding.
 - It can outlive the hackathon. A team with its own GRID files runs `python -m sightline build --feeds <folder>`, sets its team ID, and self-scouts itself.
 
 ## What I learned

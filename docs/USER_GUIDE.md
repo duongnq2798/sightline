@@ -1,6 +1,6 @@
 # User guide
 
-For coaches and analysts: how to go from an opponent's name to a printed sheet for the players. To install Sightline first, see [Run it locally](../README.md#run-it-locally). To see it in use, watch the [demo video (2:55)](https://youtu.be/VdsZnRQ_pV8).
+For coaches and analysts: how to go from an opponent's name to a printed sheet for the players. To install Sightline first, see [Run it locally](../README.md#run-it-locally). To see it in use, watch the [demo video (2:55)](https://youtu.be/QQXRTPBlXHw).
 
 <img src="diagrams/user-flow.svg" width="100%" alt="User flow: pick a team, pick map and games, read what they repeat, open one habit, watch the round, pin what matters, print the match sheet.">
 

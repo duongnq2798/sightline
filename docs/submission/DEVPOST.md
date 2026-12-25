@@ -19,7 +19,7 @@ Numbers were read from the built store (`ANALYSIS_VERSION` 44, 2026-12-25). Cove
 | Built with | python, fastapi, uvicorn, pydantic, sqlite, numpy, scipy, scikit-learn, orjson, react, typescript, vite, svg, pytest, vitest, grid, valorant, pycharm, jetbrains-air, claude, claude-code, remotion, playwright, elevenlabs |
 | Try it out | the repository and the demo video. Devpost labels every GitHub link "GitHub Repo", so the other links are in the first block of the story |
 | Image gallery | the eight diagrams from [`docs/diagrams`](../diagrams), made with `build_diagrams.py --gallery <folder>` |
-| Video | https://youtu.be/VdsZnRQ_pV8 (2:55) |
+| Video | https://youtu.be/QQXRTPBlXHw (2:55) |
 
 No app screenshots: the data licence does not allow publishing data derived from GRID's, so the page shows diagrams and the video.
 

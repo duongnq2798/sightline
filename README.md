@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://youtu.be/VdsZnRQ_pV8"><b>Watch the demo (2:55)</b></a> ·
+  <a href="https://youtu.be/QQXRTPBlXHw"><b>Watch the demo (2:55)</b></a> ·
   <a href="#run-it-locally"><b>Run it</b></a> ·
   <a href="docs/USER_GUIDE.md">User guide</a> ·
   <a href="docs/ARCHITECTURE.md">Architecture</a> ·

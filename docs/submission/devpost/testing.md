@@ -1,5 +1,5 @@
 QUICK LINKS
-- Demo video (2:55), the same flow as below: https://youtu.be/VdsZnRQ_pV8
+- Demo video (2:55), the same flow as below: https://youtu.be/QQXRTPBlXHw
 - Source code: https://github.com/duongnq2798/sightline
 - Install steps with copy buttons: https://github.com/duongnq2798/sightline#run-it-locally
 - User guide and fixes for common problems: https://github.com/duongnq2798/sightline/blob/main/docs/USER_GUIDE.md
