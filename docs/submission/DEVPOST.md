@@ -18,6 +18,7 @@ Numbers were read from the built store (`ANALYSIS_VERSION` 44, 2026-12-25). Cove
 | About the project | [devpost/story.md](devpost/story.md): the important links come first |
 | Built with | python, fastapi, uvicorn, pydantic, sqlite, numpy, scipy, scikit-learn, orjson, react, typescript, vite, svg, pytest, vitest, grid, valorant, pycharm, jetbrains-air, claude, claude-code, remotion, playwright, elevenlabs |
 | Try it out | the repository and the demo video. Devpost labels every GitHub link "GitHub Repo", so the other links are in the first block of the story |
+| Thumbnail | [devpost/cover.html](devpost/cover.html), rendered with `python docs/submission/devpost/cover.py <out.png>`. It names the video, so render it again when the video changes |
 | Image gallery | the eight diagrams from [`docs/diagrams`](../diagrams), made with `build_diagrams.py --gallery <folder>` |
 | Video | https://youtu.be/QQXRTPBlXHw (2:55) |
 
