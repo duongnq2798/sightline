@@ -23,8 +23,7 @@ The owner has three entries in this hackathon, one repository each:
 
 **Waiting for the owner:**
 
-1. Spotter: delete the four old gallery pictures or keep them. Delete only on a yes.
-2. Burnlist and Spotter: read the public "contribution" text on each page. An agent wrote it in the owner's voice. On Spotter, "I chose the idea and the rules" needs the owner's word: the repository records only that the owner approved the design.
+1. Burnlist and Spotter: read the public "contribution" text on each page. An agent wrote it in the owner's voice. On Spotter, "I chose the idea and the rules" needs the owner's word: the repository records only that the owner approved the design.
 
 **Left for Sightline, all optional:**
 
