@@ -17,13 +17,20 @@ The owner has three entries in this hackathon, one repository each:
 **Burnlist and Spotter have had the same finish as Sightline** (2026-12-25, approved by the owner: push GitHub, update Devpost, keep both videos). Each has its own `HANDOFF.md`; read it before working there.
 
 - Checked from here afterwards: all three public pages show the right video, no broken image and "Submitted to". All tests of the three repositories were run again: Sightline 433 pytest and 142 Vitest, Burnlist 49 and 258, Spotter 206 and 52 browser tests, all passing after the fix below.
-- **An independent check of Burnlist and Spotter then found real errors** (same day). They are fixed and pushed, Spotter's fix is live (version `a6f659e2`), and both Devpost pages and judge guide PDFs are updated and read back; each repository's `HANDOFF.md` has the details:
+- **An independent check of Burnlist and Spotter then found real errors** (same day). They are fixed and pushed, Spotter's fix is live, and both Devpost pages and judge guide PDFs are updated and read back; each repository's `HANDOFF.md` has the details:
   - Burnlist: a README step put the data in the wrong folder, and some claims said too much.
   - Spotter: pressing Space again and again saved "AAA" on the leaderboard, and some claims said too much.
 
+**Later the same day**, after an assessment of the two entries against the five criteria:
+
+- Burnlist has a hosted board without GRID data, <https://burnlist.maatonbase.workers.dev/example/>, so a judge can try it without installing. Its Devpost page, README and PDF link it.
+- Spotter's live site (version `47334ff7`) names the goal, the Spotter's job and why a life went. A playtest kit for the owner is in its `docs/PLAYTEST_KIT_VI.md`.
+
 **Waiting for the owner:**
 
-1. Burnlist and Spotter: read the public "contribution" text on each page. An agent wrote it in the owner's voice. On Spotter, "I chose the idea and the rules" needs the owner's word: the repository records only that the owner approved the design.
+1. Spotter: a playtest with two or three pairs of real people, filmed. Then follow `docs/AFTER_PLAYTEST.md` there.
+2. Burnlist: one comment from a coach or a high-ranked League player would help most.
+3. Burnlist and Spotter: read the public "contribution" text on each page. An agent wrote it in the owner's voice. On Spotter, "I chose the idea and the rules" needs the owner's word: the repository records only that the owner approved the design.
 
 **Left for Sightline, all optional:**
 
