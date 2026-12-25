@@ -30,7 +30,7 @@ The owner has three entries in this hackathon, one repository each:
 
 1. Spotter: a playtest with two or three pairs of real people, filmed. Then follow `docs/AFTER_PLAYTEST.md` there.
 2. Burnlist: one comment from a coach or a high-ranked League player would help most.
-3. Burnlist and Spotter: read the public "contribution" text on each page. An agent wrote it in the owner's voice. On Spotter, "I chose the idea and the rules" needs the owner's word: the repository records only that the owner approved the design.
+3. Burnlist: read the public "contribution" text on its page. An agent wrote it in the owner's voice. (Spotter's was corrected on 2026-12-25: the owner "approved the design".)
 
 **Left for Sightline, all optional:**
 
