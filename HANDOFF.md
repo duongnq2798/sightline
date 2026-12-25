@@ -14,19 +14,21 @@ The owner has three entries in this hackathon, one repository each:
 | Burnlist | 2, League of Legends | `E:\1Hackathon2026\burnlist` | [burnlist](https://github.com/duongnq2798/burnlist) | [page](https://devpost.com/software/burnlist) | [2:33](https://youtu.be/Fcey_B5Mzmw) |
 | Spotter | 3, event mini game | `E:\1Hackathon2026\spotter` | [spotter](https://github.com/duongnq2798/spotter) | [page](https://devpost.com/software/spotter-9ae5xi) | [2:36](https://youtu.be/2cW0z90VSvQ) |
 
-**In progress: Burnlist and Spotter get the same finish as Sightline.** The owner approved this on 2026-12-25: one session per project, push to GitHub, update Devpost, keep both videos. When this was written:
+**Burnlist and Spotter have had the same finish as Sightline** (2026-12-25, approved by the owner: push GitHub, update Devpost, keep both videos). Each has its own `HANDOFF.md`; read it before working there.
 
-- **Burnlist:** new README, four documents, seven diagrams, screenshots with made-up teams and the judge PDF are on `main`. The Devpost form was being filled.
-- **Spotter:** README, guides and Devpost material are committed on the branch `plan-5-submit` (`0e1538d`), not yet on `main`. The Devpost form had not been reported as changed.
-- Both sessions were asked to write their own `HANDOFF.md`. **Read that file and `git log` in each folder first**; they are newer than this note. If the file is missing, compare `docs/DEVPOST.md` with the live form field by field.
+- **Burnlist:** everything is on `main` (`c3fbd24`).
+- **Spotter:** everything is on `main` (`cc4c34c`); its `HANDOFF.md` is one commit later, on the branch `plan-5-submit` (`bf6a0e8`), which is the branch checked out on the owner's computer.
+- Checked from here afterwards: both public pages show the link block, the right video and no broken image, and "My projects" shows all three entries as SUBMITTED with their new thumbnails. The tests were run by those two sessions, not again from here.
 
-What each of the two needs before it is done: links at the top of the Devpost story, every truthful optional field filled, the judge PDF uploaded, tests passing on the pushed `main`, the public page and every link checked, status still SUBMITTED.
+**Waiting for the owner:**
+
+1. Spotter: delete the four old gallery pictures or keep them. Delete only on a yes.
+2. Burnlist and Spotter: read the public "contribution" text on each page. An agent wrote it in the owner's voice.
 
 **Left for Sightline, all optional:**
 
-1. Look at the owner's "My projects" page on Devpost and see that the new thumbnail shows. It is saved, and the file on Devpost's image server is identical to the local one, but the page itself was behind a Cloudflare check.
-2. The owner has not yet said how the new video sounds; 2:11 and 2:43 are the places to listen to.
-3. No professional coach has tried the app.
+1. The owner has not yet said how the new video sounds; 2:11 and 2:43 are the places to listen to.
+2. No professional coach has tried the app.
 
 **How to change the submission:**
 
