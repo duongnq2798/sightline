@@ -2,6 +2,43 @@
 
 Last updated 2026-12-25. Read this first when picking the project up in a new session or with a new account. Then read `AGENTS.md` (the rules) and `docs/judging/SELF_REVIEW.md` (the open issues).
 
+## Start here (state on 2026-12-25)
+
+**Sightline is finished and submitted.** No change is in progress. The video, README, documents, diagrams, Devpost text, thumbnail and judge guide PDF agree with each other. Everything below this section is history and detail.
+
+The owner has three entries in this hackathon, one repository each:
+
+| Entry | Category | Folder | Repository | Devpost | Video |
+|---|---|---|---|---|---|
+| Sightline | 1, VALORANT | `E:\1Hackathon2026\cloud9-hackathon` | [sightline](https://github.com/duongnq2798/sightline) | [page](https://devpost.com/software/sightline-qmj4f5) | [2:55](https://youtu.be/QQXRTPBlXHw) |
+| Burnlist | 2, League of Legends | `E:\1Hackathon2026\burnlist` | [burnlist](https://github.com/duongnq2798/burnlist) | [page](https://devpost.com/software/burnlist) | [2:33](https://youtu.be/Fcey_B5Mzmw) |
+| Spotter | 3, event mini game | `E:\1Hackathon2026\spotter` | [spotter](https://github.com/duongnq2798/spotter) | [page](https://devpost.com/software/spotter-9ae5xi) | [2:36](https://youtu.be/2cW0z90VSvQ) |
+
+**In progress: Burnlist and Spotter get the same finish as Sightline.** The owner approved this on 2026-12-25: one session per project, push to GitHub, update Devpost, keep both videos. When this was written:
+
+- **Burnlist:** new README, four documents, seven diagrams, screenshots with made-up teams and the judge PDF are on `main`. The Devpost form was being filled.
+- **Spotter:** README, guides and Devpost material are committed on the branch `plan-5-submit` (`0e1538d`), not yet on `main`. The Devpost form had not been reported as changed.
+- Both sessions were asked to write their own `HANDOFF.md`. **Read that file and `git log` in each folder first**; they are newer than this note. If the file is missing, compare `docs/DEVPOST.md` with the live form field by field.
+
+What each of the two needs before it is done: links at the top of the Devpost story, every truthful optional field filled, the judge PDF uploaded, tests passing on the pushed `main`, the public page and every link checked, status still SUBMITTED.
+
+**Left for Sightline, all optional:**
+
+1. Look at the owner's "My projects" page on Devpost and see that the new thumbnail shows. It is saved, and the file on Devpost's image server is identical to the local one, but the page itself was behind a Cloudflare check.
+2. The owner has not yet said how the new video sounds; 2:11 and 2:43 are the places to listen to.
+3. No professional coach has tried the app.
+
+**How to change the submission:**
+
+- Text: edit `docs/submission/DEVPOST.md` or `docs/submission/devpost/` first, then the form. Form base: `https://devpost.com/submit-to/31571-cloud9-x-jetbrains-sky-s-the-limit-hackathon-2026/manage/submissions/`, then `1346562-sightline/`, `1350000-burnlist/` or `1346703-spotter/`, then `project-overview`, `project_details/edit` or `additional-info/edit`. Each step has its own "Save & continue".
+- If Cloudflare asks "Verify you are human", the owner clicks it, never an agent.
+- Thumbnail: `python docs/submission/devpost/cover.py <out.png>`. It names the video, so render it again if the video changes.
+- Judge guide: `python docs/submission/devpost/build_guide.py <out folder>`. Upload it again if a document in it changes.
+- Links: `python docs/submission/devpost/check_links.py`. Devpost answers scripts with 403 and GitHub may answer 429; open those by hand.
+- These scripts need a Python with `playwright` (and `markdown` for the guide). The project's `.venv` has neither.
+
+**Ask the owner first** before posting publicly (a new video, for example), spending money or ElevenLabs credits, deleting data, or force-pushing. This repository has no CI and no deployment.
+
 ## The project
 
 - **Event:** Cloud9 × JetBrains "Sky's The Limit" Hackathon 2026. Solo entry in Category 1, VALORANT.
@@ -33,7 +70,7 @@ Last updated 2026-12-25. Read this first when picking the project up in a new se
   - The first billing date shown is 2027-02-11. No payment method is on file, so nothing renews unless the owner adds one.
   - The codes themselves are never written in the repo or in memory.
 - The Toolbox installer was downloaded, and its checksum and JetBrains signature were verified: `C:\Users\eric\Downloads\jetbrains-toolbox-3.10.0.90010.exe`.
-- **Next, done by the owner:**
+- **First setup, done by the owner on 2026-12-12 (kept as history):**
   1. Install Toolbox, then install PyCharm from it.
   2. Open this folder and set the interpreter to `.venv\Scripts\python.exe`.
   3. Run `Sightline: tests` (expect 63 passed).

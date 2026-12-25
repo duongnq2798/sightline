@@ -28,7 +28,7 @@ No app screenshots: the data licence does not allow publishing data derived from
 
 | Field | Value |
 |---|---|
-| Upload a file | the judge guide (PDF): story, user guide, architecture, API and method in one document |
+| Upload a file | the judge guide (PDF): story, user guide, architecture, API and method in one document, built with `python docs/submission/devpost/build_guide.py <out folder>` |
 | Submitter type, category | Individual; Category 1 (VAL/GC) |
 | New or existing | New |
 | If it existed before | [devpost/existed-before.md](devpost/existed-before.md) |
