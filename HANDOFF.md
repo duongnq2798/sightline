@@ -16,14 +16,17 @@ The owner has three entries in this hackathon, one repository each:
 
 **Burnlist and Spotter have had the same finish as Sightline** (2026-12-25, approved by the owner: push GitHub, update Devpost, keep both videos). Each has its own `HANDOFF.md`; read it before working there.
 
-- **Burnlist:** everything is on `main` (`c3fbd24`).
-- **Spotter:** everything is on `main` (`cc4c34c`); its `HANDOFF.md` is one commit later, on the branch `plan-5-submit` (`bf6a0e8`), which is the branch checked out on the owner's computer.
-- Checked from here afterwards: both public pages show the link block, the right video and no broken image, and "My projects" shows all three entries as SUBMITTED with their new thumbnails. The tests were run by those two sessions, not again from here.
+- Checked from here afterwards: all three public pages show the right video, no broken image and "Submitted to". All tests of the three repositories were run again: Sightline 433 pytest and 142 Vitest, Burnlist 49 and 258, Spotter 206 and 52 browser tests, all passing after the fix below.
+- **An independent check of Burnlist and Spotter then found real errors** (same day). They are fixed and pushed; each repository's `HANDOFF.md` has the details:
+  - Burnlist: a README step put the data in the wrong folder, and some claims said too much.
+  - Spotter: pressing Space again and again saved "AAA" on the leaderboard, and some claims said too much.
 
 **Waiting for the owner:**
 
-1. Spotter: delete the four old gallery pictures or keep them. Delete only on a yes.
-2. Burnlist and Spotter: read the public "contribution" text on each page. An agent wrote it in the owner's voice.
+1. Spotter: a yes to deploy the leaderboard fix. The live site still has the bug.
+2. Burnlist and Spotter: a yes to copy the corrected text and the rebuilt PDFs to the Devpost pages, which still have the earlier wording.
+3. Spotter: delete the four old gallery pictures or keep them. Delete only on a yes.
+4. Burnlist and Spotter: read the public "contribution" text on each page. An agent wrote it in the owner's voice. On Spotter, "I chose the idea and the rules" needs the owner's word: the repository records only that the owner approved the design.
 
 **Left for Sightline, all optional:**
 
@@ -165,8 +168,8 @@ The owner has three entries in this hackathon, one repository each:
    After the analysis changes, bump `ANALYSIS_VERSION` in `sightline/api/cache.py`.
 2. Keep recording each Air session in `docs/JETBRAINS.md` and `docs/air/PROMPTS.md`, and each statistical bug caught by review in `AI_SHOWCASE.md`.
 3. ~~Demo video script and Devpost text~~ drafted 2026-12-12 in `docs/submission/`. The video itself was built on 2026-12-12 from [`video/`](video/): captures of the real app, ElevenLabs voice (Eric, `eleven_v3`) and Eleven Music, composed in Remotion, 2:40. The captures, audio and MP4 are git-ignored because they show GRID-derived numbers or are generated media; rebuild them with `npm run capture`, `python scripts/tts.py <key file>`, `python scripts/music.py <key file>`, `node scripts/timeline.mjs` and `npm run render` in `video/` (the store must be built and `sightline serve` running). The owner published it on YouTube on 2026-12-12: https://youtu.be/fitLjOuJ5JU. It was re-recorded on 2026-12-14 after issues 52 to 57 (2:55, `ANALYSIS_VERSION` 43) and published again: https://youtu.be/VdsZnRQ_pV8. The 2026-12-25 recording (https://youtu.be/QQXRTPBlXHw) replaced it in the README and `DEVPOST.md`.
-4. The repo was made public on 2026-12-12 at the owner's request; GitHub detects the MIT licence. Push and submit on Devpost **only when the owner asks**.
-5. Re-score the table at the top of `docs/judging/SELF_REVIEW.md`: it still says Stage 1 "Fails today".
+4. ~~Publish the repository and submit~~ done: public since 2026-12-12 (GitHub detects the MIT licence), submitted on 2026-12-25.
+5. ~~Re-score the table at the top of `docs/judging/SELF_REVIEW.md`~~ done, last on 2026-12-14.
 
 **Clean-install test, 2026-12-12.** A fresh clone from GitHub, installed by the README on Windows (Python 3.14.0, Node 24, 8 cores), with `STL_DATA_DIR` pointing at the official data checkout (made with the README's sparse command):
 - pip, `npm ci` and the web build passed; 143 tests passed in the clone.
